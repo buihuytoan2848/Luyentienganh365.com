@@ -89,28 +89,56 @@
 
   window._mediaRec = null;
   window._userAudioUrl = null;
+  window._activeMicStream = null;
   window.startUserVoiceRecord = function(stream) {
     try {
       if (!stream || typeof MediaRecorder === 'undefined') return;
+      window._activeMicStream = stream;
       var chunks = [];
-      window._mediaRec = new MediaRecorder(stream);
-      window._mediaRec.ondataavailable = function(e) { if (e.data && e.data.size > 0) chunks.push(e.data); };
-      window._mediaRec.onstop = function() {
-        var blob = new Blob(chunks, { type: 'audio/webm' });
-        if (window._userAudioUrl) URL.revokeObjectURL(window._userAudioUrl);
-        window._userAudioUrl = URL.createObjectURL(blob);
-        var pb = document.getElementById('btn-play-my-voice');
-        if (pb) pb.style.display = 'inline-block';
+      var mime = '';
+      if (MediaRecorder.isTypeSupported('audio/webm;codecs=opus')) mime = 'audio/webm;codecs=opus';
+      else if (MediaRecorder.isTypeSupported('audio/webm')) mime = 'audio/webm';
+      else if (MediaRecorder.isTypeSupported('audio/mp4')) mime = 'audio/mp4';
+
+      window._mediaRec = mime ? new MediaRecorder(stream, { mimeType: mime }) : new MediaRecorder(stream);
+      window._mediaRec.ondataavailable = function(e) {
+        if (e.data && e.data.size > 0) chunks.push(e.data);
       };
-      window._mediaRec.start();
+      window._mediaRec.onstop = function() {
+        if (chunks.length > 0) {
+          var blob = new Blob(chunks, { type: mime || 'audio/webm' });
+          if (window._userAudioUrl) URL.revokeObjectURL(window._userAudioUrl);
+          window._userAudioUrl = URL.createObjectURL(blob);
+          var pb = document.getElementById('btn-play-my-voice');
+          if (pb) pb.style.display = 'inline-block';
+        }
+        if (window._activeMicStream) {
+          try { window._activeMicStream.getTracks().forEach(function(t) { t.stop(); }); } catch(e) {}
+          window._activeMicStream = null;
+        }
+      };
+      window._mediaRec.start(100);
     } catch (e) {}
   };
   window.stopUserVoiceRecord = function() {
-    try { if (window._mediaRec && window._mediaRec.state !== 'inactive') window._mediaRec.stop(); } catch (e) {}
+    try {
+      if (window._mediaRec && window._mediaRec.state !== 'inactive') {
+        window._mediaRec.stop();
+        return true;
+      }
+    } catch (e) {}
+    return false;
   };
   window.playMyRecordedVoice = function() {
-    if (!window._userAudioUrl) { alert('Bạn hãy bấm Micro đọc trước để ghi lại giọng của mình nhé!'); return; }
+    if (!window._userAudioUrl) {
+      alert('Chưa có bản ghi âm! Bạn hãy bấm Micro đọc từ/câu trước nhé.');
+      return;
+    }
+    if ('speechSynthesis' in window) window.speechSynthesis.cancel();
     var au = new Audio(window._userAudioUrl);
-    au.play();
+    au.volume = 1.0;
+    au.play().catch(function(err) {
+      alert('Không phát được âm thanh (' + err.message + '). Hãy thử đọc lại 1 lần nữa!');
+    });
   };
 })();

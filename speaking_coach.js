@@ -239,9 +239,10 @@ window.evaluateSpeech = function(spokenText) {
 };
 
 function stopMicMeter() {
-  if (typeof window.stopUserVoiceRecord === 'function') window.stopUserVoiceRecord();
+  var handledByRec = (typeof window.stopUserVoiceRecord === 'function') ? window.stopUserVoiceRecord() : false;
   if (meterTimer) { clearInterval(meterTimer); meterTimer = null; }
-  if (micStream) { try { micStream.getTracks().forEach(function(t) { t.stop(); }); } catch(e) {} micStream = null; }
+  if (!handledByRec && micStream) { try { micStream.getTracks().forEach(function(t) { t.stop(); }); } catch(e) {} }
+  micStream = null;
   if (audioCtx) { try { audioCtx.close(); } catch(e) {} audioCtx = null; }
 }
 
