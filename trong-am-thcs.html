@@ -40,6 +40,14 @@
   .s-opt.bad { border-color: #dc2626; background: #fee2e2; color: #7f1d1d; }
   .speak-btn { background: #2563eb; color: #fff; border: none; border-radius: 8px; padding: 5px 10px; font-size: 12px; font-weight: 700; cursor: pointer; }
   .action-btn { background: #ea580c; color: #fff; border: none; border-radius: 10px; padding: 11px 20px; font-size: 14px; font-weight: 700; cursor: pointer; }
+
+/* THCS_COMPACT_MOBILE_NAV */
+@media (max-width: 768px) {
+  .top-nav { flex-wrap: nowrap !important; overflow-x: auto !important; justify-content: flex-start !important; -webkit-overflow-scrolling: touch; scrollbar-width: none; padding: 8px 10px !important; }
+  .top-nav::-webkit-scrollbar { display: none; }
+  .top-nav a { flex: 0 0 auto !important; white-space: nowrap !important; }
+}
+
 </style>
 </head>
 <body>
@@ -215,5 +223,6 @@ function gradeStressQuiz() {
 
 renderView();
 </script>
+<script src="thcs_score_bridge.js"></script>
 </body>
 </html>

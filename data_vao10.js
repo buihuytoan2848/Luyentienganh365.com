@@ -1,4 +1,3 @@
-// Ngan hang Luyen Thi Vao Lop 10 (He Thuong & He Chuyen Anh)
 var VAO10_DB = {
   "regular": {
     "title": "Đề Thi Thử Vào Lớp 10 Công Lập (Hệ Thường — Chuẩn Cấu Trúc Sở GD&ĐT)",
@@ -147,6 +146,66 @@ var VAO10_DB = {
         ],
         "ans": 0,
         "exp": "Bị động khách quan: S + is/are said + to V-inf ('is said to be famous')."
+      },
+      {
+        "cat": "🔊 Ngữ Âm",
+        "q": "Choose the word whose underlined part differs in pronunciation: A. c[u]lture  B. p[u]blic  C. s[u]burb  D. b[u]ry",
+        "opts": [
+          "A. culture",
+          "B. public",
+          "C. suburb",
+          "D. bury"
+        ],
+        "ans": 3,
+        "exp": "D. bury (/ˈberi/) đọc là /e/; các từ A, B, C đọc là /ʌ/."
+      },
+      {
+        "cat": "🎯 Trọng Âm",
+        "q": "Choose the word that differs from the other three in primary stress.",
+        "opts": [
+          "A. bilingual",
+          "B. concentric",
+          "C. official",
+          "D. habitat"
+        ],
+        "ans": 3,
+        "exp": "D. habitat nhấn âm 1 (/ˈhæbɪtæt/); các từ A, B, C nhấn âm 2."
+      },
+      {
+        "cat": "📘 Ngữ Pháp",
+        "q": "The teacher suggested ______ English newspapers every day to enrich vocabulary.",
+        "opts": [
+          "A. read",
+          "B. reading",
+          "C. to read",
+          "D. to reading"
+        ],
+        "ans": 1,
+        "exp": "Cấu trúc 'suggest + V-ing' (gợi ý cùng làm gì) -> 'reading'."
+      },
+      {
+        "cat": "📘 Ngữ Pháp",
+        "q": "If teenagers ______ enough sleep, they will feel more energetic at school.",
+        "opts": [
+          "A. get",
+          "B. got",
+          "C. will get",
+          "D. had got"
+        ],
+        "ans": 0,
+        "exp": "Câu điều kiện loại 1: If + Hiện tại đơn ('get'), S + will + V-inf."
+      },
+      {
+        "cat": "✍️ Viết Lại Câu",
+        "q": "Closest in meaning: 'She started learning French five years ago.'",
+        "opts": [
+          "A. She has learned French for five years.",
+          "B. She has learned French since five years.",
+          "C. She learned French for five years ago.",
+          "D. She was learning French for five years."
+        ],
+        "ans": 0,
+        "exp": "'started + V-ing + thời gian + ago' = 'have/has + V3/ed + for + khoảng thời gian'."
       }
     ]
   },
@@ -273,6 +332,54 @@ var VAO10_DB = {
         ],
         "ans": 0,
         "exp": "Cấu trúc chuẩn: 'No sooner + had + S + V3/ed + than + S + V2/ed'."
+      },
+      {
+        "cat": "⚡ Đảo Ngữ",
+        "q": "Seldom ______ such a breathtaking natural landscape in my life.",
+        "opts": [
+          "A. I have seen",
+          "B. have I seen",
+          "C. I saw",
+          "D. did I saw"
+        ],
+        "ans": 1,
+        "exp": "Trạng từ phủ định 'Seldom' đứng đầu câu -> đảo trợ động từ 'have' lên trước chủ ngữ 'I'."
+      },
+      {
+        "cat": "🏆 Idioms",
+        "q": "Despite facing numerous obstacles, the young scientist refused to throw in the ______.",
+        "opts": [
+          "A. towel",
+          "B. shirt",
+          "C. hat",
+          "D. glove"
+        ],
+        "ans": 0,
+        "exp": "Thành ngữ 'throw in the towel': đầu hàng, bỏ cuộc."
+      },
+      {
+        "cat": "🧩 Word Form",
+        "q": "The rapid ______ of urban areas has put heavy pressure on public infrastructure. (EXPAND)",
+        "opts": [
+          "A. expansive",
+          "B. expansion",
+          "C. expand",
+          "D. expansively"
+        ],
+        "ans": 1,
+        "exp": "Sau tính từ 'rapid' cần danh từ -> 'expansion' (sự mở rộng)."
+      },
+      {
+        "cat": "🔗 Phrasal Verbs",
+        "q": "We need to ______ alternative energy sources before fossil fuels run out completely.",
+        "opts": [
+          "A. look into",
+          "B. look down on",
+          "C. get away with",
+          "D. put up with"
+        ],
+        "ans": 0,
+        "exp": "'look into': nghiên cứu, xem xét kỹ lưỡng."
       }
     ]
   }

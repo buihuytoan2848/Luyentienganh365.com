@@ -122,6 +122,14 @@
 .opt.bad .opt-badge { background: #dc2626; color: #fff; }
 @media (max-width: 520px) { .thcs-abcd-opt { flex: 1 1 100%; } }
 
+
+/* THCS_COMPACT_MOBILE_NAV */
+@media (max-width: 768px) {
+  .top-nav { flex-wrap: nowrap !important; overflow-x: auto !important; justify-content: flex-start !important; -webkit-overflow-scrolling: touch; scrollbar-width: none; padding: 8px 10px !important; }
+  .top-nav::-webkit-scrollbar { display: none; }
+  .top-nav a { flex: 0 0 auto !important; white-space: nowrap !important; }
+}
+
 </style>
     <style id="boxed-nav-css">
   .top-nav { background: #0f172a !important; padding: 12px 10px !important; display: flex !important; flex-wrap: wrap !important; justify-content: center !important; align-items: center !important; gap: 7px !important; border-bottom: 3px solid #1e293b; }
@@ -134,7 +142,7 @@
   .qt .vis-card { flex: 0 0 100% !important; width: 100% !important; max-width: 280px !important; margin: 4px 0 !important; }
   .qt .spk { margin-top: 0 !important; }
     </style>
-<link rel="canonical" href="https://tienganhtieuhoc365.com/">
+<link rel="canonical" href="https://tienganhthcs.vn/">
 <style id="pdf-print-style">
 @media print {
   body * { visibility: hidden !important; }
@@ -194,7 +202,7 @@
           <li><b>Cách tính điểm:</b> Mỗi câu đúng trong Bộ Đề Thi được <b>+5 điểm</b>; mỗi ván thắng trong các trò chơi được <b>+10 điểm</b>. Điểm tự động cộng dồn mỗi ngày.</li>
           <li><b>Dùng chung thiết bị:</b> Một điện thoại/máy tính có thể tạo nhiều tài khoản cho 2–3 anh em bằng nút <b>➕ Thêm bạn học</b> (tên không được trùng nhau, không cần mật khẩu).</li>
           <li><b>Thời gian chốt giải:</b> Đúng <b>21:00 ngày 27 hàng tháng</b>. Sau giờ này điểm tự động reset về 0 để tính sang kỳ tháng mới.</li>
-          <li><b>Giải thưởng:</b> <b>Top 3 học sinh cao điểm nhất tháng</b> được vinh danh trên <b>🏆 Bảng Vàng</b> và nhận quà tặng từ BQT! <b>Phụ huynh của 3 bé đạt giải chủ động gửi email về: <span style="color:#dc2626;">tienganhtieuhoc365@gmail.com</span></b> (ghi rõ Tên/Nickname của bạn) để nhận quà (hoàn toàn không yêu cầu SĐT/Zalo).</li>
+          <li><b>Giải thưởng:</b> <b>Top 3 học sinh cao điểm nhất tháng</b> được vinh danh trên <b>🏆 Bảng Vàng</b> và nhận quà tặng từ BQT! <b>Phụ huynh của 3 bé đạt giải chủ động gửi email về: <span style="color:#dc2626;">tienganhthcs365@gmail.com</span></b> (ghi rõ Tên/Nickname của bạn) để nhận quà (hoàn toàn không yêu cầu SĐT/Zalo).</li>
         </ul>
     <div style="text-align:center;margin-top:12px;">
       <button class="prof-add" style="padding:8px 20px;font-size:14px;" onclick="document.getElementById('rule-modal').style.display='none'">✅ Đã Hiểu Thể Lệ</button>
@@ -406,8 +414,8 @@ window.addEventListener('DOMContentLoaded', function(){
           <div id="exam-hierarchy-ui" style="background:#f8fafc;border:2px solid #cbd5e1;border-radius:14px;padding:12px;margin:0 auto 14px;max-width:760px;">
       <div style="font-size:12.5px;font-weight:bold;color:#475569;margin-bottom:6px;">📅 BƯỚC 2: CHỌN PHẠM VI HỌC KỲ</div>
       <div style="display:flex;justify-content:center;gap:8px;flex-wrap:wrap;margin-bottom:12px;">
-        <button type="button" class="h-term-btn" data-val="1" onclick="setExamTerm('1', this)" style="background:#1d4ed8;color:#fff;border:2px solid #1d4ed8;padding:7px 14px;border-radius:10px;font-weight:bold;cursor:pointer;font-size:13.5px;">🍂 Học Kỳ 1 (Unit 1–10)</button>
-        <button type="button" class="h-term-btn" data-val="2" onclick="setExamTerm('2', this)" style="background:#fff;color:#1e293b;border:2px solid #cbd5e1;padding:7px 14px;border-radius:10px;font-weight:bold;cursor:pointer;font-size:13.5px;">🌸 Học Kỳ 2 (Unit 11–20)</button>
+        <button type="button" class="h-term-btn" data-val="1" onclick="setExamTerm('1', this)" style="background:#1d4ed8;color:#fff;border:2px solid #1d4ed8;padding:7px 14px;border-radius:10px;font-weight:bold;cursor:pointer;font-size:13.5px;">🍂 Học Kỳ 1 (Unit 1–6)</button>
+        <button type="button" class="h-term-btn" data-val="2" onclick="setExamTerm('2', this)" style="background:#fff;color:#1e293b;border:2px solid #cbd5e1;padding:7px 14px;border-radius:10px;font-weight:bold;cursor:pointer;font-size:13.5px;">🌸 Học Kỳ 2 (Unit 7–12)</button>
         <button type="button" class="h-term-btn" data-val="all" onclick="setExamTerm('all', this)" style="background:#fff;color:#1e293b;border:2px solid #cbd5e1;padding:7px 14px;border-radius:10px;font-weight:bold;cursor:pointer;font-size:13.5px;">📚 Cả Năm Học</button>
       </div>
       <div style="font-size:12.5px;font-weight:bold;color:#475569;margin-bottom:6px;">🎯 BƯỚC 3: CHỌN CHẾ ĐỘ ĐỀ THI</div>
@@ -451,11 +459,11 @@ window.addEventListener('DOMContentLoaded', function(){
     <div id="prev-winners-box" style="display:none;background:#f0fdf4;border:2px solid #16a34a;border-radius:14px;padding:12px;margin:14px 0;">
       <h3 style="margin:0 0 8px;color:#15803d;" id="prev-cycle-title">🎖️ Vinh Danh Top 3 Kỳ Trước</h3>
       <div id="prev-winners-list" style="font-weight:bold;color:#0f172a;font-size:15px;"></div>
-      <div style="margin-top:8px;font-size:13.5px;color:#1e3a8a;">🎉 Chúc mừng 3 bé xuất sắc nhất! Phụ huynh vui lòng chủ động liên hệ qua Gmail: <b><a href="mailto:tienganhtieuhoc365@gmail.com" style="color:#dc2626;">tienganhtieuhoc365@gmail.com</a></b> để nhận quà từ BQT nhé!</div>
+      <div style="margin-top:8px;font-size:13.5px;color:#1e3a8a;">🎉 Chúc mừng 3 học sinh xuất sắc nhất! Phụ huynh vui lòng chủ động liên hệ qua Gmail: <b><a href="mailto:tienganhthcs365@gmail.com" style="color:#dc2626;">tienganhthcs365@gmail.com</a></b> để nhận quà từ BQT nhé!</div>
         </div>
     <div class="badge-grid" id="badge-list"></div>
     <div style="background:#f0fdf4;border:2px dashed #16a34a;padding:16px;border-radius:14px;margin-top:14px;">
-      <h3 style="margin-top:0;color:#15803d;">🎓 In / Tải Bằng Khen Điện Tử Cho Bé</h3>
+      <h3 style="margin-top:0;color:#15803d;">🎓 In / Tải Bằng Khen Điện Tử Cho Học Sinh</h3>
       <input id="kid-name" class="inp" placeholder="Nhập họ tên của bạn...">
       <button class="spk" style="margin-left:8px;padding:9px 18px;" onclick="makeCert()">🖼️ Xuất &amp; Tải Bằng Khen</button>
       <div id="cert-preview" style="margin-top:14px;"></div>
@@ -466,7 +474,7 @@ window.addEventListener('DOMContentLoaded', function(){
     </div>
 <div class="side-ad side-left" id="adsense-left"></div>
 <div class="side-ad side-right" id="adsense-right"></div>
-    <footer><strong>Kho Học Liệu &amp; Trò Chơi Giáo Dục Miễn Phí (tienganhtieuhoc365.com)</strong></footer>
+    <footer><strong>Kho Học Liệu &amp; Trò Chơi Giáo Dục Miễn Phí (tienganhthcs.vn)</strong></footer>
     <script>
 var curExamTerm = '1'; var curExamMode = 'strict'; var SET_SIZE = 5; window._examLocked = false;
 // DB da tach sang data_thcs.js
@@ -994,7 +1002,7 @@ function makeCert(){
   ctx.fillStyle = "#dc2626"; ctx.font = "bold 42px Segoe UI"; ctx.fillText(name.toUpperCase(), 400, 215);
   ctx.fillStyle = "#15803d"; ctx.font = "bold 24px Segoe UI"; ctx.fillText('Đã đạt tổng thành tích: ' + totalScore + ' ĐIỂM', 400, 280);
   ctx.fillStyle = "#334155"; ctx.font = "19px Segoe UI"; ctx.fillText('Chương trình Tiếng Anh THCS (Lớp 6–9) (' + curBook + ' - Lớp ' + curGrade + ')', 400, 330);
-  ctx.fillStyle = "#0284c7"; ctx.font = "bold 18px Segoe UI"; ctx.fillText("Học miễn phí mỗi ngày tại: tienganhtieuhoc365.com", 400, 435);
+  ctx.fillStyle = "#0284c7"; ctx.font = "bold 18px Segoe UI"; ctx.fillText("Học miễn phí mỗi ngày tại: tienganhthcs.vn", 400, 435);
   const url = c.toDataURL("image/png");
   document.getElementById('cert-preview').innerHTML = '<img src="' + url + '" style="max-width:100%;border-radius:12px;border:2px solid #cbd5e1;"><br><a href="' + url + '" download="BangKhen_' + name + '.png" class="spk" style="display:inline-block;margin-top:10px;text-decoration:none;">⬇️ Tải Ảnh Bằng Khen Về Máy</a>';
 }
@@ -1545,7 +1553,7 @@ window.submitScoreToTeacherSheet = function(okCount, totCount){
   if(!lop) return;
   activeClassCode = lop.trim();
 
-  const bkMap = {'GS': 'Global Success', 'FF': 'Family & Friends', 'SS': 'i-Learn Smart World'};
+  const bkMap = {'GS': 'Global Success', 'FF': 'Friends Plus', 'SS': 'i-Learn Smart World'};
   const bkCode = params.get('bk');
   if(bkCode && bkMap[bkCode] && typeof DB !== 'undefined' && DB[bkMap[bkCode]]){
     curBook = bkMap[bkCode];
@@ -1609,15 +1617,15 @@ window.reloadCurrentExamSet();
     </div>
     <div style="display:grid;gap:10px;font-size:13.5px;">
       <div>
-        <label style="font-weight:bold;display:block;margin-bottom:4px;">1. Nhập Mã Lớp (VD: 3A, 4B, 5C):</label>
-        <input id="tc-class" type="text" value="3A" placeholder="Nhập tên lớp..." oninput="generateTeacherLink()" style="width:100%;box-sizing:border-box;padding:8px 10px;border:1.5px solid #cbd5e1;border-radius:8px;font-weight:bold;">
+        <label style="font-weight:bold;display:block;margin-bottom:4px;">1. Nhập Mã Lớp (VD: 6A, 7B, 8A, 9C):</label>
+        <input id="tc-class" type="text" value="6A" placeholder="Nhập tên lớp..." oninput="generateTeacherLink()" style="width:100%;box-sizing:border-box;padding:8px 10px;border:1.5px solid #cbd5e1;border-radius:8px;font-weight:bold;">
       </div>
       <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;">
         <div>
           <label style="font-weight:bold;display:block;margin-bottom:4px;">2. Bộ Sách:</label>
           <select id="tc-book" onchange="generateTeacherLink()" style="width:100%;padding:8px;border:1.5px solid #cbd5e1;border-radius:8px;">
             <option value="Global Success">Global Success</option>
-            <option value="Family & Friends">Family & Friends</option>
+            <option value="Friends Plus">Friends Plus</option>
             <option value="i-Learn Smart World">i-Learn Smart World</option>
           </select>
         </div>
@@ -1919,7 +1927,7 @@ window.reloadCurrentExamSet();
     </div>
     <div style="border:2px solid #0284c7;border-radius:12px;padding:14px 16px;margin-bottom:16px;background:#f0f9ff;">
       <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;border-bottom:1.5px solid #bae6fd;padding-bottom:8px;margin-bottom:8px;">
-        <strong style="color:#0369a1;font-size:16px;">🎓 PHIẾU KẾT QUẢ BÀI TẬP • TIENGANHTIEUHOC365.COM</strong>
+        <strong style="color:#0369a1;font-size:16px;">🎓 PHIẾU KẾT QUẢ BÀI TẬP • TIENGANHTHCS.VN</strong>
         <span id="pdf-meta-time" style="font-size:12.5px;color:#475569;"></span>
       </div>
       <div id="pdf-meta-student" style="font-size:14.5px;font-weight:bold;color:#0f172a;line-height:1.6;"></div>

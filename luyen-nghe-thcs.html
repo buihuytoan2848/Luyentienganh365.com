@@ -32,6 +32,14 @@
   .exp-box { display: none; margin-top: 8px; padding: 8px 12px; background: #f0fdf4; border-left: 4px solid #16a34a; border-radius: 8px; font-size: 13px; color: #14532d; }
   .dial-line { padding: 8px 12px; border-radius: 9px; margin-bottom: 6px; background: #f8fafc; border-left: 4px solid #0d9488; }
   .btn-submit { background: #2563eb; color: #fff; border: none; border-radius: 10px; padding: 11px 20px; font-size: 14px; font-weight: 700; cursor: pointer; }
+
+/* THCS_COMPACT_MOBILE_NAV */
+@media (max-width: 768px) {
+  .top-nav { flex-wrap: nowrap !important; overflow-x: auto !important; justify-content: flex-start !important; -webkit-overflow-scrolling: touch; scrollbar-width: none; padding: 8px 10px !important; }
+  .top-nav::-webkit-scrollbar { display: none; }
+  .top-nav a { flex: 0 0 auto !important; white-space: nowrap !important; }
+}
+
 </style>
 </head>
 <body>
@@ -65,5 +73,6 @@
 </div>
 <main class="container" id="listen-main"></main>
 <script src="listening_app.js"></script>
+<script src="thcs_score_bridge.js"></script>
 </body>
 </html>

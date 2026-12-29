@@ -47,6 +47,14 @@
   .submit-bar { margin-top: 16px; display: flex; flex-wrap: wrap; gap: 12px; align-items: center; }
   .btn-check { background: #16a34a; color: #fff; border: none; padding: 11px 20px; border-radius: 10px; font-size: 14px; font-weight: 700; cursor: pointer; }
   .score-res { font-size: 15px; font-weight: 800; color: #1e3a8a; }
+
+/* THCS_COMPACT_MOBILE_NAV */
+@media (max-width: 768px) {
+  .top-nav { flex-wrap: nowrap !important; overflow-x: auto !important; justify-content: flex-start !important; -webkit-overflow-scrolling: touch; scrollbar-width: none; padding: 8px 10px !important; }
+  .top-nav::-webkit-scrollbar { display: none; }
+  .top-nav a { flex: 0 0 auto !important; white-space: nowrap !important; }
+}
+
 </style>
 </head>
 <body>
@@ -241,5 +249,6 @@ function checkGrammarExercises() {
 
 renderUnitList();
 </script>
+<script src="thcs_score_bridge.js"></script>
 </body>
 </html>
