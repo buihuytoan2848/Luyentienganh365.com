@@ -1,4 +1,4 @@
-var curG = '7', curM = 'words', curIdx = 0, recog = null, isRec = false, finalBuffer = '';
+var curG = '7', curM = 'words', curIdx = 0, recog = null, isRec = false, finalBuffer = '', lastInterim = '', hasEvaluated = false;
 
 function bestKey(idx) {
   if (curM === 'custom') return 'sp_best_custom';
@@ -29,7 +29,7 @@ function getCurObj() {
 function playSample(r) { speakOne(getCurObj().en, r); }
 
 function setGrade(g, btn) {
-  if (isRec && recog) recog.stop();
+  if (isRec && recog) { try { recog.abort(); } catch(e){} }
   curG = g; curIdx = 0;
   document.querySelectorAll('.bar:nth-of-type(1) .pill').forEach(function(b) { b.classList.remove('active'); });
   if (btn) btn.classList.add('active');
@@ -37,15 +37,15 @@ function setGrade(g, btn) {
 }
 
 function setMode(m, btn) {
-  if (isRec && recog) recog.stop();
+  if (isRec && recog) { try { recog.abort(); } catch(e){} }
   curM = m; curIdx = 0;
   document.querySelectorAll('.bar:nth-of-type(2) .pill').forEach(function(b) { b.classList.remove('active'); });
   if (btn) btn.classList.add('active');
   renderCard();
 }
 
-function selectIdx(i) { if (isRec && recog) recog.stop(); curIdx = i; renderCard(); }
-function nextItem() { if (isRec && recog) recog.stop(); curIdx++; renderCard(); }
+function selectIdx(i) { if (isRec && recog) { try { recog.abort(); } catch(e){} } curIdx = i; renderCard(); }
+function nextItem() { if (isRec && recog) { try { recog.abort(); } catch(e){} } curIdx++; renderCard(); }
 
 function renderQuickList() {
   var qCard = document.getElementById('quick-card');
@@ -70,6 +70,9 @@ function renderCard() {
   var customWrap = document.getElementById('custom-box-wrap');
   var targetBox = document.getElementById('sp-target');
   var nextBtn = document.getElementById('btn-next-item');
+  var polishPanel = document.getElementById('ai-polish-panel');
+  if (polishPanel) polishPanel.style.display = 'none';
+
   if (curM === 'custom') {
     if (customWrap) customWrap.style.display = 'block';
     if (targetBox) targetBox.style.display = 'none';
@@ -97,47 +100,94 @@ function renderCard() {
   renderQuickList();
 }
 
-window.polishCustomText = function() {
+window.polishCustomText = async function() {
   var box = document.getElementById('custom-para-inp');
   var raw = (box ? box.value.trim() : '');
-  if (!raw) return;
-  var tips = [];
-  var improved = raw;
+  if (!raw) {
+    alert('Vui lòng nhập hoặc dán đoạn văn tiếng Anh vào ô trống trước khi bấm sửa!');
+    return;
+  }
+  var panel = document.getElementById('ai-polish-panel');
+  var polEl = document.getElementById('polished-txt');
+  var tipsEl = document.getElementById('polish-tips');
+  if (panel) panel.style.display = 'block';
+  if (polEl) polEl.textContent = '⏳ AI đang phân tích ngữ pháp, chính tả và từ vựng...';
+  if (tipsEl) tipsEl.innerHTML = '';
 
-  var rules = [
-    [/\bi am agree\b/gi, "I completely agree", "Sửa lỗi ngữ pháp: 'agree' là động từ thường, dùng 'I agree' (không dùng 'I am agree')."],
+  var tips = [];
+  var improved = raw.replace(/\s+/g, ' ').trim();
+
+  var localRules = [
+    [/\b(obbies|hobies|hobbys)\b/gi, "hobbies", "Sửa lỗi chính tả: viết đúng là 'hobbies' (số nhiều của 'hobby', đủ chữ 'h' ở đầu và gấp đôi chữ 'b')."],
+    [/\b(enviroment|environement)\b/gi, "environment", "Sửa chính tả: viết đúng là 'environment' (môi trường)."],
+    [/\b(beutiful|beautifull)\b/gi, "beautiful", "Sửa chính tả: viết đúng là 'beautiful'."],
+    [/\b(langauge|languge)\b/gi, "language", "Sửa chính tả: viết đúng là 'language' (ngôn ngữ)."],
+    [/\b(grammer)\b/gi, "grammar", "Sửa chính tả: viết đúng là 'grammar' (ngữ pháp)."],
+    [/\b(studing)\b/gi, "studying", "Sửa chính tả: giữ nguyên 'y' khi thêm '-ing' -> 'studying'."],
+    [/\bi am agree\b/gi, "I completely agree", "Lỗi ngữ pháp: 'agree' là động từ thường, dùng 'I agree' (không dùng 'I am agree')."],
+    [/\bgo to home\b/gi, "go home", "Lỗi giới từ: trước 'home' chỉ phương hướng không dùng 'to' -> 'go home'."],
+    [/\blisten music\b/gi, "listen to music", "Lỗi thiếu giới từ: 'listen' đi với giới từ 'to' -> 'listen to music'."],
+    [/\bdiscuss about\b/gi, "discuss", "Lỗi thừa giới từ: 'discuss' + tân ngữ trực tiếp (không dùng 'about')."],
+    [/\binterested on\b/gi, "interested in", "Lỗi giới từ: cấu trúc chuẩn là 'interested in + N/V-ing'."],
+    [/\bgood in\b/gi, "good at", "Lỗi giới từ: giỏi về lĩnh vực gì dùng 'good at'."],
+    [/\bdifferent with\b/gi, "different from", "Lỗi giới từ: khác với cái gì dùng 'different from'."],
+    [/\b(although|though)\b([^.!?]+?),\s*\bbut\b\s*/gi, "$1$2, ", "Lỗi thừa liên từ: đã dùng 'Although/Though' ở đầu câu thì không dùng 'but' ở vế sau."],
     [/\balot\b/gi, "a lot", "Sửa chính tả: viết tách hai từ 'a lot'."],
-    [/\binformations\b/gi, "valuable information", "Danh từ không đếm được 'information' không thêm 's'; thêm tính từ 'valuable' cho hay hơn."],
+    [/\binformations\b/gi, "valuable information", "Danh từ không đếm được 'information' không thêm 's'."],
     [/\bvery good\b/gi, "outstanding", "Nâng cấp từ vựng: thay 'very good' bằng 'outstanding' hoặc 'beneficial'."],
     [/\bvery important\b/gi, "essential", "Nâng cấp từ vựng: thay 'very important' bằng 'essential' hoặc 'crucial'."],
-    [/\bvery happy\b/gi, "delighted", "Nâng cấp từ vựng: thay 'very happy' bằng 'delighted' hoặc 'thrilled'."],
-    [/\bmore better\b/gi, "much better", "Sửa lỗi so sánh kép: không dùng 'more better', dùng 'much better'."],
-    [/\bpeople is\b/gi, "people are", "Sửa hòa hợp chủ vị: 'people' là danh từ số nhiều đi với 'are'."],
-    [/\bin my opinion i think\b/gi, "In my opinion,", "Tránh lặp nghĩa: chỉ cần dùng 'In my opinion,' hoặc 'I believe that'."]
+    [/\bmore better\b/gi, "much better", "Lỗi so sánh kép: không dùng 'more better', dùng 'much better'."],
+    [/\bpeople is\b/gi, "people are", "Lỗi hòa hợp chủ vị: 'people' là danh từ số nhiều đi với 'are'."],
+    [/\bi\b/g, "I", "Quy tắc viết hoa: đại từ nhân xưng 'I' luôn viết hoa ở mọi vị trí."]
   ];
 
-  rules.forEach(function(r) {
+  localRules.forEach(function(r) {
     if (r[0].test(improved)) {
       improved = improved.replace(r[0], r[1]);
       tips.push(r[2]);
     }
   });
 
-  improved = improved.charAt(0).toUpperCase() + improved.slice(1);
+  // Goi them AI Ngu Phap Quoc Te (LanguageTool) de bat moi loi ngu phap & chinh ta con lai
+  try {
+    var bodyParams = new URLSearchParams();
+    bodyParams.append('text', improved);
+    bodyParams.append('language', 'en-US');
+    var resp = await fetch('https://languagetool.org', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/x-www-form-urlencoded' },
+      body: bodyParams.toString()
+    });
+    if (resp.ok) {
+      var data = await resp.json();
+      if (data && Array.isArray(data.matches) && data.matches.length > 0) {
+        var offsetShift = 0;
+        data.matches.forEach(function(m) {
+          if (m.replacements && m.replacements.length > 0) {
+            var bestRep = m.replacements[0].value;
+            var wrongSeg = improved.substr(m.offset + offsetShift, m.length);
+            if (wrongSeg && bestRep && wrongSeg !== bestRep) {
+              improved = improved.slice(0, m.offset + offsetShift) + bestRep + improved.slice(m.offset + offsetShift + m.length);
+              offsetShift += (bestRep.length - m.length);
+              tips.push('AI Ngữ pháp: Sửa "' + wrongSeg + '" ➔ "' + bestRep + '" (' + m.message + ')');
+            }
+          }
+        });
+      }
+    }
+  } catch (e) {}
+
+  improved = improved.replace(/^([a-z])/, function(m) { return m.toUpperCase(); });
   if (!/[.!?]$/.test(improved)) {
     improved += '.';
     tips.push("Bổ sung dấu chấm kết thúc câu hoàn chỉnh.");
   }
-  if (improved.split(/\s+/).length >= 8 && !/^(Furthermore|Moreover|In addition|Overall|To sum up)/i.test(improved) && tips.length === 0) {
-    tips.push("Gợi ý mở rộng: Bạn có thể thêm từ nối học thuật như 'Moreover,' hoặc 'As a result,' để đoạn văn mạch lạc và đạt điểm cao hơn trong bài thi nói/viết.");
+  if (tips.length === 0) {
+    tips.push("Đoạn văn của bạn đã chuẩn ngữ pháp & chính tả! Bạn có thể thêm từ nối học thuật như 'Moreover,' hoặc 'As a result,' để câu văn trôi chảy hơn.");
   }
 
-  var panel = document.getElementById('ai-polish-panel');
-  if (panel) {
-    panel.style.display = 'block';
-    document.getElementById('polished-txt').textContent = improved;
-    document.getElementById('polish-tips').innerHTML = tips.map(function(t) { return '<li>' + t + '</li>'; }).join('');
-  }
+  if (polEl) polEl.textContent = improved;
+  if (tipsEl) tipsEl.innerHTML = tips.map(function(t) { return '<li>' + t + '</li>'; }).join('');
 };
 
 function normWord(w) { return String(w || '').toLowerCase().replace(/[^a-z0-9']/g, ''); }
@@ -203,22 +253,30 @@ function toggleMic() {
   var SR = window.SpeechRecognition || window.webkitSpeechRecognition;
   var st = document.getElementById('mic-status'), btn = document.getElementById('btn-mic');
   if (!SR) { st.textContent = '⚠️ Hãy mở bằng Google Chrome hoặc Microsoft Edge để dùng Micro!'; return; }
-  if (isRec && recog) { recog.stop(); return; }
+  if (isRec && recog) {
+    recog.stop();
+    return;
+  }
 
   finalBuffer = '';
+  lastInterim = '';
+  hasEvaluated = false;
   recog = new SR();
   recog.lang = 'en-US';
   recog.interimResults = true;
+  recog.maxAlternatives = 1;
   recog.continuous = (curM === 'paragraphs' || curM === 'custom');
 
   recog.onstart = function() {
-    isRec = true; btn.classList.add('recording');
+    isRec = true;
+    btn.classList.add('recording');
     btn.textContent = recog.continuous ? '⏹️ Bấm Để Chấm Điểm' : '🎙️ Đang nghe... (Nói xong tự chấm)';
     st.style.color = '#15803d';
-    st.textContent = recog.continuous ? 'Đọc hết đoạn văn rồi bấm nút xanh phía trên để chấm điểm.' : 'Đọc từ/câu trên — AI sẽ tự động trả kết quả ngay khi dứt lời!';
+    st.textContent = recog.continuous ? 'Đọc hết đoạn văn rồi bấm nút xanh phía trên để chấm điểm.' : 'Hãy đọc từ/câu trên — AI sẽ tự động trả kết quả ngay sau khi bạn dứt lời!';
     document.getElementById('live-box').style.display = 'block';
     document.getElementById('live-txt').textContent = '...';
   };
+
   recog.onresult = function(ev) {
     var interim = '';
     for (var i = ev.resultIndex; i < ev.results.length; i++) {
@@ -226,15 +284,38 @@ function toggleMic() {
       if (ev.results[i].isFinal) finalBuffer += ' ' + tr;
       else interim += tr;
     }
-    document.getElementById('live-txt').textContent = (finalBuffer + ' ' + interim).trim() || '...';
-    if (!recog.continuous && finalBuffer.trim().length > 0) recog.stop();
+    lastInterim = interim.trim();
+    var displayLive = (finalBuffer + ' ' + lastInterim).trim();
+    document.getElementById('live-txt').textContent = displayLive || '...';
+
+    if (!recog.continuous && finalBuffer.trim().length > 0 && !hasEvaluated) {
+      hasEvaluated = true;
+      window.evaluateSpeech(finalBuffer.trim());
+    }
   };
-  recog.onerror = function(ev) { if (ev.error !== 'aborted') { st.style.color = '#dc2626'; st.textContent = '⚠️ Lỗi Micro (' + ev.error + '). Hãy cấp quyền Micro và thử lại!'; } };
+
+  recog.onerror = function(ev) {
+    if (ev.error !== 'aborted') {
+      st.style.color = '#dc2626';
+      st.textContent = '⚠️ Không thu được tiếng (' + ev.error + '). Hãy nói gần Micro hơn và thử lại!';
+    }
+  };
+
   recog.onend = function() {
-    isRec = false; btn.classList.remove('recording'); btn.textContent = '🎙️ Bấm Để Nói'; st.textContent = '';
-    var spoken = (finalBuffer || document.getElementById('live-txt').textContent).replace('...', '').trim();
-    if (spoken) window.evaluateSpeech(spoken);
+    isRec = false;
+    btn.classList.remove('recording');
+    btn.textContent = '🎙️ Bấm Để Nói';
+    st.textContent = '';
+    var spoken = (finalBuffer + ' ' + lastInterim).trim();
+    if (spoken && !hasEvaluated) {
+      hasEvaluated = true;
+      window.evaluateSpeech(spoken);
+    } else if (!spoken && !hasEvaluated) {
+      st.style.color = '#b45309';
+      st.textContent = '⚠️ AI chưa nghe rõ giọng bạn. Hãy bấm "Bấm Để Nói" và đọc to rõ hơn nhé!';
+    }
   };
+
   recog.start();
 }
 
