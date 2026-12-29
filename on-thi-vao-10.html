@@ -1,0 +1,114 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Ôn Thi Vào Lớp 10 Tiếng Anh (Hệ Thường &amp; Hệ Chuyên Anh)</title>
+<script src="data_vao10.js"></script>
+<style>
+  * { box-sizing: border-box; margin: 0; padding: 0; font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; }
+  body { background: #f1f5f9; color: #0f172a; padding-bottom: 45px; }
+  .top-nav { background: #0f172a; padding: 10px 14px; display: flex; flex-wrap: wrap; gap: 8px; justify-content: center; position: sticky; top: 0; z-index: 100; }
+  .top-nav a { text-decoration: none; font-size: 13px; font-weight: 700; padding: 5px 10px; border-radius: 8px; background: rgba(255,255,255,0.08); }
+  .hero { background: linear-gradient(135deg, #31102f, #701a75, #a21caf); color: #fff; text-align: center; padding: 22px 16px; }
+  .hero h1 { font-size: 21px; margin-bottom: 6px; }
+  .tabs { max-width: 960px; margin: 16px auto; padding: 0 12px; display: flex; flex-wrap: wrap; gap: 10px; justify-content: center; }
+  .t-btn { border: none; padding: 11px 18px; border-radius: 99px; font-size: 14px; font-weight: 800; cursor: pointer; background: #fff; color: #334155; box-shadow: 0 2px 6px rgba(0,0,0,0.08); }
+  .t-btn.active { background: #86198f; color: #fff; }
+  .container { max-width: 960px; margin: 0 auto; padding: 0 12px; }
+  .head-card { background: #fff; border-radius: 14px; padding: 16px; margin-bottom: 14px; border-left: 5px solid #a21caf; box-shadow: 0 2px 8px rgba(0,0,0,0.06); display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 10px; }
+  .timer-pill { background: #fdf4ff; border: 1.5px solid #e879f9; color: #86198f; font-weight: 800; padding: 6px 14px; border-radius: 99px; font-size: 14px; }
+  .q-card { background: #fff; border-radius: 14px; padding: 16px; margin-bottom: 12px; border: 1px solid #e2e8f0; box-shadow: 0 2px 6px rgba(0,0,0,0.04); }
+  .cat-tag { display: inline-block; background: #fae8ff; color: #86198f; font-size: 12px; font-weight: 800; padding: 3px 10px; border-radius: 99px; margin-bottom: 8px; }
+  .q-txt { font-size: 15px; font-weight: 700; line-height: 1.55; margin-bottom: 10px; }
+  .opt-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+  @media (max-width: 540px) { .opt-grid { grid-template-columns: 1fr; } }
+  .v-opt { text-align: left; padding: 10px 14px; border: 1.5px solid #cbd5e1; border-radius: 10px; background: #f8fafc; font-size: 14px; font-weight: 600; cursor: pointer; }
+  .v-opt.sel { border-color: #2563eb; background: #dbeafe; color: #1e3a8a; }
+  .v-opt.ok { border-color: #16a34a; background: #dcfce7; color: #14532d; }
+  .v-opt.bad { border-color: #dc2626; background: #fee2e2; color: #7f1d1d; }
+  .exp { display: none; margin-top: 10px; padding: 9px 12px; background: #f0fdf4; border-left: 4px solid #16a34a; border-radius: 8px; font-size: 13.5px; color: #14532d; }
+  .btn-sub { background: #86198f; color: #fff; border: none; border-radius: 10px; padding: 12px 24px; font-size: 15px; font-weight: 800; cursor: pointer; }
+</style>
+</head>
+<body>
+<nav class="top-nav">
+  <a href="index.html" style="color:#38bdf8;">🏠 Trang Chủ</a>
+  <a href="tu-vung-thcs.html" style="color:#facc15;">📚 Từ Vựng</a>
+  <a href="mau-cau-thcs.html" style="color:#f472b6;">💬 Mẫu Câu</a>
+  <a href="grammar-in-use.html" style="color:#c084fc;">📘 Grammar</a>
+  <a href="trong-am-thcs.html" style="color:#fb923c;">🎯 Trọng Âm</a>
+  <a href="luyen-nghe-thcs.html" style="color:#34d399;">🎧 Luyện Nghe</a>
+  <a href="on-thi-vao-10.html" id="nav-vao10" style="color:#f0abfc;background:rgba(240,171,252,0.2);">🎓 Ôn Thi Vào 10</a>
+</nav>
+<header class="hero">
+  <h1>🎓 Luyện Thi Tuyển Sinh Vào Lớp 10 (Hệ Thường &amp; Hệ Chuyên Anh)</h1>
+  <p>Bộ đề chuẩn cấu trúc Sở GD&amp;ĐT • Chấm điểm thang 10 • Giải thích chi tiết ngữ pháp nâng cao</p>
+</header>
+<div class="tabs">
+  <button class="t-btn active" id="tab-reg" onclick="setTrack('regular', this)">📘 Hệ Thường (Công Lập — 60 Phút)</button>
+  <button class="t-btn" id="tab-spec" onclick="setTrack('specialized', this)">🏆 Hệ Chuyên Anh (Nâng Cao — 90 Phút)</button>
+</div>
+<main class="container" id="v10-main"></main>
+<script>
+var curTrack = 'regular', choices = {}, secLeft = 3600, tmr = null;
+function startTimer(mins) {
+  if (tmr) clearInterval(tmr);
+  secLeft = mins * 60;
+  tmr = setInterval(function() {
+    if (secLeft > 0) secLeft--;
+    var m = Math.floor(secLeft / 60), s = secLeft % 60;
+    var el = document.getElementById('v10-timer');
+    if (el) el.textContent = '⏱️ ' + (m < 10 ? '0' + m : m) + ':' + (s < 10 ? '0' + s : s);
+  }, 1000);
+}
+function setTrack(tr, btn) {
+  curTrack = tr; choices = {};
+  document.querySelectorAll('.t-btn').forEach(function(b) { b.classList.remove('active'); });
+  if (btn) btn.classList.add('active');
+  renderV10();
+}
+function renderV10() {
+  var d = VAO10_DB[curTrack], box = document.getElementById('v10-main');
+  startTimer(d.duration);
+  var qHtml = d.questions.map(function(q, qi) {
+    var opts = q.opts.map(function(o, oi) {
+      return '<button class="v-opt" id="vo-' + qi + '-' + oi + '" onclick="pickV10(' + qi + ',' + oi + ')">' + o + '</button>';
+    }).join('');
+    return '<div class="q-card"><span class="cat-tag">' + q.cat + '</span>' +
+      '<div class="q-txt">Câu ' + (qi + 1) + ': ' + q.q + '</div>' +
+      '<div class="opt-grid">' + opts + '</div>' +
+      '<div class="exp" id="ve-' + qi + '">💡 ' + q.exp + '</div></div>';
+  }).join('');
+  box.innerHTML = '<div class="head-card"><div><strong>' + d.title + '</strong><div style="font-size:13px;color:#64748b;margin-top:3px;">Tổng số: ' + d.questions.length + ' câu trọng tâm</div></div>' +
+    '<div class="timer-pill" id="v10-timer">⏱️ ' + d.duration + ':00</div></div>' + qHtml +
+    '<div style="margin-top:16px;display:flex;flex-wrap:wrap;gap:12px;align-items:center;">' +
+    '<button class="btn-sub" id="btn-grade-v10" onclick="gradeV10()">✅ Nộp Bài &amp; Chấm Điểm Thang 10</button>' +
+    '<span id="v10-score" style="font-size:16px;font-weight:800;color:#86198f;"></span></div>';
+}
+function pickV10(qi, oi) {
+  choices[qi] = oi;
+  VAO10_DB[curTrack].questions[qi].opts.forEach(function(_, i) {
+    var el = document.getElementById('vo-' + qi + '-' + i);
+    if (el) { el.classList.remove('sel', 'ok', 'bad'); if (i === oi) el.classList.add('sel'); }
+  });
+}
+function gradeV10() {
+  var list = VAO10_DB[curTrack].questions, r = 0;
+  list.forEach(function(q, qi) {
+    q.opts.forEach(function(_, oi) {
+      var el = document.getElementById('vo-' + qi + '-' + oi);
+      if (!el) return; el.classList.remove('sel');
+      if (oi === q.ans) el.classList.add('ok');
+      else if (choices[qi] === oi) el.classList.add('bad');
+    });
+    if (choices[qi] === q.ans) r++;
+    var ex = document.getElementById('ve-' + qi); if (ex) ex.style.display = 'block';
+  });
+  var sc10 = ((r / list.length) * 10).toFixed(1);
+  document.getElementById('v10-score').textContent = '🎯 Điểm số: ' + sc10 + '/10 (Đúng ' + r + '/' + list.length + ' câu)';
+}
+renderV10();
+</script>
+</body>
+</html>
