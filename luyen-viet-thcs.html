@@ -54,6 +54,7 @@
   <div class="card">
     <h3 id="w-title" style="color:#6b21a8;"></h3>
     <div class="prompt-box" id="w-prompt"></div>
+    <div id="free-prompt-wrap" style="display:none;margin:8px 0;"><input type="text" id="free-prompt-inp" placeholder="Nhập yêu cầu đề bài của bạn (VD: Write a paragraph about your favorite festival...)" style="width:100%;padding:10px 12px;border:1.5px solid #c084fc;border-radius:10px;font-size:14px;font-weight:600;outline:none;"></div>
     <div style="font-size:13px;color:#475569;margin-bottom:6px;"><strong>🔑 Từ khóa gợi ý nên dùng:</strong> <span id="w-keywords"></span></div>
     <textarea class="essay-box" id="essay-inp" oninput="updateWordCount()" placeholder="Viết đoạn văn tiếng Anh của bạn vào đây..."></textarea>
     <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:8px;">
@@ -82,27 +83,54 @@
 <script>
 var curWG = '7', curWT = 0;
 function setWG(g, btn) {
-  curWG = g; curWT = 0;
+  curWG = g;
+  if (curWT !== 'free') curWT = 0;
   document.querySelectorAll('.bar:nth-of-type(1) .pill').forEach(function(b) { b.classList.remove('active'); });
   if (btn) btn.classList.add('active');
   renderWriting();
 }
 function setWT(idx) { curWT = idx; renderWriting(); }
+function getCurWritingItem() {
+  if (curWT === 'free') {
+    var fp = document.getElementById('free-prompt-inp');
+    var customTopic = (fp && fp.value.trim()) ? fp.value.trim() : 'Write a paragraph (60–120 words) on any English topic of your choice.';
+    return {
+      title: '✍️ Chủ Đề Tự Do — Tự Nhập Đề Bài & Nhờ AI Chấm Điểm',
+      prompt: customTopic,
+      min_words: 40,
+      max_words: 180,
+      keywords: [],
+      sample: 'In my opinion, practicing English writing every day is a wonderful habit for students. Firstly, it helps us organize our ideas clearly and remember new vocabulary longer. Moreover, writing paragraphs about daily topics improves our grammar accuracy for school exams. Therefore, every student should spend at least fifteen minutes writing in English each day.'
+    };
+  }
+  return WRITING_DB[curWG][curWT];
+}
 function updateWordCount() {
   var t = document.getElementById('essay-inp').value.trim();
   var cnt = t ? t.split(/\s+/).filter(Boolean).length : 0;
-  var item = WRITING_DB[curWG][curWT];
-  document.getElementById('wc-badge').textContent = '📝 Số từ hiện tại: ' + cnt + ' từ (Yêu cầu: ' + item.min_words + '–' + item.max_words + ' từ)';
+  var item = getCurWritingItem();
+  document.getElementById('wc-badge').textContent = '📝 Số từ hiện tại: ' + cnt + ' từ (Khuyên dùng: ' + item.min_words + '–' + item.max_words + ' từ)';
 }
 function renderWriting() {
   var list = WRITING_DB[curWG];
-  document.getElementById('topic-tabs').innerHTML = list.map(function(it, i) {
-    return '<button class="pill' + (i === curWT ? ' active' : '') + '" onclick="setWT(' + i + ')">Đề ' + (i + 1) + ': ' + it.title.split('(')[0].trim() + '</button>';
+  var tabsHtml = list.map(function(it, i) {
+    return '<button class="pill' + (curWT === i ? ' active' : '') + '" onclick="setWT(' + i + ')">Đề ' + (i + 1) + ': ' + it.title.split('(')[0].trim() + '</button>';
   }).join('');
-  var item = list[curWT];
+  tabsHtml += '<button class="pill' + (curWT === 'free' ? ' active' : '') + '" id="tab-free-write" onclick="setWT(\'free\')">✨ Chủ Đề Tự Do</button>';
+  document.getElementById('topic-tabs').innerHTML = tabsHtml;
+
+  var freeWrap = document.getElementById('free-prompt-wrap');
+  if (freeWrap) freeWrap.style.display = (curWT === 'free') ? 'block' : 'none';
+
+  var item = getCurWritingItem();
   document.getElementById('w-title').textContent = item.title;
   document.getElementById('w-prompt').textContent = item.prompt;
-  document.getElementById('w-keywords').innerHTML = item.keywords.map(function(k) { return '<span class="kw-chip">' + k + '</span>'; }).join('');
+  var kwBox = document.getElementById('w-keywords');
+  if (item.keywords && item.keywords.length > 0) {
+    kwBox.innerHTML = item.keywords.map(function(k) { return '<span class="kw-chip">' + k + '</span>'; }).join('');
+  } else {
+    kwBox.innerHTML = '<span class="kw-chip">Tự do sáng tạo từ vựng &amp; từ nối (Firstly, Moreover, Therefore...)</span>';
+  }
   document.getElementById('w-sample-txt').textContent = item.sample;
   document.getElementById('w-res').style.display = 'none';
   document.getElementById('w-sample-box').style.display = 'none';
@@ -125,38 +153,38 @@ async function gradeEssayAI() {
     alert('Bạn hãy viết ít nhất 10 từ để AI có thể phân tích và chấm điểm nhé!');
     return;
   }
-  var item = WRITING_DB[curWG][curWT];
+  var item = getCurWritingItem();
   var words = raw.split(/\s+/).filter(Boolean);
   var wc = words.length;
   var lower = raw.toLowerCase();
   var tips = [];
 
-  // 1. Diem Do dai & Bo cuc (toi da 2.5d)
   var lenScore = 2.5;
   if (wc < item.min_words) {
-    lenScore = Math.max(0.8, (wc / item.min_words) * 2.5);
-    tips.push('Độ dài chưa đạt tối thiểu (' + wc + '/' + item.min_words + ' từ). Hãy bổ sung thêm 1–2 câu giải thích hoặc ví dụ.');
-  } else if (wc > item.max_words + 20) {
-    lenScore = 2.0;
-    tips.push('Bài viết hơi dài (' + wc + ' từ), nên cô đọng lại cho súc tích.');
+    lenScore = Math.max(1.0, (wc / item.min_words) * 2.5);
+    tips.push('Độ dài hơi ngắn (' + wc + '/' + item.min_words + ' từ). Hãy viết thêm 1–2 câu mở rộng ý để đạt điểm tối đa.');
   } else {
     tips.push('✅ Độ dài bài viết đạt chuẩn (' + wc + ' từ).');
   }
 
-  // 2. Diem Tu vung & Tu khoa chu de (toi da 2.5d)
-  var matchedKw = item.keywords.filter(function(k) { return lower.indexOf(k.toLowerCase()) !== -1; });
-  var vocabScore = Math.min(2.5, 1.0 + (matchedKw.length / item.keywords.length) * 1.5);
-  tips.push('🔑 Đã sử dụng ' + matchedKw.length + '/' + item.keywords.length + ' từ khóa trọng tâm (' + (matchedKw.join(', ') || 'chưa có') + ').');
+  var vocabScore = 2.0;
+  if (item.keywords && item.keywords.length > 0) {
+    var matchedKw = item.keywords.filter(function(k) { return lower.indexOf(k.toLowerCase()) !== -1; });
+    vocabScore = Math.min(2.5, 1.0 + (matchedKw.length / item.keywords.length) * 1.5);
+    tips.push('🔑 Đã dùng ' + matchedKw.length + '/' + item.keywords.length + ' từ khóa gợi ý (' + (matchedKw.join(', ') || 'chưa có') + ').');
+  } else {
+    var uniqueWords = new Set(lower.replace(/[^a-z\s]/g, '').split(/\s+/).filter(Boolean));
+    var richRatio = uniqueWords.size / Math.max(1, wc);
+    vocabScore = Math.min(2.5, 1.2 + richRatio * 1.6);
+    tips.push('📚 Độ đa dạng từ vựng đạt ' + Math.round(richRatio * 100) + '% (' + uniqueWords.size + ' từ khác nhau).');
+  }
 
-  // 3. Diem Mach lac & Tu noi (toi da 2.5d)
-  var connectors = ['first', 'firstly', 'second', 'secondly', 'moreover', 'in addition', 'furthermore', 'however', 'therefore', 'because', 'in short', 'in conclusion'];
+  var connectors = ['first', 'firstly', 'second', 'secondly', 'moreover', 'in addition', 'furthermore', 'however', 'therefore', 'because', 'in short', 'in conclusion', 'in my opinion'];
   var usedConn = connectors.filter(function(c) { return lower.indexOf(c) !== -1; });
   var cohScore = Math.min(2.5, 1.2 + usedConn.length * 0.45);
-  if (usedConn.length === 0) tips.push('💡 Nên thêm các từ nối học thuật (Firstly, Moreover, In addition, Therefore...) để đoạn văn mạch lạc hơn.');
-  else tips.push('✅ Sử dụng tốt từ nối liên kết câu: ' + usedConn.join(', ') + '.');
+  if (usedConn.length === 0) tips.push('💡 Gợi ý nâng điểm: Thêm các từ nối như Firstly, Moreover, In addition, Therefore... để đoạn văn liên kết chặt chẽ hơn.');
+  else tips.push('✅ Sử dụng tốt từ nối liên kết: ' + usedConn.join(', ') + '.');
 
-  // 4. Diem Ngu phap & Chinh ta AI (toi da 2.5d)
-  var gramScore = 2.5;
   var errCount = 0;
   try {
     var bp = new URLSearchParams(); bp.append('text', raw); bp.append('language', 'en-US');
@@ -173,14 +201,14 @@ async function gradeEssayAI() {
       }
     }
   } catch (e) {}
-  gramScore = Math.max(0.5, 2.5 - errCount * 0.35);
+  var gramScore = Math.max(0.5, 2.5 - errCount * 0.35);
 
   var total10 = Math.min(10, lenScore + vocabScore + cohScore + gramScore).toFixed(1);
   document.getElementById('w-res').style.display = 'block';
   document.getElementById('w-score').textContent = '🎯 Điểm Writing AI: ' + total10 + ' / 10';
   document.getElementById('w-rubric').innerHTML =
     '<div class="rubric-item">📏 <b>Độ dài &amp; Bố cục:</b> ' + lenScore.toFixed(1) + '/2.5</div>' +
-    '<div class="rubric-item">📚 <b>Từ vựng chủ đề:</b> ' + vocabScore.toFixed(1) + '/2.5</div>' +
+    '<div class="rubric-item">📚 <b>Đa dạng từ vựng:</b> ' + vocabScore.toFixed(1) + '/2.5</div>' +
     '<div class="rubric-item">🔗 <b>Tính mạch lạc:</b> ' + cohScore.toFixed(1) + '/2.5</div>' +
     '<div class="rubric-item">⚖️ <b>Ngữ pháp &amp; Chính tả:</b> ' + gramScore.toFixed(1) + '/2.5</div>';
   document.getElementById('w-feedback').innerHTML = tips.map(function(t) { return '<li>' + t + '</li>'; }).join('');
