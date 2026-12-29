@@ -141,6 +141,7 @@
   <a href="tu-vung-thcs.html" id="nav-basic" style="color:#facc15;">📚 Kho Từ Vựng</a>
   <a href="tu-vung-nang-cao.html" id="nav-adv" style="color:#4ade80;">🚀 Từ Vựng Nâng Cao</a>
 <a href="grammar-in-use.html" id="nav-grammar" style="color:#c084fc;">📘 Grammar in Use</a>
+<a href="trong-am-thcs.html" id="nav-stress" style="color:#fb923c;">🎯 Trọng Âm</a>
   <a href="bai-hat-tieng-anh.html" id="nav-songs" style="color:#fb7185;">🎵 Bài Hát Karaoke</a>
   <a href="mau-cau-thcs.html#list" id="nav-pat-list" style="color:#e9d5ff;">💬 Mẫu Câu Cần Nhớ</a>
   <a href="#bdg" id="nav-bdg" style="color:#fde047;">🏆 Bảng Vàng</a>
@@ -201,6 +202,7 @@
     </div>
     <script src="data_thcs.js"></script>
 <script src="data_grammar.js"></script>
+<script src="data_stress.js"></script>
 <script>
 const CLOUD_API = "https://google.com";
 function getCurCycleKey(){
@@ -699,6 +701,18 @@ function buildTest(off, title){
           ans: corr,
           exp: gq.exp
         });
+      });
+    }
+  }
+  /* THCS_STRESS_EX4_MIXED */
+  if (typeof STRESS_QUIZ !== 'undefined' && Array.isArray(STRESS_QUIZ)) {
+    var sStr = (String(curGrade) === '6' || String(curGrade) === '7') ? '6-7' : '8-9';
+    var sPool = STRESS_QUIZ.filter(function(x) { return x.level === sStr; });
+    if (sPool.length > 0) {
+      fyShuf(sPool).slice(0, 2).forEach(function(sq) {
+        var corr = sq.opts[sq.ans] || sq.opts[0];
+        var bHtml = "<div class='thcs-q-box'><span class='thcs-q-badge'>🎯 WORD STRESS (TRỌNG ÂM)</span><div class='thcs-q-text'>Choose the word which has a different stress pattern from the others.</div></div>";
+        ex4.push({ u: 'Word Stress', pr: bHtml, opts: sq.opts.slice(), ans: corr, exp: sq.exp });
       });
     }
   }
