@@ -75,6 +75,7 @@
   <a href="#ord" id="nav-pat-ord" style="color:#38bdf8;">🧩 Sắp Xếp Câu</a>
   <a href="tu-vung-thcs.html" id="nav-basic" style="color:#facc15;">📚 Kho Từ Vựng</a>
   <a href="tu-vung-nang-cao.html" id="nav-adv" style="color:#4ade80;">🚀 Từ Vựng Nâng Cao</a>
+<a href="grammar-in-use.html" id="nav-grammar" style="color:#c084fc;">📘 Grammar in Use</a>
   <a href="#list" id="nav-pat-list" style="color:#e9d5ff;">💬 Mẫu Câu Cần Nhớ</a>
   <a href="index.html#bdg" id="nav-bdg" style="color:#fde047;">🏆 Bảng Vàng</a>
   <a href="gioi-thieu.html" id="nav-about" style="color:#cbd5e1;">Giới thiệu</a>
@@ -96,7 +97,7 @@
   .m-inp { width: 100%; padding: 10px 12px; border: 2px solid #94a3b8; border-radius: 10px; font-size: 15px; font-weight: bold; margin: 6px 0; }
     </style>
 <div id="top-event-banner" style="background:linear-gradient(90deg,#fef08a,#fde047,#fef08a);color:#713f12;padding:9px 14px;text-align:center;font-size:13.5px;border-bottom:2px solid #eab308;line-height:1.45;">
-      🎁 <b>THÔNG BÁO ĐUA TOP THÁNG:</b> Bé hãy nhập <b>Tên/Nickname duy nhất</b> để cộng dồn điểm mỗi ngày! Hệ thống chốt điểm lúc <b>21:00 ngày 27 hàng tháng</b> — <b>Top 3 bạn cao điểm nhất</b> sẽ nhận quà tặng từ BQT!
+      🎁 <b>THÔNG BÁO ĐUA TOP THÁNG:</b> Bạn hãy nhập <b>Tên/Nickname duy nhất</b> để cộng dồn điểm mỗi ngày! Hệ thống chốt điểm lúc <b>21:00 ngày 27 hàng tháng</b> — <b>Top 3 bạn cao điểm nhất</b> sẽ nhận quà tặng từ BQT!
   <button onclick="document.getElementById('rule-modal').style.display='flex'" style="background:#b45309;color:#fff;border:none;padding:3px 10px;border-radius:12px;font-size:12px;font-weight:bold;cursor:pointer;margin-left:6px;">📜 Xem Thể Lệ</button>
     </div>
 <div class="prof-bar" id="prof-bar"></div>
@@ -389,55 +390,216 @@ const PAT_DB = {
       "Môn yêu thích của tớ là Tiếng Anh vì nó rất thú vị."
     ],
     [
-      "Where is the post office?",
-      "Bưu điện ở đâu vậy?",
-      "Go straight, then turn left/right. It's + vị trí.",
-      "Go straight ahead and turn left. It's next to the bank.",
-      "Đi thẳng rồi rẽ trái. Nó ở ngay cạnh ngân hàng."
+      "Where is your school located?",
+      "Trường của bạn nằm ở đâu?",
+      "It is located + in / on + địa điểm.",
+      "It is located in a peaceful village near the river.",
+      "Trường tớ nằm ở một ngôi làng yên bình gần dòng sông."
+    ],
+    [
+      "What does your new friend look like?",
+      "Người bạn mới của bạn trông như thế nào?",
+      "He/She has + đặc điểm ngoại hình + and is + tính từ.",
+      "She has long black hair and a bright smile.",
+      "Bạn ấy có mái tóc đen dài và nụ cười rạng rỡ."
+    ],
+    [
+      "What is your best friend like?",
+      "Tính cách bạn thân của bạn như thế nào?",
+      "He/She is + tính từ chỉ tính cách (kind, creative...).",
+      "He is very hard-working and always helps classmates.",
+      "Bạn ấy rất chăm chỉ và luôn giúp đỡ các bạn cùng lớp."
     ],
     [
       "What are you doing this weekend?",
       "Cuối tuần này bạn định làm gì?",
       "I am + V-ing + thời gian/địa điểm.",
-      "I am visiting my grandparents in the countryside.",
-      "Tớ sẽ về thăm ông bà ở dưới quê."
+      "I am visiting my grandparents in the countryside this Sunday.",
+      "Chủ nhật này tớ sẽ về thăm ông bà ở dưới quê."
+    ],
+    [
+      "Where is the nearest post office?",
+      "Bưu điện gần nhất ở đâu vậy?",
+      "Go straight, then turn left/right. It's + giới từ chỉ vị trí.",
+      "Go straight ahead and turn left. It's opposite the supermarket.",
+      "Đi thẳng rồi rẽ trái. Nó nằm đối diện siêu thị."
+    ],
+    [
+      "How is your neighbourhood?",
+      "Khu phố của bạn sống như thế nào?",
+      "It is + tính từ (peaceful, convenient, modern...).",
+      "It is very convenient because there are many shops nearby.",
+      "Khu tớ ở rất tiện lợi vì có nhiều cửa hàng gần đó."
+    ],
+    [
+      "What must we bring when going hiking?",
+      "Chúng ta phải mang gì khi đi leo núi đường dài?",
+      "We must bring + vật dụng (a compass, a backpack...).",
+      "We must bring a compass, a torch, and some plasters.",
+      "Chúng ta phải mang theo la bàn, đèn pin và băng cá nhân."
+    ],
+    [
+      "How high is Mount Fansipan?",
+      "Đỉnh Phan-xi-păng cao bao nhiêu?",
+      "It is + số đo + meters high.",
+      "It is 3,143 meters high and is the roof of Indochina.",
+      "Nó cao 3.143 mét và là nóc nhà của Đông Dương."
+    ],
+    [
+      "What should we do before Tet holiday?",
+      "Chúng ta nên làm gì trước dịp Tết?",
+      "We should + clean the house / decorate with flowers.",
+      "We should clean and decorate our house with peach blossoms.",
+      "Chúng ta nên dọn dẹp và trang trí nhà bằng hoa đào."
+    ],
+    [
+      "What shouldn't we do on the first day of Tet?",
+      "Chúng ta không nên làm gì vào ngày mùng 1 Tết?",
+      "We shouldn't + break things / sweep the floor.",
+      "We shouldn't break glasses or argue on New Year's Day.",
+      "Chúng ta không nên làm vỡ cốc chén hay cãi vã vào ngày đầu năm."
     ],
     [
       "How often do you watch television?",
       "Bạn có thường xuyên xem ti vi không?",
       "I watch TV + trạng từ tần suất (once/twice a week...).",
-      "I watch educational programs twice a week.",
-      "Tớ xem các chương trình giáo dục hai lần một tuần."
+      "I watch educational science programmes twice a week.",
+      "Tớ xem các chương trình khoa học giáo dục hai lần một tuần."
+    ],
+    [
+      "What is your favorite TV programme?",
+      "Chương trình truyền hình yêu thích của bạn là gì?",
+      "My favorite programme is + tên chương trình + because...",
+      "My favorite programme is Animal World because it is fascinating.",
+      "Chương trình tớ thích nhất là Thế giới Động vật vì nó rất lôi cuốn."
+    ],
+    [
+      "What sports can you play well?",
+      "Bạn có thể chơi giỏi những môn thể thao nào?",
+      "I can play + tên môn thể thao + quite well.",
+      "I can play badminton and table tennis quite well.",
+      "Tớ có thể chơi cầu lông và bóng bàn khá giỏi."
+    ],
+    [
+      "Don't forget to warm up before swimming!",
+      "Đừng quên khởi động trước khi bơi nhé!",
+      "Don't + V-inf (Câu mệnh lệnh phủ định).",
+      "Don't swim right after eating a big meal.",
+      "Đừng bơi ngay sau khi vừa ăn no."
+    ],
+    [
+      "What is London famous for?",
+      "Thủ đô Luân Đôn nổi tiếng về điều gì?",
+      "It is famous for + Big Ben / double-decker buses.",
+      "It is famous for Big Ben and historic museums.",
+      "Luân Đôn nổi tiếng với tháp Big Ben và các bảo tàng lịch sử."
     ],
     [
       "What will your future house look like?",
       "Ngôi nhà tương lai của bạn sẽ trông như thế nào?",
-      "It will be + tính từ + and have + tiện nghi.",
-      "It will be eco-friendly and have solar panels on the roof.",
-      "Nó sẽ thân thiện môi trường và có pin mặt trời trên mái."
+      "It will be + tính từ + and have + thiết bị thông minh.",
+      "It will be surrounded by trees and use solar energy.",
+      "Nó sẽ được bao quanh bởi cây xanh và dùng năng lượng mặt trời."
+    ],
+    [
+      "If we recycle more paper, what will happen?",
+      "Nếu chúng ta tái chế nhiều giấy hơn, điều gì sẽ xảy ra?",
+      "If + S + V(s/es), S + will + V-inf.",
+      "If we recycle more paper, we will save thousands of trees.",
+      "Nếu chúng ta tái chế nhiều giấy hơn, chúng ta sẽ cứu được hàng ngàn cây xanh."
+    ],
+    [
+      "What will home robots be able to do in the future?",
+      "Người máy gia đình sẽ có thể làm gì trong tương lai?",
+      "They will be able to + V-inf (clean, guard, cook...).",
+      "They will be able to do heavy lifting and guard our houses.",
+      "Chúng sẽ có thể nâng vật nặng và canh giữ ngôi nhà của chúng ta."
     ]
   ],
   "7": [
     [
-      "What is your hobby in your free time?",
-      "Sở thích của bạn vào thời gian rảnh là gì?",
+      "What is your favorite hobby in your free time?",
+      "Sở thích yêu thích của bạn lúc rảnh rỗi là gì?",
       "My hobby is + V-ing / I enjoy + V-ing.",
-      "I enjoy gardening and collecting stamps.",
-      "Tớ thích làm vườn và sưu tầm tem."
+      "I enjoy gardening and making dollhouse models.",
+      "Tớ thích làm vườn và làm mô hình nhà búp bê."
     ],
     [
-      "How much water should we drink every day?",
-      "Chúng ta nên uống bao nhiêu nước mỗi ngày?",
-      "We should drink + lượng nước (about 2 liters).",
-      "We should drink at least two liters of water a day.",
-      "Chúng ta nên uống ít nhất hai lít nước mỗi ngày."
+      "When did you start collecting stamps?",
+      "Bạn bắt đầu sưu tầm tem từ khi nào?",
+      "I started + V-ing + khoảng thời gian + ago.",
+      "I started collecting stamps three years ago.",
+      "Tớ bắt đầu sưu tầm tem từ ba năm trước."
     ],
     [
-      "What did you do to help your community?",
-      "Bạn đã làm gì để giúp đỡ cộng đồng?",
-      "We + V-ed (donated books / planted trees...).",
-      "We tutored young children and cleaned up the park.",
-      "Chúng tớ đã dạy kèm các em nhỏ và dọn sạch công viên."
+      "How can we avoid getting sunburn?",
+      "Làm thế nào để chúng ta tránh bị cháy nắng?",
+      "We should + wear a hat / put on suncream.",
+      "We should wear a wide-brimmed hat and put on suncream.",
+      "Chúng ta nên đội mũ rộng vành và bôi kem chống nắng."
+    ],
+    [
+      "What is the secret to a healthy life?",
+      "Bí quyết để có một cuộc sống khỏe mạnh là gì?",
+      "Eat + thực phẩm lành mạnh + and exercise regularly.",
+      "Eat more vegetables and exercise for thirty minutes daily.",
+      "Ăn nhiều rau xanh hơn và tập thể dục 30 phút mỗi ngày."
+    ],
+    [
+      "What did your class do for community service?",
+      "Lớp bạn đã làm gì cho hoạt động phục vụ cộng đồng?",
+      "We + V-ed (tutored children / donated books...).",
+      "We tutored primary students and donated warm clothes.",
+      "Chúng tớ đã dạy kèm các em tiểu học và quyên góp quần áo ấm."
+    ],
+    [
+      "Why do you join volunteer activities?",
+      "Tại sao bạn tham gia các hoạt động tình nguyện?",
+      "Because I want to + help others / make a difference.",
+      "Because I want to help elderly people in the nursing home.",
+      "Bởi vì tớ muốn giúp đỡ các cụ già ở viện dưỡng lão."
+    ],
+    [
+      "How is water puppetry different from modern theater?",
+      "Múa rối nước khác với sân khấu hiện đại như thế nào?",
+      "A is + different from + B.",
+      "Water puppetry is different from modern theater because it is performed on water.",
+      "Múa rối nước khác sân khấu hiện đại ở chỗ nó được biểu diễn trên mặt nước."
+    ],
+    [
+      "Who is your favorite Vietnamese composer?",
+      "Nhà soạn nhạc Việt Nam yêu thích của bạn là ai?",
+      "My favorite composer is + tên + who wrote...",
+      "My favorite composer is Van Cao, who wrote our national anthem.",
+      "Nhà soạn nhạc tớ yêu thích là Văn Cao, người viết Quốc ca Việt Nam."
+    ],
+    [
+      "How much flour do we need to make pancakes?",
+      "Chúng ta cần bao nhiêu bột mì để làm bánh kếp?",
+      "We need + định lượng (200 grams / two tablespoons...).",
+      "We need 200 grams of flour and two fresh eggs.",
+      "Chúng ta cần 200 gam bột mì và hai quả trứng tươi."
+    ],
+    [
+      "How many bottles of mineral water are there?",
+      "Có bao nhiêu chai nước khoáng ở đó?",
+      "There are + số lượng + bottles of mineral water.",
+      "There are six bottles of mineral water in the fridge.",
+      "Có sáu chai nước khoáng ở trong tủ lạnh."
+    ],
+    [
+      "Where is the Temple of Literature located?",
+      "Văn Miếu Quốc Tử Giám nằm ở đâu?",
+      "It is located + in the center of Hanoi.",
+      "It is located in the center of Hanoi and was founded in 1070.",
+      "Nó nằm ở trung tâm Hà Nội và được xây dựng năm 1070."
+    ],
+    [
+      "What facilities does your school have?",
+      "Trường của bạn có những cơ sở vật chất nào?",
+      "Our school has + modern laboratories / a large library...",
+      "Our school has modern science laboratories and a computer room.",
+      "Trường chúng tớ có các phòng thí nghiệm hiện đại và phòng tin học."
     ],
     [
       "How far is it from your house to school?",
@@ -447,106 +609,337 @@ const PAT_DB = {
       "Từ nhà tớ đến trường khoảng ba ki-lô-mét."
     ],
     [
-      "What kind of films do you like best?",
-      "Bạn thích thể loại phim nào nhất?",
-      "I like + thể loại phim + because + lý do.",
-      "I like science fiction films because they are gripping.",
-      "Tớ thích phim khoa học viễn tưởng vì chúng rất lôi cuốn."
+      "What must pedestrians do when crossing the road?",
+      "Người đi bộ phải làm gì khi sang đường?",
+      "Pedestrians must + cross at the zebra crossing.",
+      "Pedestrians must look both ways and use the zebra crossing.",
+      "Người đi bộ phải quan sát hai bên và đi đúng vạch kẻ đường."
     ],
     [
-      "Why should we use renewable energy?",
-      "Tại sao chúng ta nên dùng năng lượng tái tạo?",
-      "Because it is + clean / safe / reduces pollution.",
-      "Because it is clean and helps reduce our carbon footprint.",
-      "Bởi vì nó sạch và giúp giảm dấu chân các-bon."
+      "Although the film was long, how was it?",
+      "Mặc dù bộ phim dài, nhưng nó như thế nào?",
+      "Although + mệnh đề 1, mệnh đề 2.",
+      "Although the documentary was long, its plot was very gripping.",
+      "Mặc dù bộ phim tài liệu dài, cốt truyện của nó rất lôi cuốn."
+    ],
+    [
+      "However, why didn't you like that comedy?",
+      "Tuy nhiên, tại sao bạn lại không thích bộ phim hài đó?",
+      "Mệnh đề 1. However, + mệnh đề 2.",
+      "The actors were famous. However, the story was quite dull.",
+      "Diễn viên thì nổi tiếng. Tuy nhiên, câu chuyện lại khá nhạt nhẽo."
+    ],
+    [
+      "How do people celebrate the Mid-Autumn Festival?",
+      "Mọi người tổ chức Tết Trung Thu như thế nào?",
+      "People + light lanterns / eat mooncakes / watch lion dances.",
+      "Children carry colorful lanterns and enjoy delicious mooncakes.",
+      "Trẻ em rước đèn lồng rực rỡ và thưởng thức bánh trung thu ngon lành."
+    ],
+    [
+      "Why should we switch to renewable energy?",
+      "Tại sao chúng ta nên chuyển sang năng lượng tái tạo?",
+      "Because renewable energy is + clean and inexhaustible.",
+      "Because solar and wind energy do not pollute the environment.",
+      "Bởi vì năng lượng mặt trời và gió không gây ô nhiễm môi trường."
+    ],
+    [
+      "What will future transport look like?",
+      "Phương tiện giao thông tương lai sẽ trông như thế nào?",
+      "People will travel by + driverless cars / hyperloops.",
+      "People will travel in eco-friendly driverless cars.",
+      "Mọi người sẽ di chuyển bằng những chiếc xe không người lái thân thiện môi trường."
+    ],
+    [
+      "What is a famous symbol of Australia?",
+      "Biểu tượng nổi tiếng của nước Úc là gì?",
+      "The kangaroo / The Sydney Opera House is a symbol of Australia.",
+      "The kangaroo is one of the most famous symbols of Australia.",
+      "Chuột túi là một trong những biểu tượng nổi tiếng nhất của nước Úc."
     ]
   ],
   "8": [
     [
-      "What do you fancy doing after school?",
-      "Bạn thích làm gì sau giờ học?",
-      "I fancy + V-ing / I am keen on + V-ing.",
-      "I fancy doing origami and hanging out with friends.",
-      "Tớ thích gấp giấy origami và đi chơi cùng bạn bè."
+      "What do you fancy doing in your leisure time?",
+      "Bạn thích làm gì vào thời gian rảnh rỗi?",
+      "I fancy + V-ing / I am crazy about + V-ing.",
+      "I fancy folding origami and doing DIY crafts at home.",
+      "Tớ thích gấp giấy origami và tự làm đồ thủ công tại nhà."
     ],
     [
-      "How is life in the countryside compared to the city?",
-      "Cuộc sống ở nông thôn thế nào so với thành phố?",
-      "Life in the countryside is + so sánh hơn (more peaceful...).",
-      "Life in the countryside is quieter and more peaceful than in the city.",
-      "Cuộc sống ở quê yên tĩnh và thanh bình hơn ở thành phố."
+      "Why do you detest surfing the net too much?",
+      "Tại sao bạn ghét việc lướt mạng quá nhiều?",
+      "I detest + V-ing + because it wastes time / harms eyes.",
+      "I detest spending hours online because it makes me tired.",
+      "Tớ ghét dành hàng giờ lên mạng vì nó khiến tớ mệt mỏi."
     ],
     [
-      "Why do many teenagers feel stressed?",
-      "Tại sao nhiều thanh thiếu niên cảm thấy căng thẳng?",
-      "Because they face + peer pressure / heavy schoolwork.",
-      "Because they face peer pressure and high expectations from parents.",
-      "Bởi vì các bạn ấy đối mặt với áp lực đồng trang lứa và kỳ vọng từ cha mẹ."
+      "How do farmers work during harvest time?",
+      "Người nông dân làm việc thế nào vào mùa gặt?",
+      "They work + trạng từ so sánh hơn (harder / earlier...).",
+      "Farmers work harder and wake up earlier during harvest time.",
+      "Nông dân làm việc chăm chỉ hơn và dậy sớm hơn vào mùa gặt."
     ],
     [
-      "What are the ethnic minorities in Vietnam famous for?",
-      "Các dân tộc thiểu số ở Việt Nam nổi tiếng về điều gì?",
-      "They are famous for + stilt houses / terraced fields / festivals.",
-      "They are famous for their colorful costumes and terraced fields.",
-      "Họ nổi tiếng với trang phục sặc sỡ và ruộng bậc thang."
+      "Why is life in the countryside more peaceful?",
+      "Tại sao cuộc sống ở nông thôn thanh bình hơn?",
+      "Because there is + less traffic / fresher air / warm hospitality.",
+      "Because the air is fresher and local people show great hospitality.",
+      "Bởi vì không khí trong lành hơn và người dân địa phương rất mến khách."
     ],
     [
-      "What should we do to protect the environment?",
-      "Chúng ta nên làm gì để bảo vệ môi trường?",
-      "We should + reduce single-use plastic / plant more trees.",
-      "We should avoid single-use plastics and recycle waste.",
-      "Chúng ta nên tránh đồ nhựa dùng một lần và tái chế rác."
+      "What causes peer pressure among teenagers?",
+      "Điều gì gây ra áp lực đồng trang lứa ở thanh thiếu niên?",
+      "Peer pressure comes from + grades / appearance / social media.",
+      "Many teenagers feel stressed because of exam expectations and peer pressure.",
+      "Nhiều bạn trẻ căng thẳng vì kỳ vọng thi cử và áp lực đồng trang lứa."
     ],
     [
-      "What were you doing when the storm hit?",
-      "Bạn đang làm gì khi cơn bão ập đến?",
-      "I was + V-ing + when + mệnh đề quá khứ đơn.",
-      "I was preparing our emergency kit when the power went out.",
-      "Tớ đang chuẩn bị bộ dụng cụ khẩn cấp thì mất điện."
+      "How can students concentrate better on studying?",
+      "Làm sao học sinh có thể tập trung học tập tốt hơn?",
+      "Turn off notifications, + so / therefore + you won't be distracted.",
+      "Turn off phone notifications; therefore, you can concentrate on homework.",
+      "Hãy tắt thông báo điện thoại; do đó bạn có thể tập trung làm bài tập."
+    ],
+    [
+      "Where do ethnic minorities in the northern highlands live?",
+      "Các dân tộc thiểu số ở vùng núi phía Bắc sống ở đâu?",
+      "They live in + traditional stilt houses / mountain villages.",
+      "They live in wooden stilt houses overlooking terraced fields.",
+      "Họ sống trong những ngôi nhà sàn bằng gỗ nhìn ra ruộng bậc thang."
+    ],
+    [
+      "What is the communal house used for?",
+      "Nhà rông / nhà đình được dùng để làm gì?",
+      "It is used for + village meetings and traditional festivals.",
+      "The communal house is the center for village meetings and ceremonies.",
+      "Nhà rông là trung tâm diễn ra các cuộc họp làng và lễ hội."
+    ],
+    [
+      "What is a traditional Vietnamese custom during Tet?",
+      "Một phong tục truyền thống của Việt Nam dịp Tết là gì?",
+      "It is our custom to + worship ancestors / gather for reunion.",
+      "It is our custom to worship ancestors and have a family reunion.",
+      "Phong tục của chúng ta là thờ cúng tổ tiên và sum họp gia đình."
+    ],
+    [
+      "Why should children learn good table manners?",
+      "Tại sao trẻ em nên học phép lịch sự trên bàn ăn?",
+      "Because good table manners show + respect for elders.",
+      "Learning good table manners shows respect for older family members.",
+      "Học phép lịch sự trên bàn ăn thể hiện sự kính trọng với người lớn tuổi."
+    ],
+    [
+      "How is nomadic life different from city life?",
+      "Cuộc sống du mục khác với cuộc sống thành thị thế nào?",
+      "Nomadic people move + from place to place + with their herds.",
+      "Nomadic families live in gers and move to find green pastures.",
+      "Các gia đình du mục sống trong lều tròn và di chuyển để tìm đồng cỏ xanh."
+    ],
+    [
+      "If online learning lacks interaction, what will happen?",
+      "Nếu học trực tuyến thiếu tương tác, điều gì sẽ xảy ra?",
+      "If + S + V(hiện tại), S + will + V-inf.",
+      "If students don't interact actively, they will lose interest.",
+      "Nếu học sinh không tương tác tích cực, các bạn ấy sẽ mất hứng thú."
+    ],
+    [
+      "What were you doing when the earthquake happened?",
+      "Bạn đang làm gì khi trận động đất xảy ra?",
+      "I was + V-ing + when + S + V2/ed.",
+      "I was reading a book in my room when the ground started trembling.",
+      "Tớ đang đọc sách trong phòng thì mặt đất bắt đầu rung chuyển."
+    ],
+    [
+      "How can we protect endangered species?",
+      "Chúng ta có thể bảo vệ các loài có nguy cơ tuyệt chủng bằng cách nào?",
+      "We must + stop illegal hunting / protect natural habitats.",
+      "We must preserve national parks and stop dumping toxic waste.",
+      "Chúng ta phải bảo tồn các vườn quốc gia và ngừng xả rác thải độc hại."
+    ],
+    [
+      "Why do shoppers enjoy open-air markets?",
+      "Tại sao người mua sắm thích các khu chợ ngoài trời?",
+      "Because they can + bargain for prices / buy home-grown food.",
+      "Because they can bargain directly and buy fresh home-grown produce.",
+      "Bởi vì họ có thể mặc cả trực tiếp và mua nông sản tươi tự trồng."
+    ],
+    [
+      "What should a family put in an emergency kit?",
+      "Một gia đình nên để gì trong bộ dụng cụ khẩn cấp?",
+      "We should prepare + a flashlight, clean water, and medicine.",
+      "We should pack bottled water, canned food, and a first-aid kit.",
+      "Chúng ta nên chuẩn bị nước đóng chai, đồ hộp và hộp sơ cứu."
+    ],
+    [
+      "How will people communicate in the year 2050?",
+      "Con người sẽ giao tiếp thế nào vào năm 2050?",
+      "People will use + holograms / instant translation machines.",
+      "People will communicate via 3D holograms without language barriers.",
+      "Con người sẽ giao tiếp qua hình ảnh 3D mà không còn rào cản ngôn ngữ."
+    ],
+    [
+      "Whose smartphone is this on the desk?",
+      "Chiếc điện thoại thông minh trên bàn này là của ai?",
+      "It is + đại từ sở hữu (mine / yours / hers / theirs).",
+      "That biometric smartphone is mine; I left it here earlier.",
+      "Chiếc điện thoại sinh trắc học đó là của tớ; tớ để quên ở đây lúc nãy."
+    ],
+    [
+      "What did the teacher say about biometrics?",
+      "Thầy giáo đã nói gì về công nghệ sinh trắc học?",
+      "The teacher said that + S + V(lùi thì).",
+      "The teacher said that biometrics made digital devices much safer.",
+      "Thầy giáo nói rằng sinh trắc học giúp các thiết bị số an toàn hơn nhiều."
+    ],
+    [
+      "Why are scientists searching for habitable planets?",
+      "Tại sao các nhà khoa học tìm kiếm các hành tinh có thể sống được?",
+      "Because they want to find + life and water outside Earth.",
+      "Scientists are using powerful telescopes to find water on Mars.",
+      "Các nhà khoa học đang dùng kính thiên văn mạnh để tìm nước trên sao Hỏa."
     ]
   ],
   "9": [
     [
-      "What makes your local community special?",
-      "Điều gì làm cho cộng đồng địa phương của bạn đặc biệt?",
-      "It is well-known for + artisans / handicrafts / facilities.",
-      "It is well-known for skilled artisans who make traditional pottery.",
-      "Nơi đây nổi tiếng với những nghệ nhân tài hoa làm gốm truyền thống."
+      "Could you tell me where to buy authentic handicrafts?",
+      "Bạn có thể chỉ cho tôi nơi mua đồ thủ công chính gốc không?",
+      "You can visit + tên làng nghề + where skilled artisans work.",
+      "You can visit Bat Trang village, where skilled artisans make pottery.",
+      "Bạn có thể thăm làng Bát Tràng, nơi các nghệ nhân tài hoa làm gốm."
     ],
     [
-      "How can we reduce traffic congestion in big cities?",
-      "Làm thế nào để giảm ùn tắc giao thông ở các thành phố lớn?",
-      "The city should + improve public transport / build metro lines.",
-      "The city should encourage people to use the metro and electric buses.",
-      "Thành phố nên khuyến khích người dân đi tàu điện ngầm và xe buýt điện."
+      "How are traditional crafts passed down to younger generations?",
+      "Nghề thủ công truyền thống được truyền lại cho thế hệ trẻ thế nào?",
+      "Artisans + pass down / hand down + their skills to their children.",
+      "Local artisans pass down their secret techniques from generation to generation.",
+      "Các nghệ nhân địa phương truyền lại bí quyết từ thế hệ này sang thế hệ khác."
     ],
     [
-      "How do you manage stress before important exams?",
-      "Bạn kiểm soát căng thẳng trước kỳ thi quan trọng thế nào?",
-      "If I feel stressed, I will + giải pháp (plan a schedule / talk to a counselor).",
-      "If you manage your time well, you will meet every deadline easily.",
-      "Nếu bạn quản lý thời gian tốt, bạn sẽ hoàn thành mọi hạn chót dễ dàng."
+      "The more crowded the city gets, the worse traffic becomes.",
+      "Thành phố càng đông đúc, giao thông càng trở nên tệ hơn.",
+      "The + so sánh hơn + S + V, the + so sánh hơn + S + V.",
+      "The more people use the metro, the cleaner the city air will be.",
+      "Càng nhiều người đi tàu điện ngầm, không khí thành phố sẽ càng sạch hơn."
     ],
     [
-      "I wish I could speak English fluently.",
-      "Ước gì tớ có thể nói tiếng Anh trôi chảy.",
+      "How do you deal with traffic congestion at rush hour?",
+      "Bạn đối phó với tắc nghẽn giao thông giờ cao điểm thế nào?",
+      "I usually + take the skytrain / leave home earlier.",
+      "I usually take the elevated metro to avoid getting stuck in traffic.",
+      "Tớ thường đi tàu điện trên cao để tránh bị kẹt xe."
+    ],
+    [
+      "If you want to meet every deadline, what should you do?",
+      "Nếu bạn muốn hoàn thành mọi hạn chót, bạn nên làm gì?",
+      "If + S + V(hiện tại), S + should/must/can + V-inf.",
+      "If you plan a clear weekly schedule, you can avoid feeling overwhelmed.",
+      "Nếu bạn lập lịch trình tuần rõ ràng, bạn có thể tránh cảm giác quá tải."
+    ],
+    [
+      "What advice did the school counselor give you?",
+      "Cố vấn tâm lý học đường đã cho bạn lời khuyên gì?",
+      "She advised me + to maintain a well-balanced lifestyle.",
+      "She advised me to get enough sleep and talk openly about stress.",
+      "Cô ấy khuyên tớ ngủ đủ giấc và chia sẻ cởi mở về áp lực."
+    ],
+    [
+      "I wish I could visit Angkor Wat this summer.",
+      "Ước gì tớ có thể thăm quần thể Angkor Wat mùa hè này.",
       "S + wish(es) + S + V2/ed (could + V-inf).",
-      "I wish I had more opportunities to practice with native speakers.",
-      "Ước gì tớ có nhiều cơ hội luyện tập với người bản ngữ hơn."
+      "I wish our generation knew more about ancient historical relics.",
+      "Ước gì thế hệ chúng ta biết nhiều hơn về các di tích lịch sử cổ đại."
     ],
     [
-      "Have you ever had an exhilarating experience?",
-      "Bạn đã bao giờ có trải nghiệm đầy phấn khích chưa?",
-      "Yes, I have. I + V-ed + thời gian/địa điểm.",
-      "Yes, I have. I went paragliding in Da Nang last summer.",
-      "Rồi ạ. Mùa hè năm ngoái tớ đã chơi dù lượn ở Đà Nẵng."
+      "What were Vietnamese people doing during wartime?",
+      "Người Việt Nam đã làm gì trong thời kỳ chiến tranh?",
+      "They were + digging tunnels / defending the homeland.",
+      "Villagers were working together to safeguard their cultural heritage.",
+      "Người dân cùng nhau đoàn kết để bảo vệ di sản văn hóa của mình."
     ],
     [
-      "What career path do you plan to choose after Grade 9?",
-      "Bạn dự định chọn hướng nghề nghiệp nào sau lớp 9?",
-      "I intend to + attend high school / pursue vocational training.",
-      "I plan to study computer science and become a software engineer.",
-      "Tớ dự định học khoa học máy tính và trở thành kỹ sư phần mềm."
+      "Have you ever tried snorkeling near a coral reef?",
+      "Bạn đã bao giờ thử lặn ngắm san hô chưa?",
+      "Yes, I have. It was + the most exhilarating experience.",
+      "Yes, I have. It was the most exhilarating experience of my life.",
+      "Rồi ạ. Đó là trải nghiệm đầy phấn khích nhất trong đời tớ."
+    ],
+    [
+      "Why was that camping trip so memorable?",
+      "Tại sao chuyến cắm trại đó lại đáng nhớ đến vậy?",
+      "Because we + explored nature / built team spirit around the bonfire.",
+      "Because we explored the rainforest and learned survival skills.",
+      "Bởi vì chúng tớ đã khám phá rừng nhiệt đới và học kỹ năng sinh tồn."
+    ],
+    [
+      "How has Vietnamese family lifestyle changed over time?",
+      "Lối sống gia đình Việt Nam đã thay đổi thế nào theo thời gian?",
+      "In the past, people lived in extended families, + whereas + now...",
+      "Nuclear families are more common now, and children have more privacy.",
+      "Gia đình hạt nhân phổ biến hơn bây giờ, và con cái có nhiều sự riêng tư hơn."
+    ],
+    [
+      "What do you think about democratic family relationships?",
+      "Bạn nghĩ gì về mối quan hệ gia đình dân chủ?",
+      "Children are encouraged to + express opinions and pursue their dreams.",
+      "Parents respect their children's career choices and independence.",
+      "Cha mẹ tôn trọng lựa chọn nghề nghiệp và sự tự lập của con cái."
+    ],
+    [
+      "Could you recommend a sustainable ecotour in Vietnam?",
+      "Bạn có thể gợi ý một tour sinh thái bền vững ở Việt Nam không?",
+      "Cuc Phuong National Park, + which + has rich biodiversity, is ideal.",
+      "Ha Long Bay, which is famous for limestone islands, is a top destination.",
+      "Vịnh Hạ Long, nơi nổi tiếng với các đảo đá vôi, là điểm đến hàng đầu."
+    ],
+    [
+      "How do you prepare an itinerary for a self-guided trip?",
+      "Bạn chuẩn bị lịch trình cho chuyến đi tự túc thế nào?",
+      "First, book accommodation, + then + list the places to explore.",
+      "We check the weather forecast and book homestays in advance.",
+      "Chúng tớ xem dự báo thời tiết và đặt phòng homestay trước."
+    ],
+    [
+      "Why is English considered a global lingua franca?",
+      "Tại sao tiếng Anh được coi là ngôn ngữ chung toàn cầu?",
+      "Because it is + the official language in many countries.",
+      "People who are bilingual in English have wider job opportunities.",
+      "Những người thông thạo song ngữ tiếng Anh có cơ hội việc làm rộng mở hơn."
+    ],
+    [
+      "How can students pick up new vocabulary effectively?",
+      "Học sinh có thể tiếp thu từ vựng mới hiệu quả bằng cách nào?",
+      "The teacher suggested + looking up words in context and practicing daily.",
+      "Reading English stories helps you pick up natural expressions easily.",
+      "Đọc truyện tiếng Anh giúp bạn tiếp thu các cách diễn đạt tự nhiên dễ dàng."
+    ],
+    [
+      "What happens if humans destroy the food chain?",
+      "Điều gì xảy ra nếu con người phá hủy chuỗi thức ăn?",
+      "If the food chain is broken, + ecosystems will lose balance.",
+      "Climate change threatens wildlife habitats across every continent.",
+      "Biến đổi khí hậu đe dọa môi trường sống của động vật hoang dã khắp các châu lục."
+    ],
+    [
+      "Why are lightweight portable devices popular with students?",
+      "Tại sao các thiết bị nhỏ gọn dễ mang theo được học sinh ưa chuộng?",
+      "Because they have + touchscreens and help access e-books anywhere.",
+      "Tablets, which are lightweight and durable, make digital learning convenient.",
+      "Máy tính bảng, thứ nhỏ gọn và bền bỉ, giúp việc học số rất tiện lợi."
+    ],
+    [
+      "What did the career advisor suggest doing after Grade 9?",
+      "Chuyên gia hướng nghiệp gợi ý làm gì sau lớp 9?",
+      "He suggested + choosing between academic high school and vocational training.",
+      "He suggested that students assess their strengths before choosing a career.",
+      "Thầy gợi ý học sinh đánh giá điểm mạnh của mình trước khi chọn nghề."
+    ],
+    [
+      "What qualifications do you need to become an architect?",
+      "Bạn cần những bằng cấp gì để trở thành kiến trúc sư?",
+      "You need + a university degree in architecture and strong creativity.",
+      "Although the job is demanding, it is very rewarding and creative.",
+      "Mặc dù công việc đòi hỏi cao, nhưng nó rất xứng đáng và sáng tạo."
     ]
   ]
 };
