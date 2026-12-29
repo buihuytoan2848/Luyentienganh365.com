@@ -249,32 +249,87 @@ window.evaluateSpeech = function(spokenText) {
   renderQuickList();
 };
 
-function toggleMic() {
+var micStream = null, audioCtx = null, meterTimer = null;
+
+function stopMicMeter() {
+  if (meterTimer) { clearInterval(meterTimer); meterTimer = null; }
+  if (micStream) {
+    try { micStream.getTracks().forEach(function(t) { t.stop(); }); } catch(e) {}
+    micStream = null;
+  }
+  if (audioCtx) {
+    try { audioCtx.close(); } catch(e) {}
+    audioCtx = null;
+  }
+}
+
+async function startMicMeter(statusEl) {
+  if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) return;
+  try {
+    micStream = await navigator.mediaDevices.getUserMedia({ audio: true });
+    var track = micStream.getAudioTracks()[0];
+    var devName = (track && track.label) ? track.label : 'Microphone mặc định';
+    var AC = window.AudioContext || window.webkitAudioContext;
+    if (AC) {
+      audioCtx = new AC();
+      var src = audioCtx.createMediaStreamSource(micStream);
+      var analyser = audioCtx.createAnalyser();
+      analyser.fftSize = 256;
+      src.connect(analyser);
+      var dataArr = new Uint8Array(analyser.frequencyBinCount);
+      meterTimer = setInterval(function() {
+        analyser.getByteFrequencyData(dataArr);
+        var sum = 0;
+        for (var i = 0; i < dataArr.length; i++) sum += dataArr[i];
+        var avg = Math.min(10, Math.round((sum / dataArr.length) / 8));
+        var bars = '🟩'.repeat(avg) + '⬜'.repeat(10 - avg);
+        if (statusEl && isRec) {
+          statusEl.style.color = '#15803d';
+          statusEl.innerHTML = '🎙️ Mic: <b>' + devName + '</b><br/>🔊 Mức âm thanh: ' + bars;
+        }
+      }, 150);
+    }
+  } catch (err) {
+    if (statusEl) {
+      statusEl.style.color = '#dc2626';
+      statusEl.textContent = '⚠️ Trình duyệt bị chặn quyền Micro (' + err.name + '). Hãy bấm biểu tượng ổ khóa trên thanh địa chỉ và chọn Cho phép Micro!';
+    }
+  }
+}
+
+async function toggleMic() {
   var SR = window.SpeechRecognition || window.webkitSpeechRecognition;
   var st = document.getElementById('mic-status'), btn = document.getElementById('btn-mic');
-  if (!SR) { st.textContent = '⚠️ Hãy mở bằng Google Chrome hoặc Microsoft Edge để dùng Micro!'; return; }
+  if (!SR) {
+    st.style.color = '#dc2626';
+    st.textContent = '⚠️ Trình duyệt này không hỗ trợ nhận diện giọng nói. Hãy mở bằng Google Chrome hoặc Microsoft Edge!';
+    return;
+  }
   if (isRec && recog) {
-    recog.stop();
+    try { recog.stop(); } catch(e) {}
+    stopMicMeter();
     return;
   }
 
   finalBuffer = '';
   lastInterim = '';
   hasEvaluated = false;
+
+  await startMicMeter(st);
+
   recog = new SR();
   recog.lang = 'en-US';
-  recog.interimResults = true;
   recog.maxAlternatives = 1;
-  recog.continuous = (curM === 'paragraphs' || curM === 'custom');
+  var isPara = (curM === 'paragraphs' || curM === 'custom');
+  recog.interimResults = isPara;
+  recog.continuous = isPara;
 
   recog.onstart = function() {
     isRec = true;
     btn.classList.add('recording');
-    btn.textContent = recog.continuous ? '⏹️ Bấm Để Chấm Điểm' : '🎙️ Đang nghe... (Nói xong tự chấm)';
-    st.style.color = '#15803d';
-    st.textContent = recog.continuous ? 'Đọc hết đoạn văn rồi bấm nút xanh phía trên để chấm điểm.' : 'Hãy đọc từ/câu trên — AI sẽ tự động trả kết quả ngay sau khi bạn dứt lời!';
+    btn.textContent = isPara ? '⏹️ Đọc Xong -> Bấm Chấm Điểm' : '🎙️ Đang nghe... (Đọc to nhé)';
     document.getElementById('live-box').style.display = 'block';
-    document.getElementById('live-txt').textContent = '...';
+    document.getElementById('live-txt').textContent = 'Đang chờ giọng nói của bạn...';
   };
 
   recog.onresult = function(ev) {
@@ -285,38 +340,44 @@ function toggleMic() {
       else interim += tr;
     }
     lastInterim = interim.trim();
-    var displayLive = (finalBuffer + ' ' + lastInterim).trim();
-    document.getElementById('live-txt').textContent = displayLive || '...';
+    var showTxt = (finalBuffer + ' ' + lastInterim).trim();
+    if (showTxt) document.getElementById('live-txt').textContent = showTxt;
 
-    if (!recog.continuous && finalBuffer.trim().length > 0 && !hasEvaluated) {
+    if (!isPara && finalBuffer.trim().length > 0 && !hasEvaluated) {
       hasEvaluated = true;
+      stopMicMeter();
       window.evaluateSpeech(finalBuffer.trim());
     }
   };
 
   recog.onerror = function(ev) {
-    if (ev.error !== 'aborted') {
+    if (ev.error === 'no-speech') {
+      st.style.color = '#b45309';
+      st.textContent = '⚠️ Không nghe thấy tiếng nói. Hãy kiểm tra xem cột 🔊 Mức âm thanh có nhảy màu xanh không và nói to hơn nhé!';
+    } else if (ev.error !== 'aborted') {
       st.style.color = '#dc2626';
-      st.textContent = '⚠️ Không thu được tiếng (' + ev.error + '). Hãy nói gần Micro hơn và thử lại!';
+      st.textContent = '⚠️ Lỗi nhận diện giọng nói: ' + ev.error + '. Hãy kiểm tra kết nối mạng và quyền Micro!';
     }
   };
 
   recog.onend = function() {
     isRec = false;
+    stopMicMeter();
     btn.classList.remove('recording');
     btn.textContent = '🎙️ Bấm Để Nói';
-    st.textContent = '';
     var spoken = (finalBuffer + ' ' + lastInterim).trim();
     if (spoken && !hasEvaluated) {
       hasEvaluated = true;
       window.evaluateSpeech(spoken);
-    } else if (!spoken && !hasEvaluated) {
-      st.style.color = '#b45309';
-      st.textContent = '⚠️ AI chưa nghe rõ giọng bạn. Hãy bấm "Bấm Để Nói" và đọc to rõ hơn nhé!';
     }
   };
 
-  recog.start();
+  try {
+    recog.start();
+  } catch (e) {
+    st.style.color = '#dc2626';
+    st.textContent = '⚠️ Không khởi động được Micro: ' + e.message;
+  }
 }
 
 renderCard();
