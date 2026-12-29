@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>Luyện Nói Tiếng Anh AI — Nhận Diện Tức Thì &amp; Chấm Thang 10</title>
+<title>Luyện Nói Tiếng Anh AI — 150+ Từ, 60+ Câu, 50 Đoạn Văn &amp; Sửa Văn Phong (THCS)</title>
 <script src="data_speaking.js"></script>
 <style>
   * { box-sizing: border-box; margin: 0; padding: 0; font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; }
@@ -13,12 +13,13 @@
   @media (max-width: 768px) { .top-nav { flex-wrap: nowrap; overflow-x: auto; justify-content: flex-start; } .top-nav a { flex: 0 0 auto; white-space: nowrap; } }
   .hero { background: linear-gradient(135deg, #0c4a6e, #0369a1, #0284c7); color: #fff; text-align: center; padding: 20px 16px; }
   .hero h1 { font-size: 21px; margin-bottom: 5px; }
-  .bar { max-width: 960px; margin: 12px auto; padding: 0 12px; display: flex; flex-wrap: wrap; gap: 8px; justify-content: center; }
+  .bar { max-width: 980px; margin: 12px auto; padding: 0 12px; display: flex; flex-wrap: wrap; gap: 8px; justify-content: center; }
   .pill { border: none; padding: 8px 15px; border-radius: 99px; font-size: 13.5px; font-weight: 700; cursor: pointer; background: #fff; color: #334155; box-shadow: 0 1px 4px rgba(0,0,0,0.08); }
   .pill.active { background: #0284c7; color: #fff; }
-  .container { max-width: 960px; margin: 0 auto; padding: 0 12px; }
+  .container { max-width: 980px; margin: 0 auto; padding: 0 12px; }
   .card { background: #fff; border-radius: 16px; padding: 20px; box-shadow: 0 4px 14px rgba(0,0,0,0.07); border: 1px solid #e2e8f0; margin-bottom: 14px; }
-  .target-box { background: #f8fafc; border-left: 5px solid #0284c7; border-radius: 12px; padding: 16px; margin: 12px 0; font-size: 20px; font-weight: 800; line-height: 1.6; color: #0f172a; }
+  .target-box { background: #f8fafc; border-left: 5px solid #0284c7; border-radius: 12px; padding: 16px; margin: 12px 0; font-size: 19px; font-weight: 800; line-height: 1.6; color: #0f172a; }
+  .custom-area { width: 100%; min-height: 110px; border: 2px solid #7dd3fc; border-radius: 12px; padding: 12px; font-size: 16px; font-weight: 600; line-height: 1.5; outline: none; margin: 10px 0; }
   .live-box { display: none; background: #fefce8; border: 1.5px dashed #eab308; border-radius: 10px; padding: 10px 14px; margin: 10px 0; font-size: 15px; color: #854d0e; font-weight: 700; }
   .ctrl-row { display: flex; flex-wrap: wrap; gap: 10px; justify-content: center; margin: 14px 0; }
   .btn-listen { background: #2563eb; color: #fff; border: none; padding: 11px 16px; border-radius: 12px; font-weight: 700; font-size: 14px; cursor: pointer; }
@@ -27,11 +28,12 @@
   @keyframes pulse { 0% { transform: scale(1); } 50% { transform: scale(1.04); } 100% { transform: scale(1); } }
   .btn-next { background: #475569; color: #fff; border: none; padding: 11px 16px; border-radius: 12px; font-weight: 700; font-size: 14px; cursor: pointer; }
   .result-panel { display: none; margin-top: 14px; padding: 16px; border-radius: 14px; background: #f0f9ff; border: 1.5px solid #bae6fd; }
-  .w-tok { display: inline-block; padding: 4px 9px; margin: 3px; border-radius: 8px; font-weight: 800; font-size: 16px; cursor: pointer; }
+  .polish-panel { display: none; margin-top: 14px; padding: 15px; border-radius: 14px; background: #fdf4ff; border: 1.5px solid #e879f9; }
+  .w-tok { display: inline-block; padding: 4px 9px; margin: 3px; border-radius: 8px; font-weight: 800; font-size: 15.5px; cursor: pointer; }
   .w-ok { background: #dcfce7; color: #15803d; border: 1px solid #86efac; }
   .w-near { background: #fef9c3; color: #a16207; border: 1px solid #fde047; }
   .w-err { background: #fee2e2; color: #b91c1c; border: 1.5px solid #fca5a5; text-decoration: underline wavy #dc2626; }
-  .list-chip { display: inline-flex; align-items: center; gap: 6px; padding: 7px 12px; margin: 4px; border-radius: 10px; border: 1.5px solid #cbd5e1; background: #f8fafc; font-size: 13.5px; font-weight: 700; cursor: pointer; }
+  .list-chip { display: inline-flex; align-items: center; gap: 6px; padding: 7px 12px; margin: 4px; border-radius: 10px; border: 1.5px solid #cbd5e1; background: #f8fafc; font-size: 13px; font-weight: 700; cursor: pointer; }
   .list-chip.cur { border-color: #0284c7; background: #e0f2fe; color: #0369a1; }
 </style>
 </head>
@@ -46,8 +48,8 @@
   <a href="on-thi-vao-10.html" style="color:#f0abfc;">🎓 Ôn Thi Vào 10</a>
 </nav>
 <header class="hero">
-  <h1>🎤 Luyện Nói Tiếng Anh AI — Trả Kết Quả Tức Thì &amp; Chấm Thang 10</h1>
-  <p>Nói xong trả điểm ngay • Đọc lại nhiều lần để phá kỷ lục • Chỉ rõ từng từ phát âm sai</p>
+  <h1>🎤 Luyện Nói AI Toàn Diện (150+ Từ • 60+ Câu • 50 Đoạn Văn/Lớp)</h1>
+  <p>Chấm điểm phát âm thang 10 • Gạch lỗi từng từ • Tự nhập đoạn văn &amp; Gợi ý sửa văn phong hay hơn</p>
 </header>
 <div class="bar">
   <button class="pill" onclick="setGrade('6', this)">6️⃣ Lớp 6</button>
@@ -56,235 +58,55 @@
   <button class="pill" onclick="setGrade('9', this)">9️⃣ Lớp 9</button>
 </div>
 <div class="bar">
-  <button class="pill active" id="m-words" onclick="setMode('words', this)">🔤 1. Từ Đơn &amp; IPA</button>
-  <button class="pill" id="m-sentences" onclick="setMode('sentences', this)">💬 2. Câu Đơn Giao Tiếp</button>
-  <button class="pill" id="m-paragraphs" onclick="setMode('paragraphs', this)">📄 3. Đoạn Văn Ngắn</button>
+  <button class="pill active" id="m-words" onclick="setMode('words', this)">🔤 1. Từ Đơn (150+)</button>
+  <button class="pill" id="m-sentences" onclick="setMode('sentences', this)">💬 2. Câu Đơn (60+)</button>
+  <button class="pill" id="m-paragraphs" onclick="setMode('paragraphs', this)">📄 3. Đoạn Văn (50)</button>
+  <button class="pill" id="m-custom" onclick="setMode('custom', this)">✍️ 4. Tự Nhập &amp; Sửa Hay Hơn</button>
 </div>
 <main class="container">
   <div class="card">
     <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:6px;font-size:13.5px;font-weight:800;">
-      <span id="sp-progress" style="color:#475569;">Mẫu 1 / 5</span>
+      <span id="sp-progress" style="color:#475569;">Mẫu 1 / 150</span>
       <span id="sp-best" style="color:#b45309;background:#fef3c7;padding:3px 10px;border-radius:99px;">🏆 Kỷ lục: Chưa có</span>
       <span id="sp-ipa" style="color:#0369a1;"></span>
     </div>
     <div class="target-box" id="sp-target"></div>
-    <div id="sp-vi" style="font-size:14.5px;color:#475569;margin-bottom:8px;"></div>
+    <div id="custom-box-wrap" style="display:none;">
+      <textarea class="custom-area" id="custom-para-inp" placeholder="Nhập hoặc dán đoạn văn tiếng Anh của bạn vào đây (VD: I am agree that learning English is very important and brings alot of informations...)"></textarea>
+      <button type="button" id="btn-polish-ai" onclick="polishCustomText()" style="background:#9333ea;color:#fff;border:none;padding:9px 16px;border-radius:10px;font-weight:700;font-size:13.5px;cursor:pointer;">✨ AI Góp Ý &amp; Sửa Đoạn Văn Hay Hơn</button>
+    </div>
+    <div id="sp-vi" style="font-size:14.5px;color:#475569;margin-top:8px;"></div>
     <div class="live-box" id="live-box">🎙️ AI đang nghe: <span id="live-txt">...</span></div>
     <div class="ctrl-row">
       <button class="btn-listen" onclick="playSample(0.92)">🔊 Nghe mẫu</button>
       <button class="btn-listen" style="background:#0891b2;" onclick="playSample(0.72)">🐢 Nghe chậm</button>
       <button class="btn-mic" id="btn-mic" onclick="toggleMic()">🎙️ Bấm Để Nói</button>
-      <button class="btn-next" onclick="nextItem()">Bài tiếp ➡</button>
+      <button class="btn-next" id="btn-next-item" onclick="nextItem()">Bài tiếp ➡</button>
     </div>
     <div id="mic-status" style="text-align:center;font-size:13.5px;font-weight:700;color:#dc2626;"></div>
     <div class="result-panel" id="res-panel">
       <div style="display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:8px;margin-bottom:8px;">
-        <div style="font-size:26px;font-weight:900;color:#0369a1;" id="score-val">🎯 Điểm lần này: 0.0 / 10</div>
-        <button class="btn-mic" id="btn-retry-speak" style="padding:8px 16px;font-size:13.5px;" onclick="toggleMic()">🔄 Đọc Lại Để Nâng Điểm</button>
+        <div style="font-size:25px;font-weight:900;color:#0369a1;" id="score-val">🎯 Điểm lần này: 0.0 / 10</div>
+        <button class="btn-mic" style="padding:8px 16px;font-size:13.5px;" onclick="toggleMic()">🔄 Đọc Lại Để Nâng Điểm</button>
       </div>
       <div id="score-delta" style="font-size:13.5px;font-weight:800;margin-bottom:6px;"></div>
-      <div id="score-msg" style="font-size:14px;font-weight:700;margin-bottom:8px;"></div>
       <div style="font-size:13.5px;color:#334155;margin-bottom:8px;"><strong>🗣️ Bạn đã đọc:</strong> <span id="heard-txt" style="font-style:italic;"></span></div>
       <div style="font-size:13.5px;font-weight:800;">🔍 Chi tiết từng từ (Chạm vào từ đỏ/vàng để nghe sửa ngay):</div>
       <div id="word-diff" style="margin-top:6px;"></div>
     </div>
+    <div class="polish-panel" id="ai-polish-panel">
+      <div style="font-weight:800;color:#86198f;font-size:15px;margin-bottom:6px;">✨ Phiên Bản Nâng Cấp Hay Hơn &amp; Tự Nhiên Hơn:</div>
+      <div id="polished-txt" style="background:#fff;padding:12px;border-radius:10px;border:1px solid #f0abfc;font-weight:700;font-size:15.5px;color:#0f172a;margin-bottom:8px;"></div>
+      <button type="button" class="btn-listen" style="padding:6px 12px;font-size:12.5px;margin-bottom:8px;" onclick="speakOne(document.getElementById('polished-txt').textContent, 0.9)">🔊 Nghe bản nâng cấp</button>
+      <ul id="polish-tips" style="padding-left:18px;font-size:13.5px;color:#581c87;line-height:1.55;"></ul>
+    </div>
   </div>
-  <div class="card">
-    <div style="font-size:14px;font-weight:800;margin-bottom:8px;color:#1e293b;">📋 Chọn nhanh mẫu luyện nói trong phần này (lưu điểm cao nhất từng bài):</div>
+  <div class="card" id="quick-card">
+    <div id="quick-title" style="font-size:14px;font-weight:800;margin-bottom:8px;color:#1e293b;">📋 Danh sách mẫu luyện nói:</div>
     <div id="quick-list"></div>
   </div>
 </main>
 <script src="thcs_score_bridge.js"></script>
-<script>
-var curG = '7', curM = 'words', curIdx = 0, recog = null, isRec = false, finalBuffer = '';
-
-function bestKey(idx) { return 'sp_best_' + curG + '_' + curM + '_' + (idx % SPEAKING_DB[curG][curM].length); }
-function getBest(idx) { var v = localStorage.getItem(bestKey(idx)); return v !== null ? parseFloat(v) : null; }
-function setBest(idx, sc) { localStorage.setItem(bestKey(idx), sc.toFixed(1)); }
-
-function speakOne(txt, rate) {
-  if (!txt || !('speechSynthesis' in window)) return;
-  var u = new SpeechSynthesisUtterance(String(txt));
-  u.lang = 'en-US'; u.rate = rate || 0.9; window._curUtter = u;
-  if (/Android/i.test(navigator.userAgent)) { window.speechSynthesis.speak(u); return; }
-  window.speechSynthesis.cancel();
-  setTimeout(function() { window.speechSynthesis.speak(u); }, 40);
-}
-
-function getCurObj() { var list = SPEAKING_DB[curG][curM]; return list[curIdx % list.length]; }
-function playSample(r) { speakOne(getCurObj().en, r); }
-
-function setGrade(g, btn) {
-  if (isRec && recog) recog.stop();
-  curG = g; curIdx = 0;
-  document.querySelectorAll('.bar:nth-of-type(1) .pill').forEach(function(b) { b.classList.remove('active'); });
-  if (btn) btn.classList.add('active');
-  renderCard();
-}
-
-function setMode(m, btn) {
-  if (isRec && recog) recog.stop();
-  curM = m; curIdx = 0;
-  document.querySelectorAll('.bar:nth-of-type(2) .pill').forEach(function(b) { b.classList.remove('active'); });
-  if (btn) btn.classList.add('active');
-  renderCard();
-}
-
-function selectIdx(i) { if (isRec && recog) recog.stop(); curIdx = i; renderCard(); }
-function nextItem() { if (isRec && recog) recog.stop(); curIdx++; renderCard(); }
-
-function renderQuickList() {
-  var list = SPEAKING_DB[curG][curM];
-  var realIdx = curIdx % list.length;
-  document.getElementById('quick-list').innerHTML = list.map(function(it, i) {
-    var b = getBest(i);
-    var badge = (b !== null) ? (' • ' + (b >= 8 ? '🌟' : '🎯') + b.toFixed(1) + 'đ') : '';
-    var label = it.title ? it.title : (it.en.length > 36 ? it.en.slice(0, 36) + '...' : it.en);
-    return '<button class="list-chip' + (i === realIdx ? ' cur' : '') + '" onclick="selectIdx(' + i + ')">' + (i + 1) + '. ' + label + badge + '</button>';
-  }).join('');
-}
-
-function renderCard() {
-  var list = SPEAKING_DB[curG][curM];
-  var realIdx = curIdx % list.length;
-  var obj = getCurObj();
-  var prevBest = getBest(realIdx);
-  document.getElementById('sp-progress').textContent = (obj.title ? obj.title + ' • ' : '') + 'Mẫu ' + (realIdx + 1) + ' / ' + list.length;
-  document.getElementById('sp-best').textContent = prevBest !== null ? ('🏆 Kỷ lục bài này: ' + prevBest.toFixed(1) + ' / 10') : '🏆 Kỷ lục: Chưa có';
-  document.getElementById('sp-ipa').textContent = obj.ipa || '';
-  document.getElementById('sp-target').textContent = obj.en;
-  document.getElementById('sp-vi').textContent = '🇻🇳 Nghĩa: ' + obj.vi;
-  document.getElementById('res-panel').style.display = 'none';
-  document.getElementById('live-box').style.display = 'none';
-  document.getElementById('mic-status').textContent = '';
-  renderQuickList();
-}
-
-function normWord(w) { return String(w || '').toLowerCase().replace(/[^a-z0-9']/g, ''); }
-
-function simRatio(a, b) {
-  if (!a || !b) return 0;
-  if (a === b) return 1;
-  var m = a.length, n = b.length, dp = [];
-  for (var i = 0; i <= m; i++) dp[i] = [i];
-  for (var j = 0; j <= n; j++) dp[0][j] = j;
-  for (var i = 1; i <= m; i++) {
-    for (var j = 1; j <= n; j++) {
-      var c = (a[i - 1] === b[j - 1]) ? 0 : 1;
-      dp[i][j] = Math.min(dp[i - 1][j] + 1, dp[i][j - 1] + 1, dp[i - 1][j - 1] + c);
-    }
-  }
-  return 1 - (dp[m][n] / Math.max(m, n));
-}
-
-window.evaluateSpeech = function(spokenText) {
-  var list = SPEAKING_DB[curG][curM];
-  var realIdx = curIdx % list.length;
-  var target = getCurObj().en;
-  var rawTokens = target.split(/\s+/).filter(Boolean);
-  var spokenClean = String(spokenText || '').trim();
-  var spokenTokens = spokenClean.split(/\s+/).map(normWord).filter(Boolean);
-
-  var totalPts = 0, htmlTokens = [];
-  rawTokens.forEach(function(rawW) {
-    var cleanW = normWord(rawW);
-    if (!cleanW) return;
-    var bestSim = 0;
-    spokenTokens.forEach(function(sw) { var s = simRatio(cleanW, sw); if (s > bestSim) bestSim = s; });
-    totalPts += bestSim;
-    var cls = 'w-err', icon = '❌';
-    if (bestSim >= 0.85) { cls = 'w-ok'; icon = '✅'; }
-    else if (bestSim >= 0.55) { cls = 'w-near'; icon = '⚠️'; }
-    htmlTokens.push('<span class="w-tok ' + cls + '" onclick="speakOne(\'' + cleanW + '\', 0.8)">' + icon + ' ' + rawW + '</span>');
-  });
-
-  var scoreNum = rawTokens.length > 0 ? parseFloat(((totalPts / rawTokens.length) * 10).toFixed(1)) : 0.0;
-  var prevBest = getBest(realIdx);
-  var deltaEl = document.getElementById('score-delta');
-
-  if (prevBest === null || scoreNum > prevBest) {
-    setBest(realIdx, scoreNum);
-    document.getElementById('sp-best').textContent = '🏆 Kỷ lục bài này: ' + scoreNum.toFixed(1) + ' / 10';
-    deltaEl.style.color = '#15803d';
-    deltaEl.textContent = (prevBest === null) ? '🆕 Đã lưu kỷ lục đầu tiên cho bài này!' : ('📈 Kỷ lục mới! Tăng +' + (scoreNum - prevBest).toFixed(1) + ' điểm so với lần trước (' + prevBest.toFixed(1) + 'đ).');
-    if (scoreNum >= 7.0 && typeof window.awardThcsPoints === 'function') {
-      window.awardThcsPoints(10, 'Luyện Nói AI đạt ' + scoreNum.toFixed(1) + '/10');
-    }
-  } else {
-    deltaEl.style.color = '#475569';
-    deltaEl.textContent = '🏅 Kỷ lục cao nhất của bạn ở bài này vẫn là ' + prevBest.toFixed(1) + '/10 — Bấm "Đọc Lại Để Nâng Điểm" để vượt qua nhé!';
-  }
-
-  document.getElementById('live-box').style.display = 'none';
-  document.getElementById('res-panel').style.display = 'block';
-  document.getElementById('score-val').textContent = '🎯 Điểm lần này: ' + scoreNum.toFixed(1) + ' / 10';
-  document.getElementById('heard-txt').textContent = spokenClean || '(Chưa nghe rõ giọng nói)';
-  document.getElementById('word-diff').innerHTML = htmlTokens.join(' ');
-
-  var msgEl = document.getElementById('score-msg');
-  if (scoreNum >= 8.5) { msgEl.style.color = '#15803d'; msgEl.textContent = '🌟 Xuất sắc! Phát âm chuẩn xác và rõ ràng.'; }
-  else if (scoreNum >= 6.5) { msgEl.style.color = '#b45309'; msgEl.textContent = '👍 Khá tốt! Hãy nghe lại các từ màu vàng/đỏ rồi bấm Đọc Lại để đạt 9–10 điểm nhé.'; }
-  else { msgEl.style.color = '#dc2626'; msgEl.textContent = '💪 Chưa chuẩn lắm — Chạm vào từng từ đỏ để nghe mẫu chậm rồi đọc lại ngay nhé!'; }
-  renderQuickList();
-};
-
-function toggleMic() {
-  var SR = window.SpeechRecognition || window.webkitSpeechRecognition;
-  var st = document.getElementById('mic-status');
-  var btn = document.getElementById('btn-mic');
-  if (!SR) { st.textContent = '⚠️ Vui lòng mở bằng Google Chrome hoặc Microsoft Edge để dùng Micro!'; return; }
-  if (isRec && recog) { recog.stop(); return; }
-
-  finalBuffer = '';
-  recog = new SR();
-  recog.lang = 'en-US';
-  recog.interimResults = true;
-  recog.continuous = (curM === 'paragraphs');
-
-  recog.onstart = function() {
-    isRec = true;
-    btn.classList.add('recording');
-    btn.textContent = (curM === 'paragraphs') ? '⏹️ Bấm Để Chấm Điểm Đoạn Văn' : '🎙️ Đang nghe... (Nói xong tự chấm)';
-    st.style.color = '#15803d';
-    st.textContent = (curM === 'paragraphs') ? 'Đọc hết đoạn văn rồi bấm nút xanh phía trên để chấm điểm ngay.' : 'Hãy đọc từ/câu trên — AI sẽ tự động trả kết quả ngay khi bạn dứt lời!';
-    document.getElementById('live-box').style.display = 'block';
-    document.getElementById('live-txt').textContent = '...';
-  };
-
-  recog.onresult = function(ev) {
-    var interim = '';
-    for (var i = ev.resultIndex; i < ev.results.length; i++) {
-      var tr = ev.results[i][0].transcript;
-      if (ev.results[i].isFinal) finalBuffer += ' ' + tr;
-      else interim += tr;
-    }
-    var currentLive = (finalBuffer + ' ' + interim).trim();
-    document.getElementById('live-txt').textContent = currentLive || '...';
-    if (curM !== 'paragraphs' && finalBuffer.trim().length > 0) {
-      recog.stop();
-    }
-  };
-
-  recog.onerror = function(ev) {
-    if (ev.error !== 'aborted') {
-      st.style.color = '#dc2626';
-      st.textContent = '⚠️ Không thu được tiếng (' + ev.error + '). Hãy kiểm tra Micro và thử lại!';
-    }
-  };
-
-  recog.onend = function() {
-    isRec = false;
-    btn.classList.remove('recording');
-    btn.textContent = '🎙️ Bấm Để Nói';
-    st.textContent = '';
-    var spoken = (finalBuffer || document.getElementById('live-txt').textContent).replace('...', '').trim();
-    if (spoken) window.evaluateSpeech(spoken);
-  };
-
-  recog.start();
-}
-
-renderCard();
-</script>
+<script src="speaking_coach.js"></script>
 </body>
 </html>
