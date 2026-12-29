@@ -200,6 +200,7 @@
       </div>
     </div>
     <script src="data_thcs.js"></script>
+<script src="data_grammar.js"></script>
 <script>
 const CLOUD_API = "https://google.com";
 function getCurCycleKey(){
@@ -674,6 +675,32 @@ function buildTest(off, title){
         exp: m.exp || ('Đáp án đúng: ' + correctOpt)
       });
     });
+  }
+  /* THCS_GRAMMAR_EX4_MIXED */
+  if (typeof GRAMMAR_UNITS !== 'undefined' && Array.isArray(GRAMMAR_UNITS)) {
+    var gStr = String(curGrade);
+    var gPool = [];
+    GRAMMAR_UNITS.forEach(function(gu) {
+      var allow = (gStr === '6' || gStr === '7') ? (gu.level === '6-7') : true;
+      if (allow && Array.isArray(gu.exercises)) {
+        gu.exercises.forEach(function(exItem) {
+          gPool.push({ title: gu.title, q: exItem.q, opts: exItem.opts, ansIdx: exItem.ans, exp: exItem.exp });
+        });
+      }
+    });
+    if (gPool.length > 0) {
+      fyShuf(gPool).slice(0, 3).forEach(function(gq) {
+        var corr = gq.opts[gq.ansIdx] || gq.opts[0];
+        var boxHtml = "<div class='thcs-q-box'><span class='thcs-q-badge'>📘 " + gq.title + "</span><div class='thcs-q-text'>" + gq.q + "</div></div>";
+        ex4.push({
+          u: gq.title,
+          pr: boxHtml,
+          opts: gq.opts.slice(),
+          ans: corr,
+          exp: gq.exp
+        });
+      });
+    }
   }
   for(let i = 14; i < 17; i++){
     const it = pool[i % pool.length], raw = it.sen.trim(), punct = raw.endsWith('?') ? '?' : '.', clean = raw.replace(/[.?!]+$/, '');
