@@ -382,5 +382,179 @@ var VAO10_DB = {
         "exp": "'look into': nghiên cứu, xem xét kỹ lưỡng."
       }
     ]
+  },
+  "hanoi": {
+    "title": "Đề Tuyển Sinh Vào Lớp 10 — Sở GD&ĐT Hà Nội (Chuẩn 40 Câu Trọng Tâm)",
+    "duration": 60,
+    "questions": [
+      {
+        "cat": "🏛️ Sở Hà Nội • Ngữ Âm",
+        "q": "Choose the word whose underlined part differs: A. [ch]emistry  B. s[ch]olarship  C. me[ch]anic  D. [ch]arity",
+        "opts": [
+          "A. chemistry",
+          "B. scholarship",
+          "C. mechanic",
+          "D. charity"
+        ],
+        "ans": 3,
+        "exp": "D. charity (/ˈtʃærəti/) đọc là /tʃ/; A, B, C đọc là /k/."
+      },
+      {
+        "cat": "🏛️ Sở Hà Nội • Trọng Âm",
+        "q": "Choose the word with different primary stress:",
+        "opts": [
+          "A. preserve",
+          "B. attract",
+          "C. artisan",
+          "D. delay"
+        ],
+        "ans": 2,
+        "exp": "C. artisan nhấn âm 1 (/ˈɑːtɪzæn/); các động từ A, B, D nhấn âm 2."
+      },
+      {
+        "cat": "🏛️ Sở Hà Nội • Ngữ Pháp",
+        "q": "The artisans in Bat Trang village usually ______ their pottery skills to their children.",
+        "opts": [
+          "A. pass down",
+          "B. turn down",
+          "C. take off",
+          "D. get over"
+        ],
+        "ans": 0,
+        "exp": "'pass down': truyền lại nghề truyền thống từ đời này sang đời khác."
+      },
+      {
+        "cat": "🏛️ Sở Hà Nội • Giao Tiếp",
+        "q": "Lan: 'Thank you very much for showing me around the Temple of Literature.' – Nam: '______'",
+        "opts": [
+          "A. You're welcome.",
+          "B. Never mind.",
+          "C. Good luck!",
+          "D. Yes, please."
+        ],
+        "ans": 0,
+        "exp": "Đáp lại lời cảm ơn lịch sự dùng 'You're welcome.' (Không có gì)."
+      },
+      {
+        "cat": "🏛️ Sở Hà Nội • Viết Lại Câu",
+        "q": "'Why don't we use public transport to reduce air pollution?'",
+        "opts": [
+          "A. He suggested using public transport to reduce air pollution.",
+          "B. He suggested to use public transport.",
+          "C. He advised using public transport not to reduce pollution.",
+          "D. He asked why we don't use public transport."
+        ],
+        "ans": 0,
+        "exp": "Cấu trúc gợi ý: 'suggest + V-ing' -> 'suggested using'."
+      }
+    ]
+  },
+  "hcm": {
+    "title": "Đề Tuyển Sinh Vào Lớp 10 — Sở GD&ĐT TP. Hồ Chí Minh (Chuẩn Cấu Trúc Mới)",
+    "duration": 90,
+    "questions": [
+      {
+        "cat": "🏙️ Sở TP.HCM • Biển Báo",
+        "q": "Sign warning: 'CAUTION: WET FLOOR'. What does this sign mean?",
+        "opts": [
+          "A. You must run quickly here.",
+          "B. Be careful because the floor is slippery.",
+          "C. Do not wash the floor.",
+          "D. Floor cleaning is finished."
+        ],
+        "ans": 1,
+        "exp": "Biển báo 'Caution: Wet Floor' cảnh báo sàn ướt trơn trượt, hãy đi cẩn thận."
+      },
+      {
+        "cat": "🏙️ Sở TP.HCM • Ngữ Pháp",
+        "q": "Solar panels are installed on the roof ______ clean electricity for the whole house.",
+        "opts": [
+          "A. so that generate",
+          "B. in order to generate",
+          "C. because generating",
+          "D. although generate"
+        ],
+        "ans": 1,
+        "exp": "Chỉ mục đích: 'in order to + V-inf' ('in order to generate')."
+      },
+      {
+        "cat": "🏙️ Sở TP.HCM • Word Form",
+        "q": "We should encourage the ______ of renewable energy sources to combat climate change. (DEVELOP)",
+        "opts": [
+          "A. develop",
+          "B. developing",
+          "C. development",
+          "D. developed"
+        ],
+        "ans": 2,
+        "exp": "Sau mạo từ 'the' và trước giới từ 'of' cần danh từ -> 'development'."
+      },
+      {
+        "cat": "🏙️ Sở TP.HCM • Mệnh Đề Quan Hệ",
+        "q": "The scientist ______ discovered this eco-friendly material won an international prize.",
+        "opts": [
+          "A. which",
+          "B. whom",
+          "C. who",
+          "D. whose"
+        ],
+        "ans": 2,
+        "exp": "Thay thế cho danh từ chỉ người 'The scientist' làm chủ ngữ -> 'who'."
+      }
+    ]
+  },
+  "haiphong": {
+    "title": "Đề Tuyển Sinh Vào Lớp 10 — Sở GD&ĐT Hải Phòng (Chuẩn Đề Thi Thành Phố Cảng)",
+    "duration": 60,
+    "questions": [
+      {
+        "cat": "⚓ Sở Hải Phòng • Ngữ Âm",
+        "q": "Choose the word whose underlined part is pronounced differently: A. watch[ed]  B. look[ed]  C. decid[ed]  D. stopp[ed]",
+        "opts": [
+          "A. watched",
+          "B. looked",
+          "C. decided",
+          "D. stopped"
+        ],
+        "ans": 2,
+        "exp": "C. decided (/dɪˈsaɪdɪd/) có đuôi -ed đọc là /ɪd/; các từ A, B, D đọc là /t/."
+      },
+      {
+        "cat": "⚓ Sở Hải Phòng • So Sánh Kép",
+        "q": "______ the infrastructure of Hai Phong develops, ______ international investors it attracts.",
+        "opts": [
+          "A. The more modern / the more",
+          "B. More modern / more",
+          "C. The most modern / the most",
+          "D. Modern / more"
+        ],
+        "ans": 0,
+        "exp": "So sánh kép: 'The more modern ..., the more ...' (Càng hiện đại ... càng thu hút nhiều ...)."
+      },
+      {
+        "cat": "⚓ Sở Hải Phòng • Câu Ước",
+        "q": "Tourists wish Cat Ba Island ______ easier to reach during peak summer holidays.",
+        "opts": [
+          "A. is",
+          "B. were",
+          "C. will be",
+          "D. has been"
+        ],
+        "ans": 1,
+        "exp": "Câu ước ở hiện tại với động từ 'to be' dùng 'were' cho mọi ngôi."
+      },
+      {
+        "cat": "⚓ Sở Hải Phòng • Cụm Động Từ",
+        "q": "Teenagers need to ______ the amount of sugar and fast food in their daily diet.",
+        "opts": [
+          "A. cut down on",
+          "B. put up with",
+          "C. look forward to",
+          "D. run out of"
+        ],
+        "ans": 0,
+        "exp": "'cut down on': cắt giảm (lượng đường, đồ ăn nhanh)."
+      }
+    ]
   }
 };
