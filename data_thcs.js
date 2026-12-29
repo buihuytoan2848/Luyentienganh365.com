@@ -1,4 +1,4 @@
-// Kho du lieu tu vung khong lo chuan GDPT 2018 Tieng Anh THCS (Lop 6: 150+ - Lop 7: 200+ - Lop 8: 250+ - Lop 9: 300+)
+// Kho du lieu tu vung chuan GDPT 2018 Tieng Anh THCS (Lop 6-7-8-9)
 var DB = {
   "Global Success": {
     "6": [
@@ -23489,7 +23489,7 @@ var DB = {
   }
 };
 
-// Ngan hang cau truc de thi THCS hoc tu kho_de_mau
+// Ngan hang cau truc de thi THCS da lam sach 100%
 var EXAM_MODELS = {
   "Global Success": {
     "6": [
@@ -23543,19 +23543,6 @@ var EXAM_MODELS = {
         ],
         "ans": "B",
         "exp": "compass nghia la com-pa dung de ve duong tron.",
-        "source": "DE_MAU_CHUAN_THCS.txt"
-      },
-      {
-        "type": "GRAMMAR_VOCAB",
-        "q": "| VOCAB: exciting = thú vị [GRAMMAR] My new school ______ in a quiet village not far from the river. | A. is | B. are | C. be | D. am | ANS: A | EXP: Chu ngu so it 'My new school' chia dong tu tobe la 'is'. | VOCAB: quiet village = ngôi làng yên tĩnh [VOCABULARY] We often use a ______ to draw circles in our geometry lessons. |",
-        "opts": [
-          "A. ruler |",
-          "B. compass |",
-          "C. rubber |",
-          "D. pencil case | ANS: B | EXP: compass nghia la com-pa dung de ve duong tron. | VOCAB: geometry = môn hình học"
-        ],
-        "ans": "A",
-        "exp": "Đáp án chuẩn theo bảng đáp án đề DE_MAU_CHUAN_THCS.txt là A.",
         "source": "DE_MAU_CHUAN_THCS.txt"
       }
     ],

@@ -105,6 +105,23 @@
 .thcs-abcd-opt { flex: 1 1 45%; min-width: 140px; text-align: left; padding: 10px 12px !important; font-size: 14px !important; line-height: 1.4; }
 @media (max-width: 480px) { .thcs-abcd-opt { flex: 1 1 100%; } }
 
+
+/* THCS_CLEAN_CARD_V2 */
+.thcs-q-box { display: block; width: 100%; background: #ffffff; border: 1.5px solid #bfdbfe; border-left: 5px solid #2563eb; border-radius: 14px; padding: 14px 16px; margin: 6px 0 12px 0; text-align: left; box-shadow: 0 3px 10px rgba(37,99,235,0.07); }
+.thcs-q-head { display: flex; justify-content: space-between; align-items: center; gap: 8px; margin-bottom: 10px; padding-bottom: 8px; border-bottom: 1px dashed #e2e8f0; }
+.thcs-q-badge { display: inline-flex; align-items: center; gap: 5px; background: #eff6ff; color: #1d4ed8; border: 1px solid #bfdbfe; font-size: 12px; font-weight: 800; padding: 3px 10px; border-radius: 99px; }
+.thcs-q-listen { background: #2563eb; color: #fff; border: none; border-radius: 8px; padding: 4px 10px; font-size: 12px; font-weight: 700; cursor: pointer; display: inline-flex; align-items: center; gap: 4px; }
+.thcs-q-listen:active { transform: scale(0.96); }
+.thcs-q-text { font-size: 15.5px; font-weight: 600; color: #0f172a; line-height: 1.6; }
+.thcs-q-text u { text-decoration: underline; text-decoration-thickness: 2px; text-underline-offset: 3px; color: #dc2626; font-weight: 800; }
+.thcs-blank { display: inline-block; min-width: 58px; border-bottom: 2px solid #2563eb; background: #eff6ff; color: #1d4ed8; text-align: center; border-radius: 4px; padding: 0 6px; margin: 0 3px; font-weight: 800; }
+.thcs-abcd-opt { display: flex !important; align-items: center; gap: 10px; flex: 1 1 46%; min-width: 145px; text-align: left !important; padding: 10px 12px !important; font-size: 14.5px !important; line-height: 1.4; border-radius: 12px !important; }
+.opt-badge { display: inline-flex; align-items: center; justify-content: center; width: 26px; height: 26px; min-width: 26px; border-radius: 50%; background: #e2e8f0; color: #1e293b; font-weight: 800; font-size: 13px; }
+.opt.sel .opt-badge { background: #2563eb; color: #fff; }
+.opt.ok .opt-badge { background: #16a34a; color: #fff; }
+.opt.bad .opt-badge { background: #dc2626; color: #fff; }
+@media (max-width: 520px) { .thcs-abcd-opt { flex: 1 1 100%; } }
+
 </style>
     <style id="boxed-nav-css">
   .top-nav { background: #0f172a !important; padding: 12px 10px !important; display: flex !important; flex-wrap: wrap !important; justify-content: center !important; align-items: center !important; gap: 7px !important; border-bottom: 3px solid #1e293b; }
@@ -628,6 +645,39 @@ function getBalancedPool(off){
   return balanced;
 }
 
+
+/* THCS_FORMATTER_HELPERS */
+function thcsLabelVi(rawType) {
+  var t = String(rawType || '').toUpperCase();
+  if (t.indexOf('PHONETIC') !== -1) return '🔊 Ngữ Âm (Phát Âm)';
+  if (t.indexOf('STRESS') !== -1) return '🎯 Trọng Âm Từ Vựng';
+  if (t.indexOf('SYNONYM') !== -1) return '🔄 Từ Đồng Nghĩa';
+  if (t.indexOf('ANTONYM') !== -1) return '↔️ Từ Trái Nghĩa';
+  if (t.indexOf('ERROR') !== -1) return '🔍 Tìm Lỗi Sai';
+  if (t.indexOf('GRAMMAR') !== -1 || t.indexOf('VOCAB') !== -1) return '📘 Ngữ Pháp & Từ Vựng';
+  return '📘 ' + (rawType || 'Luyện Đề THCS');
+}
+function thcsBuildCard(rawType, rawQ) {
+  var label = thcsLabelVi(rawType);
+  var qFmt = String(rawQ || '').replace(/\[([^\]]+)\]/g, '<u>$1</u>').replace(/_{3,}/g, '<span class="thcs-blank">?</span>');
+  var speakTxt = String(rawQ || '').replace(/\[([^\]]+)\]/g, '$1').replace(/_{3,}/g, 'blank').replace(/"/g, '&quot;');
+  return "<div class='thcs-q-box'>" +
+           "<div class='thcs-q-head'>" +
+             "<span class='thcs-q-badge'>" + label + "</span>" +
+             "<button type='button' class='thcs-q-listen' data-say=\"" + speakTxt + "\" onclick=\"event.stopPropagation();if(typeof spk==='function')spk(this.getAttribute('data-say'));\">🔊 Nghe</button>" +
+           "</div>" +
+           "<div class='thcs-q-text'>" + qFmt + "</div>" +
+         "</div>";
+}
+function thcsFormatOptHtml(optText) {
+  var s = String(optText || '').trim();
+  var m = s.match(/^([A-D])[\.\)]\s*(.*)$/i);
+  if (m) {
+    return '<span class="opt-badge">' + m[1].toUpperCase() + '</span><span>' + m[2] + '</span>';
+  }
+  return s;
+}
+
 function buildTest(off, title){
   /* THCS_EXAM_MODELS_HOOK */
   var learnedModels = (typeof EXAM_MODELS === 'object' && EXAM_MODELS[curBook] && EXAM_MODELS[curBook][String(curGrade)]) ? EXAM_MODELS[curBook][String(curGrade)] : [];
@@ -668,7 +718,7 @@ function buildTest(off, title){
           break;
         }
       }
-      var prHtml = "<div class='thcs-q-box'><span class='thcs-q-badge'>📘 " + (m.type || 'THCS') + "</span><div class='thcs-q-text'>" + qFormatted + "</div></div>";
+      var prHtml = thcsBuildCard(m.type, m.q);
       ex4.push({
         u: m.type || 'THCS Practice',
         pr: prHtml,
@@ -693,7 +743,7 @@ function buildTest(off, title){
     if (gPool.length > 0) {
       fyShuf(gPool).slice(0, 3).forEach(function(gq) {
         var corr = gq.opts[gq.ansIdx] || gq.opts[0];
-        var boxHtml = "<div class='thcs-q-box'><span class='thcs-q-badge'>📘 " + gq.title + "</span><div class='thcs-q-text'>" + gq.q + "</div></div>";
+        var boxHtml = thcsBuildCard(gq.title, gq.q);
         ex4.push({
           u: gq.title,
           pr: boxHtml,
@@ -711,7 +761,7 @@ function buildTest(off, title){
     if (sPool.length > 0) {
       fyShuf(sPool).slice(0, 2).forEach(function(sq) {
         var corr = sq.opts[sq.ans] || sq.opts[0];
-        var bHtml = "<div class='thcs-q-box'><span class='thcs-q-badge'>🎯 WORD STRESS (TRỌNG ÂM)</span><div class='thcs-q-text'>Choose the word which has a different stress pattern from the others.</div></div>";
+        var bHtml = thcsBuildCard("Word Stress", "Choose the word which has a different stress pattern from the others.");
         ex4.push({ u: 'Word Stress', pr: bHtml, opts: sq.opts.slice(), ans: corr, exp: sq.exp });
       });
     }
