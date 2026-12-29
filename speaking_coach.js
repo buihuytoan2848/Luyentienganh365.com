@@ -1,7 +1,9 @@
 var curG = '7', curM = 'words', curIdx = 0, recog = null, isRec = false, finalBuffer = '', lastInterim = '', hasEvaluated = false;
+var micStream = null, audioCtx = null, meterTimer = null;
 
 function bestKey(idx) {
   if (curM === 'custom') return 'sp_best_custom';
+  if (curM === 'roleplay') return 'sp_best_rp_' + curG + '_' + (idx % 3);
   return 'sp_best_' + curG + '_' + curM + '_' + (idx % SPEAKING_DB[curG][curM].length);
 }
 function getBest(idx) { var v = localStorage.getItem(bestKey(idx)); return v !== null ? parseFloat(v) : null; }
@@ -17,6 +19,11 @@ function speakOne(txt, rate) {
 }
 
 function getCurObj() {
+  if (curM === 'roleplay') {
+    var rList = (window.ROLEPLAY_DB && window.ROLEPLAY_DB[curG]) ? window.ROLEPLAY_DB[curG] : [];
+    var rItem = rList[curIdx % rList.length] || { ai: 'Hello!', hint: 'Hi there!', vi: 'Xin chào!' };
+    return { title: 'Hội thoại phản xạ ' + ((curIdx % rList.length) + 1) + '/' + rList.length, en: rItem.hint, vi: 'Gợi ý trả lời: ' + rItem.vi, aiQ: rItem.ai, aiVi: rItem.vi };
+  }
   if (curM === 'custom') {
     var box = document.getElementById('custom-para-inp');
     var val = (box && box.value.trim()) ? box.value.trim() : 'Learning English every day helps students open new doors to knowledge and future success.';
@@ -49,7 +56,7 @@ function nextItem() { if (isRec && recog) { try { recog.abort(); } catch(e){} } 
 
 function renderQuickList() {
   var qCard = document.getElementById('quick-card');
-  if (curM === 'custom') { if (qCard) qCard.style.display = 'none'; return; }
+  if (curM === 'custom' || curM === 'roleplay') { if (qCard) qCard.style.display = 'none'; return; }
   if (qCard) qCard.style.display = 'block';
   var list = SPEAKING_DB[curG][curM];
   var realIdx = curIdx % list.length;
@@ -71,9 +78,24 @@ function renderCard() {
   var targetBox = document.getElementById('sp-target');
   var nextBtn = document.getElementById('btn-next-item');
   var polishPanel = document.getElementById('ai-polish-panel');
+  var elsaBox = document.getElementById('elsa-phonetic-tip');
+  var rpBox = document.getElementById('roleplay-box');
   if (polishPanel) polishPanel.style.display = 'none';
+  if (elsaBox) elsaBox.style.display = 'none';
+  if (rpBox) rpBox.style.display = (curM === 'roleplay') ? 'block' : 'none';
 
-  if (curM === 'custom') {
+  if (curM === 'roleplay') {
+    var rpObj = getCurObj();
+    if (customWrap) customWrap.style.display = 'none';
+    if (targetBox) { targetBox.style.display = 'block'; targetBox.textContent = '💡 Gợi ý trả lời: ' + rpObj.en; }
+    if (nextBtn) nextBtn.style.display = 'inline-block';
+    document.getElementById('sp-progress').textContent = '🗣️ ' + rpObj.title;
+    document.getElementById('sp-ipa').textContent = '';
+    document.getElementById('sp-vi').textContent = '🇻🇳 Dịch câu hỏi AI: ' + rpObj.aiVi;
+    document.getElementById('rp-ai-q').textContent = rpObj.aiQ;
+    document.getElementById('rp-ai-vi').textContent = rpObj.aiVi;
+    speakOne(rpObj.aiQ, 0.9);
+  } else if (curM === 'custom') {
     if (customWrap) customWrap.style.display = 'block';
     if (targetBox) targetBox.style.display = 'none';
     if (nextBtn) nextBtn.style.display = 'none';
@@ -103,10 +125,7 @@ function renderCard() {
 window.polishCustomText = async function() {
   var box = document.getElementById('custom-para-inp');
   var raw = (box ? box.value.trim() : '');
-  if (!raw) {
-    alert('Vui lòng nhập hoặc dán đoạn văn tiếng Anh vào ô trống trước khi bấm sửa!');
-    return;
-  }
+  if (!raw) { alert('Vui lòng nhập hoặc dán đoạn văn tiếng Anh vào ô trống trước khi bấm sửa!'); return; }
   var panel = document.getElementById('ai-polish-panel');
   var polEl = document.getElementById('polished-txt');
   var tipsEl = document.getElementById('polish-tips');
@@ -114,78 +133,49 @@ window.polishCustomText = async function() {
   if (polEl) polEl.textContent = '⏳ AI đang phân tích ngữ pháp, chính tả và từ vựng...';
   if (tipsEl) tipsEl.innerHTML = '';
 
-  var tips = [];
-  var improved = raw.replace(/\s+/g, ' ').trim();
-
+  var tips = [], improved = raw.replace(/\s+/g, ' ').trim();
   var localRules = [
-    [/\b(obbies|hobies|hobbys)\b/gi, "hobbies", "Sửa lỗi chính tả: viết đúng là 'hobbies' (số nhiều của 'hobby', đủ chữ 'h' ở đầu và gấp đôi chữ 'b')."],
-    [/\b(enviroment|environement)\b/gi, "environment", "Sửa chính tả: viết đúng là 'environment' (môi trường)."],
+    [/\b(obbies|hobies|hobbys)\b/gi, "hobbies", "Sửa lỗi chính tả: viết đúng là 'hobbies' (số nhiều của 'hobby')."],
+    [/\b(enviroment|environement)\b/gi, "environment", "Sửa chính tả: viết đúng là 'environment'."],
     [/\b(beutiful|beautifull)\b/gi, "beautiful", "Sửa chính tả: viết đúng là 'beautiful'."],
-    [/\b(langauge|languge)\b/gi, "language", "Sửa chính tả: viết đúng là 'language' (ngôn ngữ)."],
-    [/\b(grammer)\b/gi, "grammar", "Sửa chính tả: viết đúng là 'grammar' (ngữ pháp)."],
-    [/\b(studing)\b/gi, "studying", "Sửa chính tả: giữ nguyên 'y' khi thêm '-ing' -> 'studying'."],
-    [/\bi am agree\b/gi, "I completely agree", "Lỗi ngữ pháp: 'agree' là động từ thường, dùng 'I agree' (không dùng 'I am agree')."],
-    [/\bgo to home\b/gi, "go home", "Lỗi giới từ: trước 'home' chỉ phương hướng không dùng 'to' -> 'go home'."],
-    [/\blisten music\b/gi, "listen to music", "Lỗi thiếu giới từ: 'listen' đi với giới từ 'to' -> 'listen to music'."],
-    [/\bdiscuss about\b/gi, "discuss", "Lỗi thừa giới từ: 'discuss' + tân ngữ trực tiếp (không dùng 'about')."],
-    [/\binterested on\b/gi, "interested in", "Lỗi giới từ: cấu trúc chuẩn là 'interested in + N/V-ing'."],
-    [/\bgood in\b/gi, "good at", "Lỗi giới từ: giỏi về lĩnh vực gì dùng 'good at'."],
-    [/\bdifferent with\b/gi, "different from", "Lỗi giới từ: khác với cái gì dùng 'different from'."],
-    [/\b(although|though)\b([^.!?]+?),\s*\bbut\b\s*/gi, "$1$2, ", "Lỗi thừa liên từ: đã dùng 'Although/Though' ở đầu câu thì không dùng 'but' ở vế sau."],
-    [/\balot\b/gi, "a lot", "Sửa chính tả: viết tách hai từ 'a lot'."],
-    [/\binformations\b/gi, "valuable information", "Danh từ không đếm được 'information' không thêm 's'."],
-    [/\bvery good\b/gi, "outstanding", "Nâng cấp từ vựng: thay 'very good' bằng 'outstanding' hoặc 'beneficial'."],
-    [/\bvery important\b/gi, "essential", "Nâng cấp từ vựng: thay 'very important' bằng 'essential' hoặc 'crucial'."],
-    [/\bmore better\b/gi, "much better", "Lỗi so sánh kép: không dùng 'more better', dùng 'much better'."],
-    [/\bpeople is\b/gi, "people are", "Lỗi hòa hợp chủ vị: 'people' là danh từ số nhiều đi với 'are'."],
-    [/\bi\b/g, "I", "Quy tắc viết hoa: đại từ nhân xưng 'I' luôn viết hoa ở mọi vị trí."]
+    [/\bi am agree\b/gi, "I completely agree", "Lỗi ngữ pháp: dùng 'I agree' (không dùng 'I am agree')."],
+    [/\bgo to home\b/gi, "go home", "Lỗi giới từ: trước 'home' không dùng 'to' -> 'go home'."],
+    [/\blisten music\b/gi, "listen to music", "Lỗi thiếu giới từ: 'listen to music'."],
+    [/\bdiscuss about\b/gi, "discuss", "Lỗi thừa giới từ: 'discuss' + tân ngữ trực tiếp."],
+    [/\binterested on\b/gi, "interested in", "Lỗi giới từ: 'interested in + N/V-ing'."],
+    [/\bgood in\b/gi, "good at", "Lỗi giới từ: 'good at'."],
+    [/\balot\b/gi, "a lot", "Sửa chính tả: viết tách 'a lot'."],
+    [/\binformations\b/gi, "valuable information", "Danh từ 'information' không thêm 's'."],
+    [/\bvery good\b/gi, "outstanding", "Nâng cấp từ vựng: thay 'very good' bằng 'outstanding'."],
+    [/\bvery important\b/gi, "essential", "Nâng cấp từ vựng: thay 'very important' bằng 'essential'."],
+    [/\bi\b/g, "I", "Quy tắc viết hoa: đại từ 'I' luôn viết hoa."]
   ];
-
   localRules.forEach(function(r) {
-    if (r[0].test(improved)) {
-      improved = improved.replace(r[0], r[1]);
-      tips.push(r[2]);
-    }
+    if (r[0].test(improved)) { improved = improved.replace(r[0], r[1]); tips.push(r[2]); }
   });
-
-  // Goi them AI Ngu Phap Quoc Te (LanguageTool) de bat moi loi ngu phap & chinh ta con lai
   try {
-    var bodyParams = new URLSearchParams();
-    bodyParams.append('text', improved);
-    bodyParams.append('language', 'en-US');
-    var resp = await fetch('https://languagetool.org', {
-      method: 'POST',
-      headers: { 'Content-Type': 'application/x-www-form-urlencoded' },
-      body: bodyParams.toString()
-    });
+    var bp = new URLSearchParams(); bp.append('text', improved); bp.append('language', 'en-US');
+    var resp = await fetch('https://languagetool.org', { method: 'POST', headers: { 'Content-Type': 'application/x-www-form-urlencoded' }, body: bp.toString() });
     if (resp.ok) {
       var data = await resp.json();
-      if (data && Array.isArray(data.matches) && data.matches.length > 0) {
-        var offsetShift = 0;
+      if (data && Array.isArray(data.matches)) {
+        var shift = 0;
         data.matches.forEach(function(m) {
           if (m.replacements && m.replacements.length > 0) {
-            var bestRep = m.replacements[0].value;
-            var wrongSeg = improved.substr(m.offset + offsetShift, m.length);
-            if (wrongSeg && bestRep && wrongSeg !== bestRep) {
-              improved = improved.slice(0, m.offset + offsetShift) + bestRep + improved.slice(m.offset + offsetShift + m.length);
-              offsetShift += (bestRep.length - m.length);
-              tips.push('AI Ngữ pháp: Sửa "' + wrongSeg + '" ➔ "' + bestRep + '" (' + m.message + ')');
+            var rep = m.replacements[0].value, seg = improved.substr(m.offset + shift, m.length);
+            if (seg && rep && seg !== rep) {
+              improved = improved.slice(0, m.offset + shift) + rep + improved.slice(m.offset + shift + m.length);
+              shift += (rep.length - m.length);
+              tips.push('AI Ngữ pháp: Sửa "' + seg + '" ➔ "' + rep + '" (' + m.message + ')');
             }
           }
         });
       }
     }
   } catch (e) {}
-
   improved = improved.replace(/^([a-z])/, function(m) { return m.toUpperCase(); });
-  if (!/[.!?]$/.test(improved)) {
-    improved += '.';
-    tips.push("Bổ sung dấu chấm kết thúc câu hoàn chỉnh.");
-  }
-  if (tips.length === 0) {
-    tips.push("Đoạn văn của bạn đã chuẩn ngữ pháp & chính tả! Bạn có thể thêm từ nối học thuật như 'Moreover,' hoặc 'As a result,' để câu văn trôi chảy hơn.");
-  }
-
+  if (!/[.!?]$/.test(improved)) { improved += '.'; tips.push("Bổ sung dấu chấm kết thúc câu."); }
+  if (tips.length === 0) tips.push("Đoạn văn của bạn đã chuẩn ngữ pháp & chính tả!");
   if (polEl) polEl.textContent = improved;
   if (tipsEl) tipsEl.innerHTML = tips.map(function(t) { return '<li>' + t + '</li>'; }).join('');
 };
@@ -206,38 +196,35 @@ function simRatio(a, b) {
 }
 
 window.evaluateSpeech = function(spokenText) {
-  var realIdx = (curM === 'custom') ? 0 : (curIdx % SPEAKING_DB[curG][curM].length);
+  var realIdx = (curM === 'custom') ? 0 : (curM === 'roleplay' ? (curIdx % 3) : (curIdx % SPEAKING_DB[curG][curM].length));
   var target = getCurObj().en;
   var rawTokens = target.split(/\s+/).filter(Boolean);
   var spokenClean = String(spokenText || '').trim();
   var spokenTokens = spokenClean.split(/\s+/).map(normWord).filter(Boolean);
-
   var totalPts = 0, htmlTokens = [];
   rawTokens.forEach(function(rawW) {
-    var cleanW = normWord(rawW);
-    if (!cleanW) return;
+    var cleanW = normWord(rawW); if (!cleanW) return;
     var bestSim = 0;
     spokenTokens.forEach(function(sw) { var s = simRatio(cleanW, sw); if (s > bestSim) bestSim = s; });
     totalPts += bestSim;
     var cls = 'w-err', icon = '❌';
     if (bestSim >= 0.85) { cls = 'w-ok'; icon = '✅'; }
     else if (bestSim >= 0.55) { cls = 'w-near'; icon = '⚠️'; }
-    htmlTokens.push('<span class="w-tok ' + cls + '" onclick="speakOne(\'' + cleanW + '\', 0.8)">' + icon + ' ' + rawW + '</span>');
+    htmlTokens.push('<span class="w-tok ' + cls + '" onclick="if(window.inspectWordPhonetics)inspectWordPhonetics(\'' + cleanW + '\');else speakOne(\'' + cleanW + '\',0.8);">' + icon + ' ' + rawW + '</span>');
   });
 
   var scoreNum = rawTokens.length > 0 ? parseFloat(((totalPts / rawTokens.length) * 10).toFixed(1)) : 0.0;
   var prevBest = getBest(realIdx);
   var deltaEl = document.getElementById('score-delta');
-
   if (prevBest === null || scoreNum > prevBest) {
     setBest(realIdx, scoreNum);
     document.getElementById('sp-best').textContent = '🏆 Kỷ lục: ' + scoreNum.toFixed(1) + ' / 10';
     deltaEl.style.color = '#15803d';
-    deltaEl.textContent = (prevBest === null) ? '🆕 Đã lưu kỷ lục đầu tiên!' : ('📈 Kỷ lục mới! Tăng +' + (scoreNum - prevBest).toFixed(1) + ' điểm so với lần trước.');
+    deltaEl.textContent = (prevBest === null) ? '🆕 Đã lưu kỷ lục đầu tiên!' : ('📈 Kỷ lục mới! Tăng +' + (scoreNum - prevBest).toFixed(1) + ' điểm.');
     if (scoreNum >= 7.0 && typeof window.awardThcsPoints === 'function') window.awardThcsPoints(10, 'Luyện Nói AI đạt ' + scoreNum.toFixed(1) + '/10');
   } else {
     deltaEl.style.color = '#475569';
-    deltaEl.textContent = '🏅 Kỷ lục cao nhất của bạn vẫn là ' + prevBest.toFixed(1) + '/10 — Bấm "Đọc Lại Để Nâng Điểm" để vượt qua nhé!';
+    deltaEl.textContent = '🏅 Kỷ lục cao nhất vẫn là ' + prevBest.toFixed(1) + '/10 — Bấm "Đọc Lại Để Nâng Điểm" để vượt qua!';
   }
 
   document.getElementById('live-box').style.display = 'none';
@@ -246,138 +233,83 @@ window.evaluateSpeech = function(spokenText) {
   document.getElementById('heard-txt').textContent = spokenClean || '(Chưa nghe rõ giọng nói)';
   document.getElementById('word-diff').innerHTML = htmlTokens.join(' ');
   if (curM === 'custom') window.polishCustomText();
+  if (typeof window.playDuolingoChime === 'function') window.playDuolingoChime(scoreNum >= 8.0);
+  if (typeof window.updateSpeakingStreak === 'function') window.updateSpeakingStreak();
   renderQuickList();
 };
 
-var micStream = null, audioCtx = null, meterTimer = null;
-
 function stopMicMeter() {
+  if (typeof window.stopUserVoiceRecord === 'function') window.stopUserVoiceRecord();
   if (meterTimer) { clearInterval(meterTimer); meterTimer = null; }
-  if (micStream) {
-    try { micStream.getTracks().forEach(function(t) { t.stop(); }); } catch(e) {}
-    micStream = null;
-  }
-  if (audioCtx) {
-    try { audioCtx.close(); } catch(e) {}
-    audioCtx = null;
-  }
+  if (micStream) { try { micStream.getTracks().forEach(function(t) { t.stop(); }); } catch(e) {} micStream = null; }
+  if (audioCtx) { try { audioCtx.close(); } catch(e) {} audioCtx = null; }
 }
 
 async function startMicMeter(statusEl) {
   if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) return;
   try {
     micStream = await navigator.mediaDevices.getUserMedia({ audio: true });
+    if (typeof window.startUserVoiceRecord === 'function') window.startUserVoiceRecord(micStream);
     var track = micStream.getAudioTracks()[0];
     var devName = (track && track.label) ? track.label : 'Microphone mặc định';
     var AC = window.AudioContext || window.webkitAudioContext;
     if (AC) {
       audioCtx = new AC();
       var src = audioCtx.createMediaStreamSource(micStream);
-      var analyser = audioCtx.createAnalyser();
-      analyser.fftSize = 256;
-      src.connect(analyser);
+      var analyser = audioCtx.createAnalyser(); analyser.fftSize = 256; src.connect(analyser);
       var dataArr = new Uint8Array(analyser.frequencyBinCount);
       meterTimer = setInterval(function() {
         analyser.getByteFrequencyData(dataArr);
-        var sum = 0;
-        for (var i = 0; i < dataArr.length; i++) sum += dataArr[i];
+        var sum = 0; for (var i = 0; i < dataArr.length; i++) sum += dataArr[i];
         var avg = Math.min(10, Math.round((sum / dataArr.length) / 8));
         var bars = '🟩'.repeat(avg) + '⬜'.repeat(10 - avg);
-        if (statusEl && isRec) {
-          statusEl.style.color = '#15803d';
-          statusEl.innerHTML = '🎙️ Mic: <b>' + devName + '</b><br/>🔊 Mức âm thanh: ' + bars;
-        }
+        if (statusEl && isRec) { statusEl.style.color = '#15803d'; statusEl.innerHTML = '🎙️ Mic: <b>' + devName + '</b><br/>🔊 Mức âm thanh: ' + bars; }
       }, 150);
     }
   } catch (err) {
-    if (statusEl) {
-      statusEl.style.color = '#dc2626';
-      statusEl.textContent = '⚠️ Trình duyệt bị chặn quyền Micro (' + err.name + '). Hãy bấm biểu tượng ổ khóa trên thanh địa chỉ và chọn Cho phép Micro!';
-    }
+    if (statusEl) { statusEl.style.color = '#dc2626'; statusEl.textContent = '⚠️ Trình duyệt bị chặn Micro (' + err.name + '). Hãy cấp quyền Micro trên thanh địa chỉ!'; }
   }
 }
 
 async function toggleMic() {
   var SR = window.SpeechRecognition || window.webkitSpeechRecognition;
   var st = document.getElementById('mic-status'), btn = document.getElementById('btn-mic');
-  if (!SR) {
-    st.style.color = '#dc2626';
-    st.textContent = '⚠️ Trình duyệt này không hỗ trợ nhận diện giọng nói. Hãy mở bằng Google Chrome hoặc Microsoft Edge!';
-    return;
-  }
-  if (isRec && recog) {
-    try { recog.stop(); } catch(e) {}
-    stopMicMeter();
-    return;
-  }
-
-  finalBuffer = '';
-  lastInterim = '';
-  hasEvaluated = false;
-
+  if (!SR) { st.style.color = '#dc2626'; st.textContent = '⚠️ Hãy mở bằng Google Chrome hoặc Microsoft Edge để dùng Micro!'; return; }
+  if (isRec && recog) { try { recog.stop(); } catch(e) {} stopMicMeter(); return; }
+  finalBuffer = ''; lastInterim = ''; hasEvaluated = false;
   await startMicMeter(st);
-
-  recog = new SR();
-  recog.lang = 'en-US';
-  recog.maxAlternatives = 1;
+  recog = new SR(); recog.lang = 'en-US'; recog.maxAlternatives = 1;
   var isPara = (curM === 'paragraphs' || curM === 'custom');
-  recog.interimResults = isPara;
-  recog.continuous = isPara;
-
+  recog.interimResults = isPara; recog.continuous = isPara;
   recog.onstart = function() {
-    isRec = true;
-    btn.classList.add('recording');
+    isRec = true; btn.classList.add('recording');
     btn.textContent = isPara ? '⏹️ Đọc Xong -> Bấm Chấm Điểm' : '🎙️ Đang nghe... (Đọc to nhé)';
     document.getElementById('live-box').style.display = 'block';
     document.getElementById('live-txt').textContent = 'Đang chờ giọng nói của bạn...';
   };
-
   recog.onresult = function(ev) {
     var interim = '';
     for (var i = ev.resultIndex; i < ev.results.length; i++) {
       var tr = ev.results[i][0].transcript;
-      if (ev.results[i].isFinal) finalBuffer += ' ' + tr;
-      else interim += tr;
+      if (ev.results[i].isFinal) finalBuffer += ' ' + tr; else interim += tr;
     }
     lastInterim = interim.trim();
     var showTxt = (finalBuffer + ' ' + lastInterim).trim();
     if (showTxt) document.getElementById('live-txt').textContent = showTxt;
-
     if (!isPara && finalBuffer.trim().length > 0 && !hasEvaluated) {
-      hasEvaluated = true;
-      stopMicMeter();
-      window.evaluateSpeech(finalBuffer.trim());
+      hasEvaluated = true; stopMicMeter(); window.evaluateSpeech(finalBuffer.trim());
     }
   };
-
   recog.onerror = function(ev) {
-    if (ev.error === 'no-speech') {
-      st.style.color = '#b45309';
-      st.textContent = '⚠️ Không nghe thấy tiếng nói. Hãy kiểm tra xem cột 🔊 Mức âm thanh có nhảy màu xanh không và nói to hơn nhé!';
-    } else if (ev.error !== 'aborted') {
-      st.style.color = '#dc2626';
-      st.textContent = '⚠️ Lỗi nhận diện giọng nói: ' + ev.error + '. Hãy kiểm tra kết nối mạng và quyền Micro!';
-    }
+    if (ev.error === 'no-speech') { st.style.color = '#b45309'; st.textContent = '⚠️ Chưa nghe thấy tiếng nói. Hãy kiểm tra cột mức âm thanh và nói to hơn!'; }
+    else if (ev.error !== 'aborted') { st.style.color = '#dc2626'; st.textContent = '⚠️ Lỗi nhận diện: ' + ev.error; }
   };
-
   recog.onend = function() {
-    isRec = false;
-    stopMicMeter();
-    btn.classList.remove('recording');
-    btn.textContent = '🎙️ Bấm Để Nói';
+    isRec = false; stopMicMeter(); btn.classList.remove('recording'); btn.textContent = '🎙️ Bấm Để Nói';
     var spoken = (finalBuffer + ' ' + lastInterim).trim();
-    if (spoken && !hasEvaluated) {
-      hasEvaluated = true;
-      window.evaluateSpeech(spoken);
-    }
+    if (spoken && !hasEvaluated) { hasEvaluated = true; window.evaluateSpeech(spoken); }
   };
-
-  try {
-    recog.start();
-  } catch (e) {
-    st.style.color = '#dc2626';
-    st.textContent = '⚠️ Không khởi động được Micro: ' + e.message;
-  }
+  try { recog.start(); } catch (e) { st.style.color = '#dc2626'; st.textContent = '⚠️ Không khởi động được Micro: ' + e.message; }
 }
 
 renderCard();
