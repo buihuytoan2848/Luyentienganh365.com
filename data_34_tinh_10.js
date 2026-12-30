@@ -33,3 +33,69 @@ window.getExamForProvince = function(provKey, provLabel, examIdx) {
   base.questions = base.questions.slice(0, 8).concat(p2).concat(base.questions.slice(16));
   return base;
 };
+
+
+window.speakTwoSpeakers = function(script, rate) {
+  if (!script || !('speechSynthesis' in window)) return;
+  window.speechSynthesis.cancel();
+  var voices = window.speechSynthesis.getVoices().filter(function(v) { return /^en/i.test(v.lang); });
+  var femaleV = voices.find(function(v) { return /female|zira|aria|jenny|samantha|victoria|google us english/i.test(v.name); }) || voices[0];
+  var maleV = voices.find(function(v) { return /male|david|mark|guy|daniel|alex/i.test(v.name) && v !== femaleV; }) || voices[1] || femaleV;
+
+  var turns = String(script).split(/(?=\b(?:Tessa|Robert|Nam|Hoa|Peter|Mai|An|Binh|Minh|Trang)\s*:)/g).map(function(s) { return s.trim(); }).filter(Boolean);
+  if (turns.length <= 1) {
+    var u0 = new SpeechSynthesisUtterance(script);
+    u0.lang = 'en-US'; u0.rate = rate || 0.9; if (femaleV) u0.voice = femaleV;
+    window._curUtter = u0; window.speechSynthesis.speak(u0);
+    return;
+  }
+  var idx = 0;
+  function speakNextTurn() {
+    if (idx >= turns.length) return;
+    var line = turns[idx];
+    var isMale = /^(Robert|Nam|Peter|Binh|Minh)\s*:/i.test(line);
+    var cleanTxt = line.replace(/^[A-Za-z]+\s*:\s*/, '');
+    var u = new SpeechSynthesisUtterance(cleanTxt);
+    u.lang = 'en-US';
+    u.rate = rate || 0.9;
+    u.pitch = isMale ? 0.88 : 1.12;
+    if (isMale && maleV) u.voice = maleV;
+    else if (!isMale && femaleV) u.voice = femaleV;
+    u.onend = function() { idx++; setTimeout(speakNextTurn, 260); };
+    window._curUtter = u;
+    window.speechSynthesis.speak(u);
+  }
+  speakNextTurn();
+};
+
+var REGIONAL_EXTRA_QS = {
+  haiphong: [
+    { part: "II. Đặc trưng Sở Hải Phòng 2026", q: "Question 9. Hai Phong is famous as the largest ______ city in northern Vietnam.", opts: ["A. port", "B. desert", "C. highland", "D. border"], ans: 0, exp: "port city: thành phố cảng biển lớn nhất miền Bắc." },
+    { part: "II. Đặc trưng Sở Hải Phòng 2026", q: "Question 10. Tourists love visiting Cat Ba Island, ______ is recognized as a World Biosphere Reserve.", opts: ["A. who", "B. which", "C. where", "D. that"], ans: 1, exp: "Sau dấu phẩy thay cho địa danh Cát Bà -> 'which'." },
+    { part: "II. Đặc trưng Sở Hải Phòng 2026", q: "Question 11. Choose the word whose underlined part differs: A. b<u>ea</u>ch  B. s<u>ea</u>food  C. w<u>ea</u>ther  D. cl<u>ea</u>n", opts: ["A. beach", "B. seafood", "C. weather", "D. clean"], ans: 2, exp: "'weather' phát âm /e/, các từ còn lại phát âm /iː/." }
+  ],
+  hanoi: [
+    { part: "II. Đặc trưng Sở Hà Nội 2026", q: "Question 9. What does the sign 'MIND THE GAP' at the metro station mean?", opts: ["A. Watch your step between the train and platform", "B. Jump over the barrier", "C. Run quickly onto the train", "D. Sit on the station floor"], ans: 0, exp: "'Mind the gap': chú ý khe hở giữa tàu và sân ga." },
+    { part: "II. Đặc trưng Sở Hà Nội 2026", q: "Question 10. Choose the word with different stress: A. heritage  B.artisan  C. pottery  D. preserve", opts: ["A. heritage", "B. artisan", "C. pottery", "D. preserve"], ans: 3, exp: "'preserve' nhấn âm 2, các từ còn lại nhấn âm 1." }
+  ],
+  hcm: [
+    { part: "II. Đặc trưng Sở TP.HCM 2026", q: "Question 9. The new metro line helps reduce traffic ______ in Ho Chi Minh City.", opts: ["A. congestion", "B. attraction", "C. tradition", "D. celebration"], ans: 0, exp: "traffic congestion: ùn tắc giao thông." },
+    { part: "II. Đặc trưng Sở TP.HCM 2026", q: "Question 10. What does the notice 'NO LITTERING – FINE 500,000 VND' warn people?", opts: ["A. Throwing rubbish here will be fined", "B. Sell plastic bottles here", "C. Collect garbage for money", "D. Park motorbikes for free"], ans: 0, exp: "Cấm xả rác, vi phạm sẽ bị phạt tiền." }
+  ],
+  specialized: [
+    { part: "II. Nâng cao Chuyên Anh 2026", q: "Question 9. Hardly ______ the presentation when the projector broke down.", opts: ["A. had she started", "B. she had started", "C. did she start", "D. she started"], ans: 0, exp: "Đảo ngữ với 'Hardly + had + S + V3/ed + when + QKĐ'." },
+    { part: "II. Nâng cao Chuyên Anh 2026", q: "Question 10. It is high time local authorities ______ stricter laws against water pollution.", opts: ["A. pass", "B. passed", "C. will pass", "D. have passed"], ans: 1, exp: "Cấu trúc 'It is high time + S + V(QKĐ)'." }
+  ]
+};
+
+var _origGetExam = window.getExamForProvince;
+window.getExamForProvince = function(provKey, provLabel, examIdx) {
+  var ex = _origGetExam(provKey, provLabel, examIdx);
+  var extras = REGIONAL_EXTRA_QS[provKey];
+  if (extras && extras.length) {
+    extras.forEach(function(item, k) {
+      if (8 + k < ex.questions.length) ex.questions[8 + k] = Object.assign({}, item);
+    });
+  }
+  return ex;
+};

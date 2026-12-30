@@ -36,7 +36,8 @@
     { href: "trong-am-thcs.html", label: "🎯 Trọng Âm", color: "#fb923c" },
     { href: "luyen-nghe-thcs.html", label: "🎧 Luyện Nghe", color: "#34d399" },
     { href: "on-thi-vao-10.html", label: "🎓 Ôn Thi Vào 10", color: "#f0abfc" },
-    { href: "mau-cau-thcs.html", label: "💬 Mẫu Câu", color: "#f472b6" }
+    { href: "mau-cau-thcs.html", label: "💬 Mẫu Câu", color: "#f472b6" },
+    { href: "doc-hieu-2026.html", label: "📖 Đọc Hiểu 2026", color: "#60a5fa" }
   ];
 
   var curFile = (location.pathname.split("/").pop() || "index.html").toLowerCase();
