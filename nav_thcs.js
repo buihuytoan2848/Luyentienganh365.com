@@ -31,7 +31,9 @@
     { href: "trong-am-thcs.html", label: "🎯 Trọng Âm", color: "#fb923c" },
     { href: "luyen-nghe-thcs.html", label: "🎧 Luyện Nghe", color: "#34d399" },
     { href: "on-thi-vao-10.html", label: "🎓 Ôn Thi Vào 10", color: "#f0abfc" },
-    { href: "mau-cau-thcs.html", label: "💬 Mẫu Câu", color: "#f472b6" }
+    { href: "mau-cau-thcs.html", label: "💬 Mẫu Câu", color: "#f472b6" },
+    { href: "tu-vung-nang-cao.html", label: "💎 Từ Nâng Cao", color: "#fb7185" },
+    { href: "bai-hat-tieng-anh.html", label: "🎵 Bài Hát", color: "#a78bfa" }
   ];
 
   var curFile = (location.pathname.split("/").pop() || "index.html").toLowerCase();
@@ -60,4 +62,16 @@
       '<div style="margin-top:6px;"><a href="index.html#about">ℹ Giới thiệu</a> • <a href="index.html#privacy">🔒 Chính sách bảo mật</a> • <a href="mailto:tienganhthcs365@gmail.com">📩 Liên hệ: tienganhthcs365@gmail.com</a></div>';
     document.body.appendChild(ft);
   }
+
+  var dupLabels = [
+    "Kho Từ Vựng", "Từ Vựng Nâng Cao", "Grammar in Use", "Trọng Âm",
+    "Luyện Nghe", "Luyện Nói AI", "Luyện Viết AI", "Ôn Thi Vào 10",
+    "Bài Hát Karaoke", "Mẫu Câu Cần Nhớ", "Giới thiệu", "Bảo mật", "Liên hệ"
+  ];
+  document.querySelectorAll("a, button").forEach(function(el) {
+    if (el.closest("#thcs-v3-nav") || el.closest("#thcs-v3-footer")) return;
+    var rawTxt = (el.textContent || "").replace(/\s+/g, " ").trim();
+    var isDup = dupLabels.some(function(lbl) { return rawTxt.indexOf(lbl) !== -1 && rawTxt.length <= lbl.length + 6; });
+    if (isDup) el.style.setProperty("display","none","important");
+  });
 })();
