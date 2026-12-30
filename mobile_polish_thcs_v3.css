@@ -34,3 +34,17 @@
     #grade-bar button, .g-btn, #book-bar button { font-size: 10.5px !important; padding: 7px 2px !important; letter-spacing: -0.2px; }
     #top-event-banner { font-size: 11px !important; padding: 5px 6px !important; }
   }
+
+
+/* === UX DA THIET BI V39: CHONG ZOOM IOS + NEN DIU MAT + TOUCH TARGET === */
+@media (max-width: 768px) {
+  input, textarea, select { font-size: 16px !important; }
+  button { min-height: 38px; }
+}
+body.warm-eye-mode { background: #f5efe6 !important; color: #292524 !important; }
+body.warm-eye-mode .card, body.warm-eye-mode .q-card, body.warm-eye-mode .group-card,
+body.warm-eye-mode .ctrl-card, body.warm-eye-mode .w-card, body.warm-eye-mode .t-card {
+  background: #fdfbf7 !important; border-color: #e7e5e4 !important;
+}
+.thcs-fab-box { position: fixed; right: 12px; bottom: 16px; display: flex; flex-direction: column; gap: 7px; z-index: 998; }
+.thcs-fab-btn { width: 42px; height: 42px; border-radius: 50%; border: 1.5px solid #cbd5e1; background: rgba(15,23,42,0.88); color: #fff; font-size: 17px; cursor: pointer; box-shadow: 0 4px 12px rgba(0,0,0,0.22); display: flex; align-items: center; justify-content: center; }
