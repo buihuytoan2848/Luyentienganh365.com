@@ -1,24 +1,32 @@
 (function() {
   window.ROLEPLAY_DB = {
     "6": [
-      { ai: "Hi! What is your favorite subject at your new secondary school?", hint: "My favorite subject is English because it is interesting.", vi: "Chào bạn! Môn học yêu thích của bạn ở trường THCS mới là gì?" },
-      { ai: "How do you usually go to school every morning?", hint: "I usually go to school by bicycle with my friends.", vi: "Mỗi sáng bạn thường đi học bằng phương tiện gì?" },
-      { ai: "What do you do to protect the environment at school?", hint: "I plant green trees and collect reusable bottles every Friday.", vi: "Bạn làm gì để bảo vệ môi trường ở trường?" }
+      { ai: "Hi! What is your favorite subject at your new secondary school?", hint: "My favorite subject is English because it is interesting.", vi: "Chào bạn! Môn học yêu thích của bạn ở trường THCS mới là gì?", hintVi: "Môn học yêu thích của mình là Tiếng Anh vì nó rất thú vị." },
+      { ai: "How do you usually go to school every morning?", hint: "I usually go to school by bicycle with my friends.", vi: "Mỗi sáng bạn thường đi học bằng phương tiện gì?", hintVi: "Mình thường đi học bằng xe đạp cùng với các bạn." },
+      { ai: "What do you do to protect the environment at school?", hint: "I plant green trees and collect reusable bottles every Friday.", vi: "Bạn làm gì để bảo vệ môi trường ở trường?", hintVi: "Mình trồng cây xanh và thu gom chai tái sử dụng vào mỗi thứ Sáu." },
+      { ai: "Can you describe your best friend at school?", hint: "My best friend is Lan. She is kind, humorous, and very helpful.", vi: "Bạn có thể miêu tả người bạn thân nhất ở trường không?", hintVi: "Bạn thân nhất của mình là Lan. Bạn ấy tốt bụng, hài hước và hay giúp đỡ mọi người." },
+      { ai: "What will your dream house look like in the future?", hint: "My dream house will be by the sea and use solar energy.", vi: "Ngôi nhà mơ ước của bạn trong tương lai sẽ như thế nào?", hintVi: "Ngôi nhà mơ ước của mình sẽ nằm cạnh bờ biển và dùng năng lượng mặt trời." }
     ],
     "7": [
-      { ai: "Hello! What do you enjoy doing in your free time?", hint: "I enjoy gardening and cycling in the park on weekends.", vi: "Xin chào! Bạn thích làm gì vào thời gian rảnh?" },
-      { ai: "How can teenagers stay healthy and fit?", hint: "We should eat fresh vegetables and do exercise every day.", vi: "Thanh thiếu niên làm thế nào để giữ sức khỏe và cân đối?" },
-      { ai: "Have you ever joined any community service activities?", hint: "Yes, we donated books and warm clothes to children last month.", vi: "Bạn đã từng tham gia hoạt động cộng đồng nào chưa?" }
+      { ai: "Hello! What do you enjoy doing in your free time?", hint: "I enjoy gardening and cycling in the park on weekends.", vi: "Xin chào! Bạn thích làm gì vào thời gian rảnh?", hintVi: "Mình thích làm vườn và đạp xe trong công viên vào cuối tuần." },
+      { ai: "How can teenagers stay healthy and fit?", hint: "We should eat fresh vegetables and do exercise every day.", vi: "Thanh thiếu niên làm thế nào để giữ sức khỏe và cân đối?", hintVi: "Chúng ta nên ăn rau tươi và tập thể dục mỗi ngày." },
+      { ai: "Have you ever joined any community service activities?", hint: "Yes, we donated books and warm clothes to children last month.", vi: "Bạn đã từng tham gia hoạt động cộng đồng nào chưa?", hintVi: "Có, tháng trước chúng mình đã quyên góp sách và quần áo ấm cho trẻ em." },
+      { ai: "What kind of music or films do you like best?", hint: "I love pop music and animated films because they help me relax.", vi: "Bạn thích thể loại âm nhạc hoặc phim nào nhất?", hintVi: "Mình thích nhạc pop và phim hoạt hình vì chúng giúp mình thư giãn." },
+      { ai: "How should we save energy at home?", hint: "We should turn off unused lights and use low-energy bulbs.", vi: "Chúng ta nên tiết kiệm năng lượng ở nhà bằng cách nào?", hintVi: "Chúng ta nên tắt đèn khi không dùng và sử dụng bóng đèn tiết kiệm điện." }
     ],
     "8": [
-      { ai: "Do you prefer living in the countryside or in a big city? Why?", hint: "I prefer the countryside because the air is fresh and peaceful.", vi: "Bạn thích sống ở nông thôn hay thành phố lớn hơn? Tại sao?" },
-      { ai: "What should we prepare before a storm or natural disaster?", hint: "We should prepare an emergency kit with water, food, and a flashlight.", vi: "Chúng ta nên chuẩn bị gì trước khi có bão hoặc thiên tai?" },
-      { ai: "How will technology change our learning in the future?", hint: "Students will use smart devices and online classes to learn faster.", vi: "Công nghệ sẽ thay đổi việc học của chúng ta thế nào trong tương lai?" }
+      { ai: "Do you prefer living in the countryside or in a big city? Why?", hint: "I prefer the countryside because the air is fresh and peaceful.", vi: "Bạn thích sống ở nông thôn hay thành phố lớn hơn? Tại sao?", hintVi: "Mình thích nông thôn hơn vì không khí trong lành và yên bình." },
+      { ai: "What should we prepare before a storm or natural disaster?", hint: "We should prepare an emergency kit with water, food, and a flashlight.", vi: "Chúng ta nên chuẩn bị gì trước khi có bão hoặc thiên tai?", hintVi: "Chúng ta nên chuẩn bị túi khẩn cấp gồm nước, thực phẩm và đèn pin." },
+      { ai: "How will technology change our learning in the future?", hint: "Students will use smart devices and online classes to learn faster.", vi: "Công nghệ sẽ thay đổi việc học của chúng ta thế nào trong tương lai?", hintVi: "Học sinh sẽ dùng thiết bị thông minh và lớp học trực tuyến để học nhanh hơn." },
+      { ai: "What are the benefits of shopping at an open-air market?", hint: "You can buy fresh home-grown food and bargain directly with sellers.", vi: "Lợi ích của việc mua sắm ở chợ truyền thống ngoài trời là gì?", hintVi: "Bạn có thể mua thực phẩm tươi nhà trồng và mặc cả trực tiếp với người bán." },
+      { ai: "How can we reduce single-use plastic in daily life?", hint: "We can bring reusable cloth bags and glass water bottles everywhere.", vi: "Chúng ta có thể giảm nhựa dùng một lần trong đời sống bằng cách nào?", hintVi: "Chúng ta có thể mang túi vải tái sử dụng và bình nước thủy tinh đi mọi nơi." }
     ],
     "9": [
-      { ai: "Which traditional craft village in Vietnam would you like to visit?", hint: "I would like to visit Bat Trang pottery village to meet skilled artisans.", vi: "Bạn muốn thăm làng nghề truyền thống nào ở Việt Nam?" },
-      { ai: "How do you manage stress before important high school entrance exams?", hint: "I make a well-balanced schedule and get enough sleep every night.", vi: "Bạn quản lý căng thẳng thế nào trước kỳ thi vào lớp 10?" },
-      { ai: "Why is it important to be bilingual in English nowadays?", hint: "Being bilingual opens wider career doors and connects us with the world.", vi: "Tại sao ngày nay việc thông thạo song ngữ tiếng Anh lại quan trọng?" }
+      { ai: "Which traditional craft village in Vietnam would you like to visit?", hint: "I would like to visit Bat Trang pottery village to meet skilled artisans.", vi: "Bạn muốn thăm làng nghề truyền thống nào ở Việt Nam?", hintVi: "Mình muốn thăm làng gốm Bát Tràng để gặp gỡ các nghệ nhân tài hoa." },
+      { ai: "How do you manage stress before important high school entrance exams?", hint: "I make a well-balanced schedule and get enough sleep every night.", vi: "Bạn quản lý căng thẳng thế nào trước kỳ thi vào lớp 10?", hintVi: "Mình lập thời gian biểu cân đối và ngủ đủ giấc mỗi tối." },
+      { ai: "Why is it important to be bilingual in English nowadays?", hint: "Being bilingual opens wider career doors and connects us with the world.", vi: "Tại sao ngày nay việc thông thạo song ngữ tiếng Anh lại quan trọng?", hintVi: "Thông thạo song ngữ mở ra nhiều cơ hội nghề nghiệp và kết nối chúng ta với thế giới." },
+      { ai: "What changes have you noticed in Vietnamese family life recently?", hint: "Nuclear families are more common, and people use smart devices every day.", vi: "Gần đây bạn nhận thấy những thay đổi nào trong đời sống gia đình Việt Nam?", hintVi: "Gia đình hạt nhân phổ biến hơn và mọi người sử dụng thiết bị thông minh hàng ngày." },
+      { ai: "What makes a city more livable for teenagers?", hint: "Green parks, safe bike lanes, and clean public transport make a city livable.", vi: "Điều gì giúp một thành phố đáng sống hơn đối với thanh thiếu niên?", hintVi: "Công viên xanh, làn xe đạp an toàn và giao thông công cộng sạch giúp thành phố đáng sống hơn." }
     ]
   };
 

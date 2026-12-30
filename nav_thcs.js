@@ -1,9 +1,9 @@
 (function() {
   var css = [
     "  #thcs-v3-nav { background: #0f172a; padding: 10px 14px; position: sticky; top: 0; z-index: 999; box-shadow: 0 2px 10px rgba(0,0,0,0.2); }",
-    "  .nav-v3-wrap { max-width: 1220px; margin: 0 auto; display: flex; flex-wrap: wrap; justify-content: center; gap: 7px; align-items: center; }",
+    "  .nav-v3-wrap { max-width: 1220px; margin: 0 auto; display: flex; flex-wrap: wrap; justify-content: center; gap: 5px; align-items: center; }",
     "  .nav-v3-row1, .nav-v3-row2 { display: contents; }",
-    "  .nav-v3-item { display: inline-flex; align-items: center; justify-content: center; gap: 5px; text-decoration: none; font-size: 13px; font-weight: 700; padding: 6px 11px; border-radius: 9px; background: rgba(255,255,255,0.09); border: none; cursor: pointer; }",
+    "  .nav-v3-item { display: inline-flex; align-items: center; justify-content: center; gap: 5px; text-decoration: none; font-size: 12.5px; font-weight: 700; padding: 6px 8px; border-radius: 9px; background: rgba(255,255,255,0.09); border: none; cursor: pointer; }",
     "  .nav-v3-item.cur { outline: 2px solid #38bdf8; background: rgba(56,189,248,0.22); }",
     "  .tc-dd-wrap { position: relative; display: inline-block; }",
     "  .tc-dd-menu { display: none; position: absolute; top: 100%; right: 0; margin-top: 6px; min-width: 235px; background: #1e293b; border: 1.5px solid #38bdf8; border-radius: 12px; padding: 6px; box-shadow: 0 10px 25px rgba(0,0,0,0.35); z-index: 1005; }",

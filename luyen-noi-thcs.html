@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>Luyện Nói Tiếng Anh AI — 150+ Từ, 60+ Câu, 50 Đoạn Văn &amp; Sửa Văn Phong (THCS)</title>
 <script src="data_speaking.js"></script>
-<script src="elsa_duolingo_addon.js?v=17"></script>
+<script src="elsa_duolingo_addon.js?v=30"></script>
 <style>
   * { box-sizing: border-box; margin: 0; padding: 0; font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; }
   body { background: #f1f5f9; color: #0f172a; padding-bottom: 45px; }
@@ -46,18 +46,26 @@
   <p>Chấm điểm phát âm thang 10 • Gạch lỗi từng từ • Tự nhập đoạn văn &amp; Gợi ý sửa văn phong hay hơn</p>
 </header>
 <div id="sp-streak-bar" style="max-width:980px;margin:10px auto 0 auto;padding:8px 14px;background:#fff7ed;border:1.5px solid #fdba74;border-radius:12px;text-align:center;font-size:13.5px;color:#9a3412;">🔥 Chuỗi luyện nói: <b>0 ngày</b> &nbsp;|&nbsp; 🎯 Mục tiêu hôm nay: <b>0/5 mẫu</b> (0%)</div>
-<div class="bar">
-  <button class="pill" onclick="setGrade('6', this)">6️⃣ Lớp 6</button>
-  <button class="pill active" onclick="setGrade('7', this)">7️⃣ Lớp 7</button>
-  <button class="pill" onclick="setGrade('8', this)">8️⃣ Lớp 8</button>
-  <button class="pill" onclick="setGrade('9', this)">9️⃣ Lớp 9</button>
-</div>
-<div class="bar">
-  <button class="pill active" id="m-words" onclick="setMode('words', this)">🔤 1. Từ Đơn (150+)</button>
-  <button class="pill" id="m-sentences" onclick="setMode('sentences', this)">💬 2. Câu Đơn (60+)</button>
-  <button class="pill" id="m-paragraphs" onclick="setMode('paragraphs', this)">📄 3. Đoạn Văn (50)</button>
-  <button class="pill" id="m-custom" onclick="setMode('custom', this)">✍️ 4. Tự Nhập &amp; Sửa Hay Hơn</button>
-  <button class="pill" id="m-roleplay" onclick="setMode('roleplay', this)">🗣️ 5. Hội Thoại Phản Xạ AI</button>
+<div style="max-width:980px;margin:12px auto;padding:0 12px;">
+  <div style="background:#fff;border-radius:14px;padding:12px;border:1px solid #e2e8f0;box-shadow:0 2px 6px rgba(0,0,0,0.04);">
+    <div style="font-size:12px;font-weight:800;color:#64748b;text-transform:uppercase;margin-bottom:7px;">📌 Bước 1: Chọn Khối Lớp Học</div>
+    <div id="sp-grade-bar" style="display:grid;grid-template-columns:repeat(4,1fr);gap:6px;">
+      <button class="pill" onclick="setGrade('6', this)">6️⃣ Lớp 6</button>
+      <button class="pill active" onclick="setGrade('7', this)">7️⃣ Lớp 7</button>
+      <button class="pill" onclick="setGrade('8', this)">8️⃣ Lớp 8</button>
+      <button class="pill" onclick="setGrade('9', this)">9️⃣ Lớp 9</button>
+    </div>
+    <div style="margin-top:10px;padding-top:10px;border-top:1px dashed #cbd5e1;">
+      <div style="font-size:12px;font-weight:800;color:#0369a1;text-transform:uppercase;margin-bottom:7px;">🎯 Bước 2: Chọn Chế Độ Luyện Nói AI</div>
+      <div id="sp-mode-bar" style="display:grid;grid-template-columns:repeat(5,1fr);gap:6px;">
+        <button class="pill active" id="m-words" onclick="setMode('words', this)">1. Từ Đơn</button>
+        <button class="pill" id="m-sentences" onclick="setMode('sentences', this)">2. Câu Đơn</button>
+        <button class="pill" id="m-paragraphs" onclick="setMode('paragraphs', this)">3. Đoạn Văn</button>
+        <button class="pill" id="m-custom" onclick="setMode('custom', this)">4. Tự Nhập &amp; Sửa</button>
+        <button class="pill" id="m-roleplay" onclick="setMode('roleplay', this)">5. Hội Thoại AI</button>
+      </div>
+    </div>
+  </div>
 </div>
 <main class="container">
   <div class="card">
@@ -106,7 +114,7 @@
   </div>
 </main>
 <script src="thcs_score_bridge.js"></script>
-<script src="speaking_coach.js?v=17"></script>
-<script src="nav_thcs.js?v=4"></script>
+<script src="speaking_coach.js?v=30"></script>
+<script src="nav_thcs.js?v=30"></script>
 </body>
 </html>

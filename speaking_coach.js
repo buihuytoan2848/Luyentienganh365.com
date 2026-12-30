@@ -3,7 +3,7 @@ var micStream = null, audioCtx = null, meterTimer = null;
 
 function bestKey(idx) {
   if (curM === 'custom') return 'sp_best_custom';
-  if (curM === 'roleplay') return 'sp_best_rp_' + curG + '_' + (idx % 3);
+  if (curM === 'roleplay') return 'sp_best_rp_' + curG + '_' + (idx % 5);
   return 'sp_best_' + curG + '_' + curM + '_' + (idx % SPEAKING_DB[curG][curM].length);
 }
 function getBest(idx) { var v = localStorage.getItem(bestKey(idx)); return v !== null ? parseFloat(v) : null; }
@@ -22,7 +22,7 @@ function getCurObj() {
   if (curM === 'roleplay') {
     var rList = (window.ROLEPLAY_DB && window.ROLEPLAY_DB[curG]) ? window.ROLEPLAY_DB[curG] : [];
     var rItem = rList[curIdx % rList.length] || { ai: 'Hello!', hint: 'Hi there!', vi: 'Xin chào!' };
-    return { title: 'Hội thoại phản xạ ' + ((curIdx % rList.length) + 1) + '/' + rList.length, en: rItem.hint, vi: 'Gợi ý trả lời: ' + rItem.vi, aiQ: rItem.ai, aiVi: rItem.vi };
+    return { title: 'Hội thoại phản xạ ' + ((curIdx % rList.length) + 1) + '/' + rList.length, en: rItem.hint, vi: rItem.hintVi || rItem.vi, aiQ: rItem.ai, aiVi: rItem.vi };
   }
   if (curM === 'custom') {
     var box = document.getElementById('custom-para-inp');
@@ -38,7 +38,7 @@ function playSample(r) { speakOne(getCurObj().en, r); }
 function setGrade(g, btn) {
   if (isRec && recog) { try { recog.abort(); } catch(e){} }
   curG = g; curIdx = 0;
-  document.querySelectorAll('.bar:nth-of-type(1) .pill').forEach(function(b) { b.classList.remove('active'); });
+  document.querySelectorAll('#sp-grade-bar .pill').forEach(function(b) { b.classList.remove('active'); });
   if (btn) btn.classList.add('active');
   renderCard();
 }
@@ -46,7 +46,7 @@ function setGrade(g, btn) {
 function setMode(m, btn) {
   if (isRec && recog) { try { recog.abort(); } catch(e){} }
   curM = m; curIdx = 0;
-  document.querySelectorAll('.bar:nth-of-type(2) .pill').forEach(function(b) { b.classList.remove('active'); });
+  document.querySelectorAll('#sp-mode-bar .pill').forEach(function(b) { b.classList.remove('active'); });
   if (btn) btn.classList.add('active');
   renderCard();
 }
@@ -91,7 +91,7 @@ function renderCard() {
     if (nextBtn) nextBtn.style.display = 'inline-block';
     document.getElementById('sp-progress').textContent = '🗣️ ' + rpObj.title;
     document.getElementById('sp-ipa').textContent = '';
-    document.getElementById('sp-vi').textContent = '🇻🇳 Dịch câu hỏi AI: ' + rpObj.aiVi;
+    document.getElementById('sp-vi').textContent = '🇻🇳 Nghĩa câu trả lời mẫu: ' + rpObj.vi;
     document.getElementById('rp-ai-q').textContent = rpObj.aiQ;
     document.getElementById('rp-ai-vi').textContent = rpObj.aiVi;
     speakOne(rpObj.aiQ, 0.9);
@@ -196,7 +196,7 @@ function simRatio(a, b) {
 }
 
 window.evaluateSpeech = function(spokenText) {
-  var realIdx = (curM === 'custom') ? 0 : (curM === 'roleplay' ? (curIdx % 3) : (curIdx % SPEAKING_DB[curG][curM].length));
+  var realIdx = (curM === 'custom') ? 0 : (curM === 'roleplay' ? (curIdx % 5) : (curIdx % SPEAKING_DB[curG][curM].length));
   var target = getCurObj().en;
   var rawTokens = target.split(/\s+/).filter(Boolean);
   var spokenClean = String(spokenText || '').trim();
