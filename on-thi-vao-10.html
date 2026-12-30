@@ -3,32 +3,32 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>Ôn Thi Vào Lớp 10 Tiếng Anh — Hệ Thường, Chuyên Anh &amp; Các Sở GD&amp;ĐT</title>
+<title>Ôn Thi Vào Lớp 10 Tiếng Anh — Hệ Thường, Chuyên Anh &amp; Các Sở GD&amp;ĐT (40 Câu)</title>
 <link rel="stylesheet" href="mobile_polish_thcs_v3.css?v=2027">
-<script src="data_vao10.js"></script>
-<script src="data_bacninh_10.js?v=3"></script>
+<script src="data_vao10_full.js?v=1"></script>
 <style>
   * { box-sizing: border-box; margin: 0; padding: 0; font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; }
   body { background: #f1f5f9; color: #0f172a; padding-bottom: 45px; }
-  .hero { background: linear-gradient(135deg, #31102f, #701a75, #a21caf); color: #fff; text-align: center; padding: 18px 14px; }
-  .hero h1 { font-size: 20px; margin-bottom: 4px; }
+  .hero { background: linear-gradient(135deg, #31102f, #701a75, #a21caf); color: #fff; text-align: center; padding: 16px 12px; }
+  .hero h1 { font-size: 19px; margin-bottom: 4px; }
   .sec-box { max-width: 980px; margin: 12px auto 0 auto; padding: 0 12px; }
   .group-card { background: #fff; border-radius: 14px; padding: 12px; border: 1px solid #e2e8f0; box-shadow: 0 2px 6px rgba(0,0,0,0.04); margin-bottom: 10px; }
-  .group-lbl { font-size: 12.5px; font-weight: 800; color: #64748b; text-transform: uppercase; margin-bottom: 8px; letter-spacing: 0.3px; }
-  .tab-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(145px, 1fr)); gap: 7px; }
-  .t-btn { border: 1.5px solid #cbd5e1; padding: 9px 10px; border-radius: 10px; font-size: 13px; font-weight: 800; cursor: pointer; background: #f8fafc; color: #334155; text-align: center; }
+  .group-lbl { font-size: 12px; font-weight: 800; color: #64748b; text-transform: uppercase; margin-bottom: 7px; letter-spacing: 0.3px; }
+  .tab-grid { display: grid; grid-template-columns: repeat(6, 1fr); gap: 6px; }
+  @media (max-width: 768px) { .tab-grid { grid-template-columns: repeat(3, 1fr); gap: 5px; } }
+  .t-btn { border: 1.5px solid #cbd5e1; padding: 8px 4px; border-radius: 9px; font-size: 12.5px; font-weight: 800; cursor: pointer; background: #f8fafc; color: #334155; text-align: center; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
   .t-btn.active { background: #86198f; color: #fff; border-color: #86198f; }
-  .sub-bar { display: none; margin-top: 10px; padding-top: 10px; border-top: 1px dashed #cbd5e1; }
+  .sub-bar { margin-top: 10px; padding-top: 10px; border-top: 1px dashed #cbd5e1; }
   .sub-grid { display: grid; grid-template-columns: repeat(5, 1fr); gap: 5px; }
   .sub-btn { border: 1.5px solid #f59e0b; padding: 8px 3px; border-radius: 9px; font-size: 12.5px; font-weight: 800; cursor: pointer; background: #fffbeb; color: #92400e; text-align: center; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
   .sub-btn.active { background: #d97706; color: #fff; border-color: #d97706; }
-  @media (max-width: 540px) { .sub-btn { font-size: 11px; padding: 7px 2px; } }
-  .container { max-width: 980px; margin: 12px auto 0 auto; padding: 0 12px; }
-  .head-card { background: #fff; border-radius: 14px; padding: 14px 16px; margin-bottom: 12px; border-left: 5px solid #a21caf; box-shadow: 0 2px 8px rgba(0,0,0,0.06); display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 10px; }
-  .timer-pill { background: #fdf4ff; border: 1.5px solid #e879f9; color: #86198f; font-weight: 800; padding: 6px 14px; border-radius: 99px; font-size: 14px; }
-  .q-card { background: #fff; border-radius: 14px; padding: 15px; margin-bottom: 10px; border: 1px solid #e2e8f0; }
+  @media (max-width: 540px) { .sub-btn, .t-btn { font-size: 11px; padding: 7px 2px; } }
+  .container { max-width: 980px; margin: 10px auto 0 auto; padding: 0 12px; }
+  .head-card { background: #fff; border-radius: 14px; padding: 13px 15px; margin-bottom: 10px; border-left: 5px solid #a21caf; box-shadow: 0 2px 8px rgba(0,0,0,0.06); display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 8px; }
+  .timer-pill { background: #fdf4ff; border: 1.5px solid #e879f9; color: #86198f; font-weight: 800; padding: 5px 13px; border-radius: 99px; font-size: 13.5px; }
+  .q-card { background: #fff; border-radius: 14px; padding: 14px; margin-bottom: 10px; border: 1px solid #e2e8f0; }
   .cat-tag { display: inline-block; background: #fae8ff; color: #86198f; font-size: 12px; font-weight: 800; padding: 3px 10px; border-radius: 99px; margin-bottom: 6px; }
-  .q-txt { font-size: 15px; font-weight: 700; line-height: 1.5; margin-bottom: 10px; }
+  .q-txt { font-size: 15px; font-weight: 700; line-height: 1.5; margin-bottom: 9px; }
   .opt-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
   @media (max-width: 540px) { .opt-grid { grid-template-columns: 1fr; } }
   .v-opt { text-align: left; padding: 9px 12px; border: 1.5px solid #cbd5e1; border-radius: 9px; background: #f8fafc; font-size: 14px; font-weight: 600; cursor: pointer; }
@@ -42,24 +42,17 @@
 <body>
 <div id="app-nav"></div>
 <header class="hero">
-  <h1>🎓 Luyện Thi Tuyển Sinh Vào Lớp 10 (Chuẩn Cấu Trúc Các Sở GD&amp;ĐT)</h1>
-  <p>Hệ Thường • Hệ Chuyên Anh • Bộ Đề Chính Thức &amp; Luyện Tập Các Tỉnh/Thành Phố</p>
+  <h1>🎓 Luyện Thi Tuyển Sinh Vào Lớp 10 (Chuẩn 40 Câu / 60 Phút)</h1>
+  <p>Hệ Thường • Chuyên Anh • Sở Bắc Ninh • Sở Hà Nội • Sở TP.HCM • Sở Hải Phòng</p>
 </header>
 
 <div class="sec-box">
   <div class="group-card">
     <div class="group-lbl">📌 Bước 1: Chọn Hệ Thi Hoặc Sở GD&amp;ĐT Tỉnh / Thành Phố</div>
-    <div class="tab-grid" id="province-tabs">
-      <button class="t-btn active" id="tab-reg" onclick="selectTrack('regular', this)">📘 Hệ Thường</button>
-      <button class="t-btn" id="tab-spec" onclick="selectTrack('specialized', this)">🏆 Hệ Chuyên Anh</button>
-      <button class="t-btn" id="tab-bn" onclick="openBacNinhGroup(this)">🏛️ Đề Bắc Ninh</button>
-      <button class="t-btn" id="tab-hn" onclick="selectTrack('hanoi', this)">🏛️ Sở Hà Nội</button>
-      <button class="t-btn" id="tab-hcm" onclick="selectTrack('hcm', this)">🏙️ Sở TP.HCM</button>
-      <button class="t-btn" id="tab-hp" onclick="selectTrack('haiphong', this)">⚓ Sở Hải Phòng</button>
-    </div>
-    <div class="sub-bar" id="bn-sub-bar">
-      <div class="group-lbl" style="color:#b45309;">📂 Chọn Đề Thi Sở GD&amp;ĐT Bắc Ninh (40 Câu / 60 Phút):</div>
-      <div class="sub-grid" id="bn-sub-grid"></div>
+    <div class="tab-grid" id="province-tabs"></div>
+    <div class="sub-bar">
+      <div class="group-lbl" id="sub-bar-lbl" style="color:#b45309;">📂 Bước 2: Chọn Đề Thi (Chuẩn 40 Câu / 60 Phút):</div>
+      <div class="sub-grid" id="exam-sub-grid"></div>
     </div>
   </div>
 </div>
@@ -67,7 +60,7 @@
 <main class="container" id="v10-main"></main>
 <script src="thcs_score_bridge.js"></script>
 <script>
-var choices = {}, secLeft = 3600, tmr = null, curBnIdx = 0;
+var curProv = 'regular', curExamIdx = 0, choices = {}, secLeft = 3600, tmr = null;
 
 function startTimer(mins) {
   if (tmr) clearInterval(tmr);
@@ -80,37 +73,67 @@ function startTimer(mins) {
   }, 1000);
 }
 
-function setActiveMainBtn(btn) {
-  document.querySelectorAll('#province-tabs .t-btn').forEach(function(b) { b.classList.remove('active'); });
-  if (btn) btn.classList.add('active');
-}
-
-function selectTrack(tr, btn) {
-  document.getElementById('bn-sub-bar').style.display = 'none';
-  setActiveMainBtn(btn);
-  choices = {};
-  var d = VAO10_DB[tr], box = document.getElementById('v10-main');
-  startTimer(d.duration);
-  var qHtml = d.questions.map(function(q, qi) {
-    var opts = q.opts.map(function(o, oi) {
-      return '<button class="v-opt" id="vo-' + qi + '-' + oi + '" onclick="pickStd(' + qi + ',' + oi + ',\'' + tr + '\')">' + o + '</button>';
-    }).join('');
-    return '<div class="q-card"><span class="cat-tag">' + q.cat + '</span><div class="q-txt">Câu ' + (qi + 1) + ': ' + q.q + '</div><div class="opt-grid">' + opts + '</div><div class="exp" id="ve-' + qi + '">💡 ' + q.exp + '</div></div>';
+function renderProvinceTabs() {
+  var keys = Object.keys(VAO10_PROVINCES);
+  document.getElementById('province-tabs').innerHTML = keys.map(function(k) {
+    return '<button class="t-btn' + (k === curProv ? ' active' : '') + '" id="tab-' + k + '" onclick="selectProvince(\'' + k + '\')">' + VAO10_PROVINCES[k].tab + '</button>';
   }).join('');
-  box.innerHTML = '<div class="head-card"><div><strong>' + d.title + '</strong><div style="font-size:13px;color:#64748b;margin-top:2px;">Tổng số: ' + d.questions.length + ' câu</div></div><div class="timer-pill" id="v10-timer">⏱️ ' + d.duration + ':00</div></div>' + qHtml +
-    '<div style="margin-top:14px;display:flex;flex-wrap:wrap;gap:12px;align-items:center;"><button class="btn-sub" id="btn-grade-v10" onclick="gradeStd(\'' + tr + '\')">✅ Nộp Bài &amp; Chấm Điểm Thang 10</button><span id="v10-score" style="font-size:16px;font-weight:800;color:#86198f;"></span></div>';
 }
 
-function pickStd(qi, oi, tr) {
+function selectProvince(provKey) {
+  curProv = provKey; curExamIdx = 0;
+  renderProvinceTabs();
+  var pObj = VAO10_PROVINCES[provKey];
+  document.getElementById('sub-bar-lbl').textContent = '📂 Chọn Đề Thi ' + pObj.tab + ' (40 Câu / 60 Phút):';
+  document.getElementById('exam-sub-grid').innerHTML = pObj.exams.map(function(ex, i) {
+    return '<button class="sub-btn' + (i === curExamIdx ? ' active' : '') + '" id="sub-ex-' + i + '" onclick="renderExam(' + i + ')">' + ex.label + '</button>';
+  }).join('');
+  renderExam(0);
+}
+
+function playExamAudio(num, rate) {
+  var d = VAO10_PROVINCES[curProv].exams[curExamIdx];
+  var txt = (num === 1) ? d.audio1 : d.audio2;
+  if (!txt || !('speechSynthesis' in window)) return;
+  window.speechSynthesis.cancel();
+  var u = new SpeechSynthesisUtterance(txt); u.lang = 'en-US'; u.rate = rate || 0.9; window._curUtter = u;
+  setTimeout(function() { window.speechSynthesis.speak(u); }, 40);
+}
+
+function renderExam(idx) {
+  curExamIdx = idx; choices = {};
+  document.querySelectorAll('#exam-sub-grid .sub-btn').forEach(function(b, i) { b.classList.toggle('active', i === idx); });
+  var d = VAO10_PROVINCES[curProv].exams[idx], box = document.getElementById('v10-main');
+  startTimer(d.duration || 60);
+  var shownP = {};
+  var qHtml = d.questions.map(function(q, qi) {
+    var head = '';
+    if (qi === 0 && d.audio1) head = '<div style="background:#ecfeff;border:1.5px solid #06b6d4;border-radius:10px;padding:10px;margin-bottom:8px;"><b>🎧 Audio 1 (Questions 1–4):</b> <button type="button" onclick="playExamAudio(1,0.92)" style="background:#0284c7;color:#fff;border:none;padding:5px 10px;border-radius:7px;font-weight:700;cursor:pointer;">▶️ Nghe chuẩn</button> <button type="button" onclick="playExamAudio(1,0.75)" style="background:#0891b2;color:#fff;border:none;padding:5px 10px;border-radius:7px;font-weight:700;cursor:pointer;">🐢 Nghe chậm</button></div>';
+    else if (qi === 4 && d.audio2) head = '<div style="background:#ecfeff;border:1.5px solid #06b6d4;border-radius:10px;padding:10px;margin-bottom:8px;"><b>🎧 Audio 2 (Questions 5–8):</b> <button type="button" onclick="playExamAudio(2,0.92)" style="background:#0284c7;color:#fff;border:none;padding:5px 10px;border-radius:7px;font-weight:700;cursor:pointer;">▶️ Nghe chuẩn</button> <button type="button" onclick="playExamAudio(2,0.75)" style="background:#0891b2;color:#fff;border:none;padding:5px 10px;border-radius:7px;font-weight:700;cursor:pointer;">🐢 Nghe chậm</button></div>';
+    else if (q.passage && d.passages && d.passages[q.passage] && !shownP[q.passage]) {
+      shownP[q.passage] = true;
+      head = '<div style="background:#fefce8;border-left:4px solid #eab308;border-radius:9px;padding:11px;margin-bottom:8px;font-size:14px;line-height:1.55;"><b>📖 Đoạn văn đọc hiểu / điền từ:</b><br/>' + d.passages[q.passage] + '</div>';
+    }
+    var opts = q.opts.map(function(o, oi) {
+      return '<button class="v-opt" id="vo-' + qi + '-' + oi + '" onclick="pickOpt(' + qi + ',' + oi + ')">' + o + '</button>';
+    }).join('');
+    return head + '<div class="q-card"><span class="cat-tag">' + q.part + '</span><div class="q-txt">' + q.q + '</div><div class="opt-grid">' + opts + '</div><div class="exp" id="ve-' + qi + '">💡 ' + q.exp + '</div></div>';
+  }).join('');
+
+  box.innerHTML = '<div class="head-card"><div><strong>' + d.title + '</strong><div style="font-size:13px;color:#64748b;margin-top:2px;">Tổng số: ' + d.questions.length + ' câu • Thang điểm 10 (0.25đ/câu)</div></div><div class="timer-pill" id="v10-timer">⏱️ 60:00</div></div>' + qHtml +
+    '<div style="margin-top:14px;display:flex;flex-wrap:wrap;gap:12px;align-items:center;"><button class="btn-sub" id="btn-grade-all" onclick="gradeCurrentExam()">✅ Nộp Bài &amp; Chấm Điểm Thang 10 (40 Câu)</button><span id="v10-score" style="font-size:16px;font-weight:800;color:#86198f;"></span></div>';
+}
+
+function pickOpt(qi, oi) {
   choices[qi] = oi;
-  VAO10_DB[tr].questions[qi].opts.forEach(function(_, i) {
+  VAO10_PROVINCES[curProv].exams[curExamIdx].questions[qi].opts.forEach(function(_, i) {
     var el = document.getElementById('vo-' + qi + '-' + i);
     if (el) { el.classList.remove('sel', 'ok', 'bad'); if (i === oi) el.classList.add('sel'); }
   });
 }
 
-function gradeStd(tr) {
-  var list = VAO10_DB[tr].questions, r = 0;
+function gradeCurrentExam() {
+  var d = VAO10_PROVINCES[curProv].exams[curExamIdx], list = d.questions, r = 0;
   list.forEach(function(q, qi) {
     q.opts.forEach(function(_, oi) {
       var el = document.getElementById('vo-' + qi + '-' + oi);
@@ -121,79 +144,12 @@ function gradeStd(tr) {
     if (choices[qi] === q.ans) r++;
     var ex = document.getElementById('ve-' + qi); if (ex) ex.style.display = 'block';
   });
-  var sc10 = ((r / list.length) * 10).toFixed(1);
-  document.getElementById('v10-score').textContent = '🎯 Điểm số: ' + sc10 + '/10 (Đúng ' + r + '/' + list.length + ' câu)';
-}
-
-function openBacNinhGroup(btn) {
-  setActiveMainBtn(btn);
-  var subBar = document.getElementById('bn-sub-bar');
-  subBar.style.display = 'block';
-  document.getElementById('bn-sub-grid').innerHTML = BACNINH_10_LIST.map(function(ex, idx) {
-    return '<button class="sub-btn' + (idx === curBnIdx ? ' active' : '') + '" id="bn-sub-' + idx + '" onclick="renderBnExam(' + idx + ')">' + ex.label + '</button>';
-  }).join('');
-  renderBnExam(curBnIdx);
-}
-
-function playBnAudio(num, rate) {
-  var d = BACNINH_10_LIST[curBnIdx];
-  var txt = (num === 1) ? d.audio1 : d.audio2;
-  if (!txt || !('speechSynthesis' in window)) return;
-  window.speechSynthesis.cancel();
-  var u = new SpeechSynthesisUtterance(txt); u.lang = 'en-US'; u.rate = rate || 0.9; window._curUtter = u;
-  setTimeout(function() { window.speechSynthesis.speak(u); }, 40);
-}
-
-function renderBnExam(idx) {
-  curBnIdx = idx; choices = {};
-  document.querySelectorAll('#bn-sub-grid .sub-btn').forEach(function(b, i) { b.classList.toggle('active', i === idx); });
-  var d = BACNINH_10_LIST[idx], box = document.getElementById('v10-main');
-  startTimer(d.duration);
-  var shownP = {};
-  var qHtml = d.questions.map(function(q, qi) {
-    var head = '';
-    if (qi === 0) head = '<div style="background:#ecfeff;border:1.5px solid #06b6d4;border-radius:10px;padding:10px;margin-bottom:8px;"><b>🎧 Audio 1 (Questions 1–4):</b> <button type="button" onclick="playBnAudio(1,0.92)" style="background:#0284c7;color:#fff;border:none;padding:5px 10px;border-radius:7px;font-weight:700;cursor:pointer;">▶️ Nghe chuẩn</button> <button type="button" onclick="playBnAudio(1,0.75)" style="background:#0891b2;color:#fff;border:none;padding:5px 10px;border-radius:7px;font-weight:700;cursor:pointer;">🐢 Nghe chậm</button></div>';
-    else if (qi === 4) head = '<div style="background:#ecfeff;border:1.5px solid #06b6d4;border-radius:10px;padding:10px;margin-bottom:8px;"><b>🎧 Audio 2 (Questions 5–8):</b> <button type="button" onclick="playBnAudio(2,0.92)" style="background:#0284c7;color:#fff;border:none;padding:5px 10px;border-radius:7px;font-weight:700;cursor:pointer;">▶️ Nghe chuẩn</button> <button type="button" onclick="playBnAudio(2,0.75)" style="background:#0891b2;color:#fff;border:none;padding:5px 10px;border-radius:7px;font-weight:700;cursor:pointer;">🐢 Nghe chậm</button></div>';
-    else if (q.passage && !shownP[q.passage]) {
-      shownP[q.passage] = true;
-      head = '<div style="background:#fefce8;border-left:4px solid #eab308;border-radius:9px;padding:11px;margin-bottom:8px;font-size:14px;line-height:1.55;"><b>📖 Đoạn văn đọc hiểu / điền từ:</b><br/>' + d.passages[q.passage] + '</div>';
-    }
-    var opts = q.opts.map(function(o, oi) {
-      return '<button class="v-opt" id="bn-' + qi + '-' + oi + '" onclick="pickBn(' + qi + ',' + oi + ')">' + o + '</button>';
-    }).join('');
-    return head + '<div class="q-card"><span class="cat-tag">' + q.part + '</span><div class="q-txt">' + q.q + '</div><div class="opt-grid">' + opts + '</div><div class="exp" id="bne-' + qi + '">💡 ' + q.exp + '</div></div>';
-  }).join('');
-
-  box.innerHTML = '<div class="head-card"><div><strong>' + d.title + '</strong><div style="font-size:13px;color:#64748b;margin-top:2px;">Ma trận chuẩn: 8 Nghe • 8 Ngữ pháp/Từ vựng • 3 Sắp xếp • 7 Điền từ • 9 Đọc hiểu • 5 Viết lại câu</div></div><div class="timer-pill" id="v10-timer">⏱️ 60:00</div></div>' + qHtml +
-    '<div style="margin-top:14px;display:flex;flex-wrap:wrap;gap:12px;align-items:center;"><button class="btn-sub" id="btn-grade-bn" onclick="gradeBn()">✅ Nộp Bài &amp; Chấm Điểm Thang 10 (40 Câu)</button><span id="v10-score" style="font-size:16px;font-weight:800;color:#86198f;"></span></div>';
-}
-
-function pickBn(qi, oi) {
-  choices[qi] = oi;
-  BACNINH_10_LIST[curBnIdx].questions[qi].opts.forEach(function(_, i) {
-    var el = document.getElementById('bn-' + qi + '-' + i);
-    if (el) { el.classList.remove('sel', 'ok', 'bad'); if (i === oi) el.classList.add('sel'); }
-  });
-}
-
-function gradeBn() {
-  var list = BACNINH_10_LIST[curBnIdx].questions, r = 0;
-  list.forEach(function(q, qi) {
-    q.opts.forEach(function(_, oi) {
-      var el = document.getElementById('bn-' + qi + '-' + oi);
-      if (!el) return; el.classList.remove('sel');
-      if (oi === q.ans) el.classList.add('ok');
-      else if (choices[qi] === oi) el.classList.add('bad');
-    });
-    if (choices[qi] === q.ans) r++;
-    var ex = document.getElementById('bne-' + qi); if (ex) ex.style.display = 'block';
-  });
   var sc10 = ((r / list.length) * 10).toFixed(2);
-  document.getElementById('v10-score').textContent = '🎯 Điểm số: ' + sc10 + '/10 (Đúng ' + r + '/40 câu — 0.25đ/câu)';
-  if (r > 0 && typeof window.awardThcsPoints === 'function') window.awardThcsPoints(r * 5, BACNINH_10_LIST[curBnIdx].label + ' (' + r + '/40)');
+  document.getElementById('v10-score').textContent = '🎯 Điểm số: ' + sc10 + '/10 (Đúng ' + r + '/' + list.length + ' câu)';
+  if (r > 0 && typeof window.awardThcsPoints === 'function') window.awardThcsPoints(r * 5, d.title + ' (' + r + '/40)');
 }
 
-selectTrack('regular', document.getElementById('tab-reg'));
+selectProvince('regular');
 </script>
 <script src="nav_thcs.js?v=4"></script>
 </body>
