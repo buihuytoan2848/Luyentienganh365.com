@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>Ôn Thi Vào Lớp 10 Tiếng Anh — Đề Chuẩn 2026 Của 34 Tỉnh / Thành Phố</title>
 <link rel="stylesheet" href="mobile_polish_thcs_v3.css?v=2027">
-<script src="data_34_tinh_10.js?v=36"></script>
+<script src="data_34_tinh_10.js?v=35"></script>
 <style>
   * { box-sizing: border-box; margin: 0; padding: 0; font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; }
   body { background: #f1f5f9; color: #0f172a; padding-bottom: 45px; }
@@ -124,11 +124,9 @@ function selectProvinceKey(k) {
 }
 
 function playExamAudio(num, rate) {
-  if (!curExamObj) return;
+  if (!curExamObj || !('speechSynthesis' in window)) return;
   var txt = (num === 1) ? curExamObj.audio1 : curExamObj.audio2;
   if (!txt) return;
-  if (num === 2 && typeof window.speakTwoSpeakers === 'function') { window.speakTwoSpeakers(txt, rate); return; }
-  if (!('speechSynthesis' in window)) return;
   window.speechSynthesis.cancel();
   var u = new SpeechSynthesisUtterance(txt); u.lang = 'en-US'; u.rate = rate || 0.9; window._curUtter = u;
   window.speechSynthesis.speak(u);
@@ -188,6 +186,6 @@ function gradeCurrentExam() {
 initSelectors();
 selectProvinceKey('regular');
 </script>
-<script src="nav_thcs.js?v=36"></script>
+<script src="nav_thcs.js?v=39"></script>
 </body>
 </html>
