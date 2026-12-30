@@ -6,6 +6,7 @@
 <title>English Grammar in Use THCS (12 Thì &amp; 24 Chuyên Đề Ngữ Pháp Lớp 6–9)</title>
 <meta name="description" content="Học và luyện tập 12 thì tiếng Anh cùng 24 chuyên đề ngữ pháp cốt lõi THCS Lớp 6, 7, 8, 9 theo phong cách English Grammar in Use có phát âm và chấm điểm tự động.">
 <script src="data_grammar.js"></script>
+<script src="grammar_drill_10.js?v=34"></script>
 <style>
   * { box-sizing: border-box; margin: 0; padding: 0; font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; }
   body { background: #f1f5f9; color: #0f172a; padding-bottom: 40px; }
@@ -197,7 +198,7 @@ function renderUnitDetail() {
       '<p style="font-size:13px;color:#b45309;"><strong>🔑 Dấu hiệu:</strong> ' + u.signals + '</p>' +
     '</div>' +
     '<div class="sec-box"><div class="sec-title">3. Ví dụ thực tế &amp; Luyện nghe phát âm</div>' + exHtml + '</div>' +
-    '<div style="margin-top:18px;"><div class="sec-title" style="font-size:14px;margin-bottom:10px;">4. Bài tập thực hành (Grammar in Use Exercises)</div>' + qHtml + '</div>' +
+    '<div style="margin-top:18px;"><div class="sec-title" style="font-size:14px;margin-bottom:10px;">4. Bài tập thực hành (10 Câu Chuẩn) <button type="button" id="btn-reshuffle-gr" onclick="window.expandAllGrammarUnits(true);if(typeof renderUnitDetail==='function')renderUnitDetail(curUnitId);" style="margin-left:8px;background:#0284c7;color:#fff;border:none;padding:4px 10px;border-radius:8px;font-size:12px;font-weight:700;cursor:pointer;">🔄 Đổi Bộ Câu Mới</button></div>' + qHtml + '</div>' +
     '<div class="submit-bar">' +
       '<button class="btn-check" id="btn-check-grammar" onclick="checkGrammarExercises()">✅ Chấm Điểm &amp; Xem Giải Thích</button>' +
       '<span class="score-res" id="grammar-score-res"></span>' +
