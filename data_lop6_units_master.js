@@ -261,6 +261,41 @@ window._makeG6Ms = function(id, lbl, uIds, isFY, gOpt) {
 
   function buildRoadmapForGrade(g) {
     g = String(g || '6');
+    if (g === '10' && Array.isArray(window.G10_TRACK_15) && window.G10_TRACK_15.length) {
+      return window.G10_TRACK_15.map(function(st, i) {
+        var qs = [];
+        if (st.isMock) {
+          qs = st.questions.map(function(q) { return Object.assign({}, q, { opts: q.opts.slice() }); });
+        } else {
+          var lQs = (st.listening && Array.isArray(st.listening.questions))
+            ? st.listening.questions.map(function(q) {
+                return { sec: 'listening', stage: st.id, unit: st.short, audioScript: st.listening.script || '', q: q.q, opts: q.opts.slice(), ans: q.ans, exp: q.exp };
+              })
+            : [];
+          var oQs = st.questions.map(function(q) { return Object.assign({}, q, { opts: q.opts.slice() }); });
+          qs = window._g6OrderBySection(lQs.concat(oQs));
+        }
+        return {
+          id: st.id,
+          short: st.short,
+          name: st.name,
+          isExam: !!st.isMock,
+          isMock: !!st.isMock,
+          uIdx: i,
+          vocab: st.vocab,
+          grammar: st.grammar,
+          listening: st.listening,
+          speak: st.speak,
+          examList: [{
+            title: st.isMock
+              ? ('🎓 ' + st.name + ' (' + qs.length + ' Câu / 60 Phút)')
+              : ('🎯 ' + st.name + ' (' + qs.length + ' Câu Thực Chiến)'),
+            audio: '',
+            questions: qs
+          }]
+        };
+      });
+    }
     var U = window._gGetUnits(g);
     if (!U || U.length < 12) return [];
     var M = window._makeG6Ms;
@@ -341,19 +376,31 @@ window._makeG6Ms = function(id, lbl, uIds, isFY, gOpt) {
   }
   function g6NormWord(w) { return String(w || '').toLowerCase().replace(/[^a-z0-9']/g, ''); }
 
-  // Auto line-break a. / b. / c. / d. sentences in paragraph-ordering questions
+  // Auto line-break a. / b. / c. / d. / [e.] sentences in paragraph-ordering questions
   window.formatG6QStem = function(qText) {
     var s = String(qText || '');
     if (/(?:^|\s)a\.\s+\S/.test(s) && /\sb\.\s+\S/.test(s) && /\sc\.\s+\S/.test(s) && /\sd\.\s+\S/.test(s)) {
+      var m5 = s.match(/^(.*?)(\s+a\.\s+)(.*?)(\s+b\.\s+)(.*?)(\s+c\.\s+)(.*?)(\s+d\.\s+)(.*?)(\s+e\.\s+)(.*)$/i);
+      if (m5) {
+        return '<div class="g6-po-stem">' +
+          '<div style="margin-bottom:5px;">' + m5[1].trim() + '</div>' +
+          '<div class="g6-po-box">' +
+            '<div class="g6-po-line"><b class="g6-po-lbl">a.</b> ' + m5[3].trim() + '</div>' +
+            '<div class="g6-po-line"><b class="g6-po-lbl">b.</b> ' + m5[5].trim() + '</div>' +
+            '<div class="g6-po-line"><b class="g6-po-lbl">c.</b> ' + m5[7].trim() + '</div>' +
+            '<div class="g6-po-line"><b class="g6-po-lbl">d.</b> ' + m5[9].trim() + '</div>' +
+            '<div class="g6-po-line"><b class="g6-po-lbl">e.</b> ' + m5[11].trim() + '</div>' +
+          '</div></div>';
+      }
       var m = s.match(/^(.*?)(\s+a\.\s+)(.*?)(\s+b\.\s+)(.*?)(\s+c\.\s+)(.*?)(\s+d\.\s+)(.*)$/i);
       if (m) {
         return '<div class="g6-po-stem">' +
           '<div style="margin-bottom:5px;">' + m[1].trim() + '</div>' +
-          '<div class="g6-po-box" style="background:#ffffff;border:1px solid #cbd5e1;border-left:4px solid #6366f1;border-radius:8px;padding:7px 10px;font-weight:600;line-height:1.6;">' +
-            '<div class="g6-po-line"><b style="color:#4338ca;">a.</b> ' + m[3].trim() + '</div>' +
-            '<div class="g6-po-line"><b style="color:#4338ca;">b.</b> ' + m[5].trim() + '</div>' +
-            '<div class="g6-po-line"><b style="color:#4338ca;">c.</b> ' + m[7].trim() + '</div>' +
-            '<div class="g6-po-line"><b style="color:#4338ca;">d.</b> ' + m[9].trim() + '</div>' +
+          '<div class="g6-po-box">' +
+            '<div class="g6-po-line"><b class="g6-po-lbl">a.</b> ' + m[3].trim() + '</div>' +
+            '<div class="g6-po-line"><b class="g6-po-lbl">b.</b> ' + m[5].trim() + '</div>' +
+            '<div class="g6-po-line"><b class="g6-po-lbl">c.</b> ' + m[7].trim() + '</div>' +
+            '<div class="g6-po-line"><b class="g6-po-lbl">d.</b> ' + m[9].trim() + '</div>' +
           '</div></div>';
       }
     }
@@ -456,14 +503,29 @@ window._makeG6Ms = function(id, lbl, uIds, isFY, gOpt) {
       return '<button type="button" class="g6-node-btn" onclick="selectG6Node(' + i + ')">' + g6Esc(nd.short) + '</button>';
     }).join('');
     var titleEl = document.getElementById('g6-master-title');
+    var g = String(window.curGMasterGrade || '6');
     if (titleEl) {
-      titleEl.innerHTML = '🧭 Lộ Trình Học &amp; Luyện Đề Chuẩn Lớp ' + window.curGMasterGrade + ' (Unit 1–12 &amp; Đề Định Kỳ)';
+      titleEl.innerHTML = (g === '10')
+        ? '🎓 Lộ Trình 15 Chặng Thực Chiến Ôn Thi Vào 10 (10 Chuyên Đề + 5 Đề 40 Câu)'
+        : ('🧭 Lộ Trình Học &amp; Luyện Đề Chuẩn Lớp ' + g + ' (Unit 1–12 &amp; Đề Định Kỳ)');
+    }
+    var t1 = document.getElementById('g6-tab-1'), t2 = document.getElementById('g6-tab-2'), t3 = document.getElementById('g6-tab-3'), t4 = document.getElementById('g6-tab-4');
+    if (g === '10') {
+      if (t1) t1.innerHTML = '<span>📌 1. Bí Kíp &amp; Bẫy Đề</span><span class="g6-tab-sub">Chiến thuật &amp; Từ vựng</span>';
+      if (t2) t2.innerHTML = '<span>📝 2. Đề Thực Chiến</span><span class="g6-tab-sub">20–40 câu chuẩn</span>';
+      if (t3) t3.innerHTML = '<span>🎮 3. Đấu Trường</span><span class="g6-tab-sub">Phản xạ 3 game</span>';
+      if (t4) t4.innerHTML = '<span>🎤 4. Luyện Nói AI</span><span class="g6-tab-sub">Phỏng vấn Vào 10</span>';
+    } else {
+      if (t1) t1.innerHTML = '<span>📌 1. Kiến Thức</span><span class="g6-tab-sub">Từ vựng &amp; Ngữ pháp</span>';
+      if (t2) t2.innerHTML = '<span>📝 2. Đề Chuẩn</span><span class="g6-tab-sub">Đủ 6 phần thi thật</span>';
+      if (t3) t3.innerHTML = '<span>🎮 3. Trò Chơi</span><span class="g6-tab-sub">Ôn nhanh 3 game</span>';
+      if (t4) t4.innerHTML = '<span>🎤 4. Luyện Nói AI</span><span class="g6-tab-sub">4 cấp độ</span>';
     }
   }
 
   window.switchMasterGrade = function(gNum) {
     var g = String(gNum || '6');
-    if (['6', '7', '8', '9'].indexOf(g) === -1) return;
+    if (['6', '7', '8', '9', '10'].indexOf(g) === -1) return;
     if (window.curGMasterGrade === g && document.getElementById('g6-road-strip') && document.getElementById('g6-road-strip').children.length === window.G6_ROADMAP.length) {
       return;
     }
@@ -474,8 +536,9 @@ window._makeG6Ms = function(id, lbl, uIds, isFY, gOpt) {
     window.curGMasterGrade = g;
     if (typeof curGrade !== 'undefined') curGrade = Number(g);
     document.querySelectorAll('#grade-bar .btn').forEach(function(b) {
-      b.classList.toggle('active', ((b.textContent.match(/[6-9]/) || [''])[0]) === g);
+      b.classList.toggle('active', (b.getAttribute('data-g') || (b.textContent.match(/10|[6-9]/) || [''])[0]) === g);
     });
+    document.querySelectorAll('.edtech-gcard').forEach(function(c) { c.classList.toggle('is-active', c.getAttribute('data-g') === g); });
     window.G6_ROADMAP = ensureRoadmap(g);
     window.curG6Node = 0;
     window.curG6SubExam = 0;
@@ -493,6 +556,7 @@ window._makeG6Ms = function(id, lbl, uIds, isFY, gOpt) {
     window.g6MatchRound = 0;
     window.g6MatchState = null;
     rebuildRoadStripDom();
+    window._edtechUpdateChrome();
     window.selectG6Node(0);
     window.selectG6Tab(window.curG6Tab || 1);
   };
@@ -541,7 +605,7 @@ window._makeG6Ms = function(id, lbl, uIds, isFY, gOpt) {
     g6StopExamTimer();
     var nd = window.G6_ROADMAP[window.curG6Node];
     if (!nd || window.curG6Tab !== 2 || window.curG6Graded) return;
-    if (resetSec) window.g6ExamSec = nd.isExam ? 2700 : 900;
+    if (resetSec) window.g6ExamSec = nd.isMock ? 3600 : (nd.isExam ? 2700 : 900);
     var tick = function() {
       var el = document.getElementById('g6-exam-timer');
       if (el) {
@@ -594,13 +658,15 @@ window._makeG6Ms = function(id, lbl, uIds, isFY, gOpt) {
     window.curG6Ans = {};
     window.curG6Graded = false;
     window.curG6RetryIndices = null;
-    if (!nd.isExam) {
+    if (g === '10') {
+      nd.examList[0].questions = window._g6OrderBySection(nd.examList[0].questions);
+    } else if (!nd.isExam) {
       nd.examList[0].questions = window.buildUnitMatrixExam(nd.uIdx, g);
     } else {
       nd.examList = window.buildMilestoneExams(nd.id, nd.name, nd.unitIds || [], !!nd.isFullYear, g);
       window.curG6SubExam = 0;
     }
-    window.g6ExamSec = nd.isExam ? 2700 : 900;
+    window.g6ExamSec = nd.isMock ? 3600 : (nd.isExam ? 2700 : 900);
     window.renderG6Content();
   };
 
@@ -615,7 +681,7 @@ window._makeG6Ms = function(id, lbl, uIds, isFY, gOpt) {
     window.curG6Ans = {};
     window.curG6Graded = false;
     window.curG6RetryIndices = null;
-    window.g6ExamSec = window.G6_ROADMAP[i].isExam ? 2700 : 900;
+    window.g6ExamSec = window.G6_ROADMAP[i].isMock ? 3600 : (window.G6_ROADMAP[i].isExam ? 2700 : 900);
     window.g6CardIdx = 0;
     window.g6ParaIdx = 0;
     window.g6SbIdx = 0;
@@ -634,7 +700,9 @@ window._makeG6Ms = function(id, lbl, uIds, isFY, gOpt) {
       b.style.borderColor = act ? '#0ea5e9' : '#cbd5e1';
       b.style.borderBottom = act ? '4px solid #0284c7' : '4px solid #94a3b8';
     });
+    try { localStorage.setItem('edtech_last_grade', String(window.curGMasterGrade || '6')); localStorage.setItem('edtech_last_node_' + String(window.curGMasterGrade || '6'), String(i)); } catch (e) {}
     window._g6UpdateRoadmapLabels();
+    if (typeof window._edtechUpdateDashboard === 'function') window._edtechUpdateDashboard();
     window.renderG6Content();
   };
 
@@ -801,6 +869,7 @@ window._makeG6Ms = function(id, lbl, uIds, isFY, gOpt) {
     }
 
     window._g6RenderBadgeStrip();
+    if (typeof window._edtechUpdateChrome === 'function') window._edtechUpdateChrome();
   };
 
   // --- Dedicated A4 PDF Report Modal (Tab 2 Exam, Tab 4 Speaking, & Teacher Exam Sheet) ---
@@ -1242,6 +1311,7 @@ window._makeG6Ms = function(id, lbl, uIds, isFY, gOpt) {
       '</div>';
 
     if (typeof window._g6RenderBadgeStrip === 'function') window._g6RenderBadgeStrip();
+    if (typeof window._edtechUpdateChrome === 'function') window._edtechUpdateChrome();
     return { pct: pct, sc10: Number(sc10), ok: okCnt, near: nearCnt, err: errCnt, bonus: spkBonus };
   };
 
@@ -1446,6 +1516,7 @@ window._makeG6Ms = function(id, lbl, uIds, isFY, gOpt) {
     var nd = window.G6_ROADMAP[window.curG6Node], box = document.getElementById('g6-stage-body');
     if (!box || !nd) return;
     window._g6RenderBadgeStrip();
+    if (typeof window._edtechUpdateChrome === 'function') window._edtechUpdateChrome();
     window._g6UpdateRoadmapLabels();
 
     if (window.curG6Tab === 1) {
@@ -1519,8 +1590,8 @@ window._makeG6Ms = function(id, lbl, uIds, isFY, gOpt) {
       var qH = items.map(function(it, dispIdx) {
         var q = it.q, qi = it.origIdx;
         var partHtml = '';
-        if (q.sec && PART_META[q.sec] && q.sec !== lastSec) {
-          partHtml = '<div class="g6-part-head"><span>📘 ' + PART_META[q.sec] + '</span><span style="background:rgba(255,255,255,0.18);padding:2px 8px;border-radius:99px;font-size:11.5px;">' + secCounts[q.sec] + ' câu</span></div>';
+        if (q.sec && (q.sec === 'communication' && String(window.curGMasterGrade) === '10' ? 'Part IV. Announcements, Signs & Ordering' : PART_META[q.sec]) && q.sec !== lastSec) {
+          partHtml = '<div class="g6-part-head"><span>📘 ' + (q.sec === 'communication' && String(window.curGMasterGrade) === '10' ? 'Part IV. Announcements, Signs & Ordering' : PART_META[q.sec]) + '</span><span style="background:rgba(255,255,255,0.18);padding:2px 8px;border-radius:99px;font-size:11.5px;">' + secCounts[q.sec] + ' câu</span></div>';
           lastSec = q.sec;
         }
         var audioHtml = '';
@@ -1771,6 +1842,21 @@ window._makeG6Ms = function(id, lbl, uIds, isFY, gOpt) {
 
   // --- Teacher Corner Modal: Grades 6-9 Unit Selector + Link Zalo + PDF A4 + Word (.doc) ---
   function tcBuildExamPayload(g, uIds) {
+    if (g === '10' && Array.isArray(window.G10_TRACK_15)) {
+      var g10Sel = window.G10_TRACK_15.filter(function(s) { return uIds.indexOf(s.id) !== -1; });
+      var g10Qs = [];
+      g10Sel.forEach(function(s) {
+        if (s.isMock) {
+          g10Qs = g10Qs.concat(s.questions.slice(0, 40));
+        } else {
+          if (s.listening && s.listening.questions) {
+            s.listening.questions.forEach(function(q) { g10Qs.push(Object.assign({}, q, { sec: 'listening', unit: s.short, audioScript: s.listening.script })); });
+          }
+          g10Qs = g10Qs.concat(s.questions);
+        }
+      });
+      return { grade: '10', label: 'Ôn Thi Vào 10 (' + uIds.map(function(x){return x.toUpperCase();}).join(', ') + ')', uIds: uIds, questions: g10Qs.slice(0, 40) };
+    }
     var units = window._gGetUnits(g).filter(function(u) { return uIds.indexOf(u.id) !== -1; });
     var qs = [];
     if (units.length === 1) {
@@ -1842,10 +1928,10 @@ window._makeG6Ms = function(id, lbl, uIds, isFY, gOpt) {
     });
     var listBox = document.getElementById('g6-tc-unit-list');
     if (!listBox) return;
-    var units = window._gGetUnits(g);
-    listBox.innerHTML = units.map(function(u) {
-      return '<label style="display:flex;align-items:center;gap:6px;padding:6px 8px;background:#f8fafc;border:1px solid #cbd5e1;border-radius:8px;font-size:12.5px;font-weight:700;cursor:pointer;">' +
-        '<input type="checkbox" class="g6-u-chk" data-term="' + u.term + '" value="' + u.id + '" checked/> ' + u.name + '</label>';
+    var units = (g === '10' && Array.isArray(window.G10_TRACK_15)) ? window.G10_TRACK_15 : window._gGetUnits(g);
+    listBox.innerHTML = units.map(function(u, idx) {
+      var tm = (g === '10') ? (u.isMock ? '2' : '1') : u.term;
+      return '<label class="g6-tc-chk-lbl"><input type="checkbox" class="g6-u-chk" data-term="' + tm + '" value="' + u.id + '"' + (idx < 3 || g !== '10' ? ' checked' : '') + '/> ' + u.name + '</label>';
     }).join('');
     var msg = document.getElementById('g6-lmsg');
     if (msg) msg.textContent = '';
@@ -1899,13 +1985,14 @@ window._makeG6Ms = function(id, lbl, uIds, isFY, gOpt) {
       m.innerHTML =
         '<div style="background:#fff;max-width:620px;width:100%;max-height:92vh;overflow-y:auto;border-radius:15px;padding:16px;box-shadow:0 12px 30px rgba(0,0,0,0.3);">' +
         '<div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:10px;">' +
-          '<strong style="color:#0369a1;font-size:15.5px;">👩‍🏫 Ra Đề Theo Unit (Lớp 6–7–8–9)</strong>' +
+          '<strong style="color:#0369a1;font-size:15.5px;">👩‍🏫 Ra Đề Theo Unit (Lớp 6–9 &amp; Ôn Thi Vào 10)</strong>' +
           '<button type="button" onclick="document.getElementById(\'g6-tc-modal\').style.display=\'none\'" style="background:#e2e8f0;border:none;border-radius:8px;padding:4px 10px;font-weight:800;cursor:pointer;">✕</button>' +
         '</div>' +
         '<div style="display:flex;flex-wrap:wrap;gap:6px;margin-bottom:10px;align-items:center;">' +
           '<span style="font-size:12.5px;font-weight:800;color:#334155;">Chọn khối:</span>' +
-          ['6', '7', '8', '9'].map(function(g) {
-            return '<button type="button" class="g6-tc-gbtn' + (g === '6' ? ' is-active' : '') + '" data-g="' + g + '" onclick="window.tcSelectGrade(\'' + g + '\')">Lớp ' + g + '</button>';
+          ['6', '7', '8', '9', '10'].map(function(g) {
+            var lbl = (g === '10') ? '🎓 Ôn Thi Vào 10' : ('Lớp ' + g);
+            return '<button type="button" class="g6-tc-gbtn' + (g === '6' ? ' is-active' : '') + '" data-g="' + g + '" onclick="window.tcSelectGrade(\'' + g + '\')">' + lbl + '</button>';
           }).join('') +
         '</div>' +
         '<div style="display:flex;gap:5px;flex-wrap:wrap;margin-bottom:8px;">' +
@@ -1928,8 +2015,8 @@ window._makeG6Ms = function(id, lbl, uIds, isFY, gOpt) {
   };
 
   window.syncG6Visibility = function() {
-    var aG = document.querySelector('#grade-bar .btn.active, [onclick*="setGrade"].active, [onclick*="selectGrade"].active');
-    var gN = aG ? ((aG.textContent.match(/[6-9]/) || ['6'])[0]) : ((typeof curGrade !== 'undefined') ? String(curGrade) : '6');
+    var aG = document.querySelector('#grade-bar .btn.active, .edtech-gcard.is-active');
+    var gN = aG ? (aG.getAttribute('data-g') || (aG.textContent.match(/10|[6-9]/) || ['6'])[0]) : ((typeof curGrade !== 'undefined') ? String(curGrade) : '6');
     var rawHash = (window.location.hash || '#exam').replace('#', '').split('&')[0].split('?')[0];
     var tab = ['exam', 'fc', 'sq', 'mm', 'puz', 'bdg'].indexOf(rawHash) !== -1 ? rawHash : ((typeof curTab !== 'undefined') ? curTab : 'exam');
 
@@ -1945,7 +2032,7 @@ window._makeG6Ms = function(id, lbl, uIds, isFY, gOpt) {
       if (b6) b6.style.setProperty('display', 'none', 'important');
       if (hUi) hUi.style.setProperty('display', 'none', 'important');
       if (ob) ob.style.setProperty('display', 'none', 'important');
-    } else if (['6', '7', '8', '9'].indexOf(gN) !== -1) {
+    } else if (['6', '7', '8', '9', '10'].indexOf(gN) !== -1) {
       if (b6) b6.style.setProperty('display', 'block', 'important');
       if (hUi) hUi.style.setProperty('display', 'none', 'important');
       if (ob) ob.style.setProperty('display', 'none', 'important');
@@ -2047,3 +2134,225 @@ window._makeG6Ms = function(id, lbl, uIds, isFY, gOpt) {
   setTimeout(window.syncG6Visibility, 550);
   setTimeout(window.syncG6Visibility, 1100);
 })();
+
+
+// =====================================================================
+// EDTECH PRO v70 CHROME: Sticky Header, Dark Mode, 5 Grade Cards & Dashboard
+// =====================================================================
+window.edtechApplyDarkMode = function(isDark) {
+  document.documentElement.classList.toggle('edtech-dark', !!isDark);
+  document.body.classList.toggle('edtech-dark', !!isDark);
+  try { localStorage.setItem('edtech_dark_mode', isDark ? '1' : '0'); } catch (e) {}
+  var btn = document.getElementById('edtech-theme-btn');
+  if (btn) btn.innerHTML = isDark ? '☀️ <span class="et-hide-sm">Sáng</span>' : '🌙 <span class="et-hide-sm">Tối</span>';
+};
+
+window.edtechToggleDarkMode = function() {
+  var nowDark = document.body.classList.contains('edtech-dark');
+  window.edtechApplyDarkMode(!nowDark);
+};
+
+window.edtechSelectGradeCard = function(g) {
+  g = String(g || '6');
+  window.curTab = 'exam';
+  if (typeof curTab !== 'undefined') curTab = 'exam';
+  if (typeof curGrade !== 'undefined') curGrade = (g === '10') ? 10 : Number(g);
+  document.querySelectorAll('.edtech-gcard').forEach(function(c) {
+    c.classList.toggle('is-active', c.getAttribute('data-g') === g);
+  });
+  document.querySelectorAll('#grade-bar .btn').forEach(function(b) {
+    var bg = b.getAttribute('data-g') || (b.textContent.match(/10|[6-9]/) || [''])[0];
+    b.classList.toggle('active', bg === g);
+  });
+  if (typeof window.switchMasterGrade === 'function') window.switchMasterGrade(g);
+  if (typeof window.syncG6Visibility === 'function') window.syncG6Visibility();
+};
+
+window.edtechContinueLearning = function() {
+  var g = String(window.curGMasterGrade || '6');
+  var idx = 0;
+  try {
+    var savedG = localStorage.getItem('edtech_last_grade');
+    if (savedG && ['6','7','8','9','10'].indexOf(savedG) !== -1) g = savedG;
+    idx = parseInt(localStorage.getItem('edtech_last_node_' + g) || '0', 10) || 0;
+  } catch (e) {}
+  window.edtechSelectGradeCard(g);
+  setTimeout(function() {
+    if (typeof window.selectG6Node === 'function') window.selectG6Node(idx);
+    if (typeof window.selectG6Tab === 'function') window.selectG6Tab(2);
+    var box = document.getElementById('g6-roadmap-box');
+    if (box) box.scrollIntoView({ behavior: 'smooth', block: 'start' });
+  }, 60);
+};
+
+window._edtechUpdateDashboard = function() {
+  var box = document.getElementById('edtech-dashboard');
+  if (!box) return;
+  var g = String(window.curGMasterGrade || '6');
+  var rm = window.G6_ROADMAP || [];
+  var total = rm.length || (g === '10' ? 15 : 17);
+  var bestMap = (typeof window._g6GetBestScores === 'function') ? window._g6GetBestScores() : {};
+  var doneKeys = Object.keys(bestMap);
+  var doneCnt = rm.filter(function(nd) { return bestMap[nd.id] !== undefined; }).length;
+  var sum = 0;
+  doneKeys.forEach(function(k) { sum += Number(bestMap[k]) || 0; });
+  var avg = doneKeys.length ? (sum / doneKeys.length).toFixed(1) : '0.0';
+  var pct = total > 0 ? Math.round((doneCnt / total) * 100) : 0;
+  var trackLbl = (g === '10') ? '🎓 Ôn Thi Vào 10' : ('Lớp ' + g);
+
+  var txt = document.getElementById('edtech-dash-txt');
+  var fill = document.getElementById('edtech-dash-fill');
+  var badge = document.getElementById('edtech-dash-pct');
+  if (txt) txt.innerHTML = '📊 <b>' + trackLbl + ':</b> Đã chinh phục <b>' + doneCnt + '/' + total + '</b> chặng • Điểm TB: <b>' + avg + 'đ</b>';
+  if (fill) fill.style.width = pct + '%';
+  if (badge) badge.textContent = pct + '%';
+};
+
+window._edtechUpdateChrome = function() {
+  var pts = 0, streak = 0;
+  try {
+    pts = parseInt(localStorage.getItem('tath365_score') || localStorage.getItem('thcs_points') || '0', 10) || 0;
+    streak = parseInt(localStorage.getItem('thcs_streak_days') || '0', 10) || 0;
+  } catch (e) {}
+  var xpEl = document.getElementById('edtech-xp-val');
+  var stEl = document.getElementById('edtech-streak-val');
+  if (xpEl) xpEl.textContent = pts + ' XP';
+  if (stEl) stEl.textContent = streak + ' ngày';
+  window._edtechUpdateDashboard();
+};
+
+window.edtechInjectProUI = function() {
+  // 1. Inject comprehensive Light/Dark + EdTech Pro 3D Styles
+  if (document.getElementById('edtech-pro-v70-css')) document.getElementById('edtech-pro-v70-css').remove();
+  var st = document.createElement('style');
+  st.id = 'edtech-pro-v70-css';
+  st.textContent = [
+    ':root { --et-bg:#f8fafc; --et-card:#ffffff; --et-card2:#f1f5f9; --et-text:#0f172a; --et-sub:#475569; --et-border:#cbd5e1; --et-shadow:rgba(15,23,42,0.08); }',
+    'html.edtech-dark, body.edtech-dark { --et-bg:#0f172a; --et-card:#1e293b; --et-card2:#273449; --et-text:#f1f5f9; --et-sub:#cbd5e1; --et-border:#334155; --et-shadow:rgba(0,0,0,0.45); background:#0f172a !important; color:#f1f5f9 !important; }',
+    'body { background:var(--et-bg) !important; color:var(--et-text) !important; font-family:"Be Vietnam Pro","Nunito",sans-serif !important; transition:background 0.2s, color 0.2s; }',
+    /* Hide cluttered legacy top bars on index.html */
+    'html body #app-nav, html body #thcs-v3-nav, html body .top-nav, html body #thcs-main-header, html body #thcs-fab-box, html body #book-bar, html body #step1-grade-label, html body #grade-bar, html body #top-event-banner { display:none !important; }',
+    '@media (max-width:600px) { html body #top-event-banner { display:none !important; } }',
+    /* Sticky EdTech Header */
+    '#edtech-sticky-hdr { position:sticky; top:0; z-index:9990; background:rgba(255,255,255,0.96); backdrop-filter:blur(10px); border-bottom:3px solid #cbd5e1; box-shadow:0 4px 16px var(--et-shadow); padding:8px 12px; }',
+    'body.edtech-dark #edtech-sticky-hdr { background:rgba(15,23,42,0.96); border-bottom-color:#334155; }',
+    '.et-hdr-inner { max-width:1040px; margin:0 auto; display:flex; align-items:center; justify-content:space-between; gap:8px; flex-wrap:nowrap; }',
+    '.et-logo { display:flex; align-items:center; gap:7px; text-decoration:none; color:#0284c7; font-weight:900; font-size:16px; white-space:nowrap; min-width:0; }',
+    'body.edtech-dark .et-logo { color:#38bdf8; }',
+    '.et-logo-badge { display:inline-flex; align-items:center; justify-content:center; width:36px; height:36px; border-radius:11px; background:linear-gradient(135deg,#0ea5e9,#2563eb); color:#fff; font-size:19px; box-shadow:0 3px 0 #1e3a8a; flex-shrink:0; }',
+    '.et-hdr-right { display:flex; align-items:center; gap:6px; flex-shrink:0; }',
+    '.et-pill { display:inline-flex; align-items:center; gap:4px; padding:6px 10px; min-height:40px; border-radius:12px; font-weight:800; font-size:12.5px; border:2px solid var(--et-border); border-bottom:4px solid var(--et-border); background:var(--et-card); color:var(--et-text); white-space:nowrap; }',
+    '.et-pill.is-streak { background:#fff1f2; border-color:#fecdd3; border-bottom-color:#fb7185; color:#be123c; }',
+    '.et-pill.is-xp { background:#fefce8; border-color:#fde047; border-bottom-color:#eab308; color:#a16207; }',
+    '.et-btn-3d { cursor:pointer; transition:transform 0.09s ease, border-bottom-width 0.09s ease; }',
+    '.et-btn-3d:active { transform:translateY(2px); border-bottom-width:2px; }',
+    '#edtech-tc-hdr-btn { background:linear-gradient(180deg,#fb923c,#f97316); border-color:#ea580c; border-bottom-color:#c2410c; color:#fff; }',
+    '#edtech-theme-btn { background:var(--et-card2); border-color:var(--et-border); border-bottom-color:#94a3b8; color:var(--et-text); }',
+    /* 5 Center Grade Cards */
+    '#edtech-hero-wrap { max-width:980px; margin:12px auto 8px; padding:0 10px; }',
+    '#edtech-grade-cards { display:grid; grid-template-columns:repeat(5,minmax(0,1fr)); gap:8px; margin-bottom:10px; }',
+    '.edtech-gcard { display:flex; flex-direction:column; align-items:center; justify-content:center; gap:3px; min-height:66px; padding:10px 6px; border-radius:16px; border:2px solid var(--et-border); border-bottom:5px solid #94a3b8; background:var(--et-card); color:var(--et-text); font-weight:800; font-size:13.5px; cursor:pointer; box-shadow:0 4px 12px var(--et-shadow); transition:transform 0.1s ease, box-shadow 0.15s ease; }',
+    '.edtech-gcard:active { transform:translateY(2px); border-bottom-width:2px; }',
+    '.edtech-gcard .et-gc-ico { font-size:21px; line-height:1; }',
+    '.edtech-gcard .et-gc-sub { font-size:10px; font-weight:700; opacity:0.85; }',
+    '.edtech-gcard[data-g="6"].is-active { background:linear-gradient(180deg,#38bdf8,#0ea5e9); border-color:#0284c7; border-bottom-color:#0369a1; color:#fff; }',
+    '.edtech-gcard[data-g="7"].is-active { background:linear-gradient(180deg,#4ade80,#22c55e); border-color:#16a34a; border-bottom-color:#15803d; color:#fff; }',
+    '.edtech-gcard[data-g="8"].is-active { background:linear-gradient(180deg,#fbbf24,#f59e0b); border-color:#d97706; border-bottom-color:#b45309; color:#fff; }',
+    '.edtech-gcard[data-g="9"].is-active { background:linear-gradient(180deg,#f87171,#ef4444); border-color:#dc2626; border-bottom-color:#b91c1c; color:#fff; }',
+    '.edtech-gcard[data-g="10"] { background:linear-gradient(135deg,#fff7ed,#fef3c7); border-color:#f59e0b; border-bottom-color:#dc2626; color:#991b1b; }',
+    'body.edtech-dark .edtech-gcard[data-g="10"] { background:linear-gradient(135deg,#451a03,#7f1d1d); border-color:#f59e0b; border-bottom-color:#ef4444; color:#fef08a; }',
+    '.edtech-gcard[data-g="10"].is-active { background:linear-gradient(135deg,#f59e0b,#dc2626); border-color:#b91c1c; border-bottom-color:#7f1d1d; color:#fff; box-shadow:0 6px 18px rgba(220,38,38,0.35); }',
+    /* Progress Dashboard */
+    '#edtech-dashboard { background:var(--et-card); border:2px solid var(--et-border); border-bottom:4px solid #0ea5e9; border-radius:15px; padding:10px 13px; display:flex; flex-wrap:wrap; align-items:center; justify-content:space-between; gap:10px; box-shadow:0 4px 14px var(--et-shadow); }',
+    '#edtech-dash-bar-wrap { flex:1; min-width:200px; }',
+    '#edtech-dash-track { height:10px; background:var(--et-card2); border-radius:99px; overflow:hidden; margin-top:5px; }',
+    '#edtech-dash-fill { height:100%; width:0%; background:linear-gradient(90deg,#0ea5e9,#22c55e); border-radius:99px; transition:width 0.35s ease; }',
+    '#edtech-continue-btn { background:linear-gradient(180deg,#4ade80,#16a34a); color:#fff; border:none; border-bottom:4px solid #15803d; padding:9px 14px; min-height:42px; border-radius:12px; font-weight:800; font-size:12.5px; cursor:pointer; white-space:nowrap; }',
+    /* Paragraph ordering box Light/Dark */
+    '.g6-po-box { background:#f8fafc; border:1px solid #cbd5e1; border-left:4px solid #6366f1; border-radius:9px; padding:8px 11px; font-weight:600; line-height:1.6; color:#0f172a; }',
+    '.g6-po-lbl { color:#4338ca; }',
+    '.g6-tc-chk-lbl { display:flex; align-items:center; gap:6px; padding:7px 9px; min-height:40px; background:#f8fafc; border:1px solid #cbd5e1; border-radius:9px; font-size:12.5px; font-weight:700; cursor:pointer; color:#0f172a; }',
+    /* Dark Mode Overrides across all modules */
+    'body.edtech-dark #g6-roadmap-box > div, body.edtech-dark #daily-gamify-card > div, body.edtech-dark #seo-guide-box, body.edtech-dark #prof-bar { background:#1e293b !important; color:#f1f5f9 !important; border-color:#334155 !important; }',
+    'body.edtech-dark .g6-node-btn:not(.is-active) { background:#1e293b !important; color:#e2e8f0 !important; border-color:#475569 !important; border-bottom-color:#0f172a !important; }',
+    'body.edtech-dark #g6-stage-body div[style*="background:#fff"], body.edtech-dark #g6-stage-body div[style*="background:#f8fafc"], body.edtech-dark #g6-stage-body div[style*="background:#f0f9ff"], body.edtech-dark .g6-opt-btn:not(.is-sel):not(.is-ok):not(.is-bad), body.edtech-dark .g6-po-box, body.edtech-dark .g6-tc-chk-lbl { background:#1e293b !important; color:#f1f5f9 !important; border-color:#475569 !important; }',
+    'body.edtech-dark .g6-po-lbl { color:#a5b4fc !important; }',
+    'body.edtech-dark #g6-tc-modal > div, body.edtech-dark #g6-pdf-sheet { background:#1e293b !important; color:#f1f5f9 !important; }',
+    'body.edtech-dark #g6-stage-body [style*="color:#0f172a"], body.edtech-dark #g6-stage-body [style*="color:#334155"], body.edtech-dark #g6-stage-body [style*="color:#475569"] { color:#e2e8f0 !important; }',
+    'body.edtech-dark #g6-stage-body [style*="color:#0369a1"], body.edtech-dark #g6-master-title { color:#38bdf8 !important; }',
+    'body.edtech-dark #g6-stage-body [style*="color:#5b21b6"] { color:#c4b5fd !important; }',
+    'body.edtech-dark #daily-gamify-card strong { color:#fb923c !important; }',
+    'body.edtech-dark #rank-badge-strip span[style*="color:#7e22ce"] { color:#d8b4fe !important; }',
+    'body.edtech-dark #rank-badge-strip span[style*="color:#64748b"] { color:#cbd5e1 !important; }',
+    'body.edtech-dark #g6-stage-body [style*="background:#fffbeb"] { background:#2d2514 !important; border-color:#92400e !important; color:#fef3c7 !important; }',
+    'body.edtech-dark #g6-stage-body [style*="background:#f5f3ff"] { background:#241b3d !important; border-color:#6d28d9 !important; color:#ede9fe !important; }',
+    'body.edtech-dark #g6-stage-body [style*="background:#dcfce7"], body.edtech-dark #g6-stage-body [style*="background:#f0fdf4"] { background:#142d1f !important; border-color:#15803d !important; color:#bbf7d0 !important; }',
+    'body.edtech-dark #g6-stage-body [style*="background:#e0f2fe"] { background:#172b3d !important; border-color:#0284c7 !important; color:#bae6fd !important; }',
+    'body.edtech-dark #thcs-v3-footer { background:#0f172a !important; color:#cbd5e1 !important; border-top-color:#334155 !important; }',
+    'body.edtech-dark #g6-stage-body u { color:#fb7185 !important; }',
+    'body.edtech-dark #g6-stage-body .g6-opt-btn { min-height:44px; }',
+    '.g6-opt-btn, .g6-tab-btn, .g6-node-btn, .g6-spk-pill, .g6-spk-mini-btn { min-height:40px; }',
+    /* Responsive 5 devices */
+    '@media (max-width:768px) { .et-logo-txt { font-size:14px; } .et-hide-sm { display:none; } #edtech-grade-cards { grid-template-columns:repeat(5,minmax(0,1fr)); gap:5px; } .edtech-gcard { padding:8px 3px; font-size:11.5px; min-height:60px; } .edtech-gcard .et-gc-sub { display:none; } }',
+    '@media (max-width:560px) { .et-logo-txt { display:none; } .et-pill { padding:5px 8px; font-size:11.5px; min-height:40px; } #edtech-hero-wrap { padding:0 6px; margin:8px auto 4px; } #edtech-grade-cards { grid-template-columns:repeat(5,minmax(0,1fr)); gap:4px; } .edtech-gcard { font-size:10.5px; padding:7px 2px; border-radius:12px; min-height:56px; } .edtech-gcard .et-gc-ico { font-size:18px; } #edtech-dashboard { padding:9px 10px; } #edtech-continue-btn { width:100%; } }'
+  ].join('\n');
+  document.head.appendChild(st);
+
+  // 2. Mount Sticky Header at very top of <body>
+  if (!document.getElementById('edtech-sticky-hdr')) {
+    var hdr = document.createElement('header');
+    hdr.id = 'edtech-sticky-hdr';
+    hdr.innerHTML =
+      '<div class="et-hdr-inner">' +
+        '<a class="et-logo" href="index.html"><span class="et-logo-badge">🎓</span><span class="et-logo-txt">Tiếng Anh THCS Pro</span></a>' +
+        '<div class="et-hdr-right">' +
+          '<span class="et-pill is-streak" title="Chuỗi ngày học liên tiếp">🔥 <span id="edtech-streak-val">0 ngày</span></span>' +
+          '<span class="et-pill is-xp" title="Tổng điểm Đua Top">⭐ <span id="edtech-xp-val">0 XP</span></span>' +
+          '<button type="button" id="edtech-tc-hdr-btn" class="et-pill et-btn-3d" onclick="if(typeof window.openG6TeacherUnitModal===\'function\')window.openG6TeacherUnitModal();">👩‍🏫 <span class="et-hide-sm">Góc Giáo Viên</span></button>' +
+          '<button type="button" id="edtech-theme-btn" class="et-pill et-btn-3d" onclick="window.edtechToggleDarkMode()">🌙 <span class="et-hide-sm">Tối</span></button>' +
+        '</div>' +
+      '</div>';
+    document.body.insertBefore(hdr, document.body.firstChild);
+  }
+
+  // 3. Mount 5 Grade Cards + Personal Progress Dashboard directly above #g6-roadmap-box
+  var road = document.getElementById('g6-roadmap-box');
+  if (road && !document.getElementById('edtech-hero-wrap')) {
+    var hero = document.createElement('div');
+    hero.id = 'edtech-hero-wrap';
+    hero.innerHTML =
+      '<div id="edtech-grade-cards">' +
+        '<button type="button" class="edtech-gcard" data-g="6" onclick="window.edtechSelectGradeCard(\'6\')"><span class="et-gc-ico">📘</span><span>Lớp 6</span><span class="et-gc-sub">12 Units + 5 Đề</span></button>' +
+        '<button type="button" class="edtech-gcard" data-g="7" onclick="window.edtechSelectGradeCard(\'7\')"><span class="et-gc-ico">📗</span><span>Lớp 7</span><span class="et-gc-sub">12 Units + 5 Đề</span></button>' +
+        '<button type="button" class="edtech-gcard" data-g="8" onclick="window.edtechSelectGradeCard(\'8\')"><span class="et-gc-ico">📙</span><span>Lớp 8</span><span class="et-gc-sub">12 Units + 5 Đề</span></button>' +
+        '<button type="button" class="edtech-gcard" data-g="9" onclick="window.edtechSelectGradeCard(\'9\')"><span class="et-gc-ico">📕</span><span>Lớp 9</span><span class="et-gc-sub">12 Units + 5 Đề</span></button>' +
+        '<button type="button" class="edtech-gcard" data-g="10" onclick="window.edtechSelectGradeCard(\'10\')"><span class="et-gc-ico">🎓</span><span>Vào 10</span><span class="et-gc-sub">15 Chặng Thi</span></button>' +
+      '</div>' +
+      '<div id="edtech-dashboard">' +
+        '<div id="edtech-dash-bar-wrap">' +
+          '<div style="display:flex;justify-content:space-between;align-items:center;gap:6px;font-size:13px;">' +
+            '<span id="edtech-dash-txt">📊 <b>Lớp 6:</b> Đã chinh phục <b>0/17</b> chặng • Điểm TB: <b>0.0đ</b></span>' +
+            '<b id="edtech-dash-pct" style="color:#0284c7;">0%</b>' +
+          '</div>' +
+          '<div id="edtech-dash-track"><div id="edtech-dash-fill"></div></div>' +
+        '</div>' +
+        '<button type="button" id="edtech-continue-btn" class="et-btn-3d" onclick="window.edtechContinueLearning()">▶️ Tiếp Tục Bài Đang Học</button>' +
+      '</div>';
+    road.parentNode.insertBefore(hero, road);
+  }
+
+  // Apply persisted Dark Mode preference
+  var savedDark = false;
+  try { savedDark = localStorage.getItem('edtech_dark_mode') === '1'; } catch (e) {}
+  window.edtechApplyDarkMode(savedDark);
+
+  // Sync active grade card
+  var cg = String(window.curGMasterGrade || '6');
+  document.querySelectorAll('.edtech-gcard').forEach(function(c) { c.classList.toggle('is-active', c.getAttribute('data-g') === cg); });
+  window._edtechUpdateChrome();
+};
+
+if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', function() { setTimeout(window.edtechInjectProUI, 80); });
+else setTimeout(window.edtechInjectProUI, 80);
+setTimeout(window.edtechInjectProUI, 520);
+setTimeout(window.edtechInjectProUI, 1200);

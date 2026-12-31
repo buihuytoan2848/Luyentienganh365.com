@@ -15,7 +15,9 @@
 })();
     </script>
 <meta charset="UTF-8">
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'><text y='50' font-size='48'>🎓</text></svg>">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
+<script>(function(){try{if(localStorage.getItem('edtech_dark_mode')==='1')document.documentElement.classList.add('edtech-dark');}catch(e){}})();</script>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;500;600;700;800&family=Nunito:wght@600;700;800;900&display=swap" rel="stylesheet">
@@ -513,7 +515,7 @@ let curBook="Global Success", curGrade=1, curTab="exam", curTest=null, uAns={}, 
 let totalScore = parseInt(localStorage.getItem('tath365_score') || '0', 10);
 const shuf = a => [...a].sort(() => Math.random() - 0.5);
 if (!DB[curBook]) curBook = 'Global Success'; if (!DB[curBook][curGrade]) curGrade = 6;
-const getPool = () => DB[curBook][curGrade].map(x => ({unit:x[0], word:x[1], vi:x[2], emo:x[3], sen:x[4]}));
+const getPool = () => (DB[curBook] && (DB[curBook][curGrade] || DB[curBook][9] || DB[curBook][6]) || []).map(x => ({unit:x[0], word:x[1], vi:x[2], emo:x[3], sen:x[4]}));
 
 function addScore(pts){ totalScore += pts; localStorage.setItem('tath365_score', totalScore); localStorage.setItem('thcs_points', totalScore); localStorage.setItem('total_points', totalScore); document.querySelectorAll('.tot-sc').forEach(e => e.textContent = totalScore); if(pts > 0) syncCloudScore(pts); }
 window.awardThcsPoints = function(pts, reason){
@@ -574,7 +576,7 @@ function setGrade(g, el){ curGrade = g; document.querySelectorAll('#grade-bar .b
 function refreshTab(){
   const s1Lbl = document.getElementById('step1-grade-label');
   if(s1Lbl) s1Lbl.style.display = (curTab === 'exam') ? 'block' : 'none';
-  const isMasterG = ['6','7','8','9'].includes(String(curGrade));
+  const isMasterG = ['6','7','8','9','10'].includes(String(curGrade));
   const hUi = document.getElementById('exam-hierarchy-ui');
   if(hUi){
     if(curTab === 'exam' && !isMasterG) hUi.style.removeProperty('display');
@@ -910,7 +912,7 @@ function grade(){
   const sc10 = tot > 0 ? Number(((ok/tot)*10).toFixed(2)) : 0;
   let earnedPts = ok * 5;
   let badgeMsg = '';
-  if(['6','7','8','9'].includes(String(curGrade))){
+  if(['6','7','8','9','10'].includes(String(curGrade))){
     earnedPts = sc10 >= 8.5 ? 50 : (sc10 >= 7.0 ? 25 : (sc10 >= 5.0 ? 10 : 0));
     if(earnedPts > 0 && typeof window.awardThcsPoints === 'function') window.awardThcsPoints(earnedPts, 'Đề Lớp ' + curGrade);
     else addScore(earnedPts);
@@ -1704,8 +1706,8 @@ window.reloadCurrentExamSet();
       <button type="button" onclick="closeTeacherModal()" style="background:#e2e8f0;border:none;border-radius:8px;padding:4px 10px;font-weight:bold;cursor:pointer;">✕</button>
     </div>
     <div style="background:#fffbeb;border:1.5px solid #f59e0b;border-radius:10px;padding:9px 11px;margin-bottom:12px;display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap;">
-      <div style="font-size:12.5px;color:#92400e;font-weight:700;flex:1;min-width:170px;">✨ Tích chọn Unit 1–12 để giao đề chuẩn Lớp 6–9 (Link Zalo, PDF A4, Word):</div>
-      <button type="button" id="tc-g6-unit-btn" onclick="closeTeacherModal();if(typeof window.openG6TeacherUnitModal==='function')window.openG6TeacherUnitModal();" style="background:#ff9600;color:#fff;border:none;border-bottom:3px solid #d97706;padding:7px 12px;border-radius:9px;font-weight:800;font-size:12.5px;cursor:pointer;white-space:nowrap;">🧩 Ra Đề Theo Unit (Lớp 6–7–8–9)</button>
+      <div style="font-size:12.5px;color:#92400e;font-weight:700;flex:1;min-width:170px;">✨ Tích chọn Unit / Chuyên đề Lớp 6–9 &amp; Ôn Thi Vào 10 (Link Zalo, PDF A4, Word):</div>
+      <button type="button" id="tc-g6-unit-btn" onclick="closeTeacherModal();if(typeof window.openG6TeacherUnitModal==='function')window.openG6TeacherUnitModal();" style="background:#ff9600;color:#fff;border:none;border-bottom:3px solid #d97706;padding:7px 12px;border-radius:9px;font-weight:800;font-size:12.5px;cursor:pointer;white-space:nowrap;">🧩 Ra Đề Theo Unit (Lớp 6–9 &amp; Vào 10)</button>
     </div>
     <div style="display:grid;gap:10px;font-size:13.5px;">
       <div>
@@ -2099,9 +2101,10 @@ document.addEventListener('click', function(ev){
 <script src="data_hk1_lop6_14de.js?v=49"></script>
 <script src="data_kho_de_tong_hop.js?v=50"></script>
 <script src="kho_de_renderer.js?v=52"></script>
-<script src="data_lop7_units_master.js?v=63"></script>
-<script src="data_lop8_units_master.js?v=63"></script>
-<script src="data_lop9_units_master.js?v=63"></script>
-<script src="data_lop6_units_master.js?v=65"></script>
+<script src="data_lop7_units_master.js?v=70"></script>
+<script src="data_lop8_units_master.js?v=70"></script>
+<script src="data_lop9_units_master.js?v=70"></script>
+<script src="data_on_thi_vao_10.js?v=70"></script>
+<script src="data_lop6_units_master.js?v=71"></script>
 </body>
 </html>
