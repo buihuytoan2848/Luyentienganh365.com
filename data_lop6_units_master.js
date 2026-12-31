@@ -165,41 +165,155 @@ window._pickBalancedG6Questions = function(units, counts) {
   return out;
 };
 
-window.buildMilestoneExams = function(id, label, uIds, isFY, gOpt) {
+// Safe Fisher-Yates option shuffler (re-indexes A/B/C/D and updates q.ans accurately)
+window._gShuffleOpts = function(q) {
+  if (!q || !Array.isArray(q.opts) || q.opts.length !== 4) return q;
+  // Preserve option letters if explanation references A/B/C/D elimination directly
+  if (q.exp && /Loại trừ:/.test(q.exp) && /\b[A-D]\b/.test(q.exp.split('Loại trừ:')[1] || '')) {
+    return Object.assign({}, q, { opts: q.opts.slice() });
+  }
+  var letters = ['A', 'B', 'C', 'D'];
+  var items = q.opts.map(function(raw, idx) {
+    var clean = String(raw).replace(/^[A-D]\.\s*/, '');
+    return { text: clean, isAns: idx === q.ans };
+  });
+  var sh = window._shufG6(items);
+  var newAns = 0;
+  var newOpts = sh.map(function(it, i) {
+    if (it.isAns) newAns = i;
+    return letters[i] + '. ' + it.text;
+  });
+  return Object.assign({}, q, { opts: newOpts, ans: newAns });
+};
+
+window._gBuildOneMilestoneExam = function(id, label, uIds, isFY, gOpt, codeNum, totalCodes) {
   var g = String(gOpt || window.curGMasterGrade || '6');
   var units = window._gGetUnits(g);
   var mix = [];
   if (isFY) {
-    // Tổng Kết Cả Năm: 25 câu đủ 6 phần (13 câu HK1 + 12 câu HK2 ≈ 50% / 50%)
+    // Tổng Kết Cả Năm: CHÍNH XÁC 25 câu (13 câu HK1 + 12 câu HK2 ≈ 50/50) -> L:4, Ph:3, VG:8, C:2, R:5, W:3
     var hk1Counts = { listening: 2, phonetics: 2, vocab_grammar: 4, communication: 1, reading: 2, writing: 2 };
-    var hk2Counts = { listening: 2, phonetics: 2, vocab_grammar: 3, communication: 1, reading: 2, writing: 2 };
+    var hk2Counts = { listening: 2, phonetics: 1, vocab_grammar: 4, communication: 1, reading: 3, writing: 1 };
     var hk1Mix = window._pickBalancedG6Questions(units.slice(0, 6), hk1Counts);
     var hk2Mix = window._pickBalancedG6Questions(units.slice(6, 12), hk2Counts);
-    mix = window._g6OrderBySection(hk1Mix.concat(hk2Mix));
+    mix = window._g6OrderBySection(hk1Mix.concat(hk2Mix)).map(window._gShuffleOpts);
   } else {
     var targetUnits = units.filter(function(u) { return uIds.indexOf(u.id) !== -1; });
     if (targetUnits.length === 1) {
-      mix = window.buildUnitMatrixExam(units.indexOf(targetUnits[0]), g);
+      mix = window.buildUnitMatrixExam(units.indexOf(targetUnits[0]), g).map(window._gShuffleOpts);
     } else {
-      // Giữa Kỳ 1, Cuối Kỳ 1, Giữa Kỳ 2, Cuối Kỳ 2 & Đề Giáo Viên nhiều Unit: 25 câu đủ 6 phần
-      var msCounts = { listening: 4, phonetics: 4, vocab_grammar: 7, communication: 2, reading: 4, writing: 4 };
-      mix = window._g6OrderBySection(window._pickBalancedG6Questions(targetUnits, msCounts));
+      // Giữa Kỳ 1, Cuối Kỳ 1, Giữa Kỳ 2, Cuối Kỳ 2: CHÍNH XÁC 25 câu đủ 6 phần: L:4, Ph:3, VG:8, C:2, R:5, W:3
+      var msCounts = { listening: 4, phonetics: 3, vocab_grammar: 8, communication: 2, reading: 5, writing: 3 };
+      mix = window._g6OrderBySection(window._pickBalancedG6Questions(targetUnits, msCounts)).map(window._gShuffleOpts);
     }
   }
-  var exams = [{
+  var cStr = (codeNum < 10 ? '0' + codeNum : String(codeNum));
+  var tStr = (totalCodes < 10 ? '0' + totalCodes : String(totalCodes));
+  return {
     title: isFY
-      ? ('👑 Đề Tổng Hợp Cả Năm Lớp ' + g + ' (50% HK1 + 50% HK2 — ' + mix.length + ' Câu Đủ 6 Phần)')
-      : ('📝 Đề Chuẩn ' + label + ' Lớp ' + g + ' (' + mix.length + ' Câu Đủ 6 Phần)'),
+      ? ('Mã ' + cStr + '/' + tStr + ' • Cả Năm Lớp ' + g + ' (50% HK1 + 50% HK2 • ' + mix.length + ' Câu Đủ 6 Phần)')
+      : ('Mã ' + cStr + '/' + tStr + ' • ' + label + ' Lớp ' + g + ' (' + mix.length + ' Câu Đủ 6 Phần)'),
     isFullYear: !!isFY,
     audio: '',
     questions: mix
-  }];
-  if (g === '6' && id === 'ck1' && Array.isArray(window.ALL_HK1_LOP6_14)) {
-    window.ALL_HK1_LOP6_14.forEach(function(ex, i) {
-      exams.push({ title: '🏛️ Đề Thi Thật Cuối Kỳ 1 (Tham khảo) — Mã ' + (i + 1), audio: ex.audio || '', questions: ex.questions });
-    });
+  };
+};
+
+window.buildMilestoneExams = function(id, label, uIds, isFY, gOpt) {
+  var g = String(gOpt || window.curGMasterGrade || '6');
+  var exams = [];
+  for (var c = 1; c <= 10; c++) {
+    exams.push(window._gBuildOneMilestoneExam(id, label, uIds, isFY, g, c, 10));
   }
   return exams;
+};
+
+// Infinite Grade 10 Entrance Exam Generator (exact 40 Qs, 6 real parts!)
+// L:8 (2 tracks x 4) | Ph:4 | VG:10 | Comm:2 | Read+Cloze:10 (intact groups) | Writ+Order:6
+window.buildInfiniteGrade10Exam = function(codeNum, totalCodes) {
+  var track = (Array.isArray(window.G10_TRACK_15) ? window.G10_TRACK_15 : []).filter(function(s) { return !s.isMock; });
+  if (track.length < 10) return null;
+  function cloneQ(q, secOverride, extra) {
+    return Object.assign({}, q, { sec: secOverride || q.sec, opts: q.opts.slice() }, extra || {});
+  }
+  function pickN(pool, n) {
+    var sh = window._shufG6(pool);
+    var out = [], seen = {};
+    for (var i = 0; i < sh.length && out.length < n; i++) {
+      var k = sh[i].q + '|' + (sh[i].opts || []).join('|');
+      if (seen[k]) continue;
+      seen[k] = 1;
+      out.push(cloneQ(sh[i]));
+    }
+    return out;
+  }
+
+  // Part I. Listening (8 Qs = 2 distinct tracks x 4 Qs)
+  var lIdxs = window._shufG6([0,1,2,3,4,5,6,7,8,9]).slice(0, 2);
+  var p1 = [];
+  lIdxs.forEach(function(ti) {
+    var st = track[ti];
+    if (st.listening && Array.isArray(st.listening.questions)) {
+      st.listening.questions.forEach(function(q) {
+        p1.push(cloneQ(q, 'listening', { stage: st.id, unit: st.short, audioScript: st.listening.script || '' }));
+      });
+    }
+  });
+
+  // Part II. Phonetics & Stress (4 Qs: at least 2 underlined <u>)
+  var allQs = [];
+  track.forEach(function(st) { st.questions.forEach(function(q) { allQs.push(q); }); });
+  var phonPron = allQs.filter(function(q) { return q.sec === 'phonetics' && q.opts.some(function(o){ return o.indexOf('<u>') !== -1; }); });
+  var phonStress = allQs.filter(function(q) { return q.sec === 'phonetics' && !q.opts.some(function(o){ return o.indexOf('<u>') !== -1; }); });
+  var p2 = pickN(phonPron, 2).concat(pickN(phonStress, 2));
+  if (p2.length < 4) p2 = p2.concat(pickN(phonPron, 4 - p2.length));
+
+  // Part III. Vocabulary, Grammar & Phrasal Verbs (10 Qs)
+  var vgPool = [];
+  track.slice(0, 5).concat([track[7]]).forEach(function(st) {
+    st.questions.forEach(function(q) { if (q.sec === 'vocab_grammar' && !q.passage) vgPool.push(q); });
+  });
+  var p3 = pickN(vgPool, 10);
+
+  // Part IV. Communication (2 Qs)
+  var commPool = allQs.filter(function(q) { return q.sec === 'communication'; });
+  var p4 = pickN(commPool, 2);
+
+  // Part V. Reading Comprehension & Cloze (10 Qs: keep intact groups: 4Q deep reading + 4Q cloze + 2Q passage)
+  var deepGroups = {};
+  track[8].questions.forEach(function(q) { if (q.passage) { (deepGroups[q.passage] = deepGroups[q.passage] || []).push(cloneQ(q, 'reading')); } });
+  var deepKeys = window._shufG6(Object.keys(deepGroups).filter(function(k){ return deepGroups[k].length >= 4; }));
+  var gDeep4 = deepGroups[deepKeys[0]] || [];
+
+  var clozeGroups = {};
+  track[5].questions.forEach(function(q) { if (q.passage) { (clozeGroups[q.passage] = clozeGroups[q.passage] || []).push(cloneQ(q, 'reading')); } });
+  var clozeKeys = window._shufG6(Object.keys(clozeGroups).filter(function(k){ return clozeGroups[k].length >= 4; }));
+  var gCloze4 = clozeGroups[clozeKeys[0]] || [];
+
+  var shortReadGroups = {};
+  [0,1,2,3,4,6,7].forEach(function(ti) {
+    track[ti].questions.forEach(function(q) {
+      if (q.sec === 'reading' && q.passage) (shortReadGroups[q.passage] = shortReadGroups[q.passage] || []).push(cloneQ(q, 'reading'));
+    });
+  });
+  var srKeys = window._shufG6(Object.keys(shortReadGroups).filter(function(k){ return shortReadGroups[k].length === 2; }));
+  var gShort2 = shortReadGroups[srKeys[0]] || [];
+  var p5 = gDeep4.slice(0, 4).concat(gCloze4.slice(0, 4)).concat(gShort2.slice(0, 2));
+
+  // Part VI. Sentence Transformation & Ordering (6 Qs: 2 ordering a-e + 4 sentence transformation)
+  var ordPool = track[6].questions.filter(function(q) { return q.sec === 'writing' && /\ba\.\s/.test(q.q) && /\se\.\s/.test(q.q); });
+  var writPool = allQs.filter(function(q) { return q.sec === 'writing' && !(/\ba\.\s/.test(q.q)); });
+  var p6 = pickN(ordPool, 2).concat(pickN(writPool, 4));
+
+  var all40 = p1.concat(p2).concat(p3).concat(p4).concat(p5).concat(p6).map(window._gShuffleOpts);
+  var cStr = (codeNum < 10 ? '0' + codeNum : String(codeNum));
+  var tStr = (totalCodes ? ('/' + (totalCodes < 10 ? '0' + totalCodes : String(totalCodes))) : '');
+  return {
+    title: 'Đề Thực Chiến ' + cStr + tStr + ' (Chuẩn Sở GD&ĐT • ' + all40.length + ' Câu / 60 Phút)',
+    isFullYear: false,
+    audio: '',
+    questions: all40
+  };
 };
 
 window._makeG6Ms = function(id, lbl, uIds, isFY, gOpt) {
@@ -286,13 +400,9 @@ window._makeG6Ms = function(id, lbl, uIds, isFY, gOpt) {
           grammar: st.grammar,
           listening: st.listening,
           speak: st.speak,
-          examList: [{
-            title: st.isMock
-              ? ('🎓 ' + st.name + ' (' + qs.length + ' Câu / 60 Phút)')
-              : ('🎯 ' + st.name + ' (' + qs.length + ' Câu Thực Chiến)'),
-            audio: '',
-            questions: qs
-          }]
+          examList: st.isMock
+            ? [1,2,3,4,5,6,7,8,9,10].map(function(cn) { return window.buildInfiniteGrade10Exam(cn, 10); })
+            : [{ title: '🎯 ' + st.name + ' (' + qs.length + ' Câu Thực Chiến)', audio: '', questions: qs }]
         };
       });
     }
@@ -368,6 +478,7 @@ window._makeG6Ms = function(id, lbl, uIds, isFY, gOpt) {
   window.g6FreeRunning = false;
   window.g6ExamTimer = null;
   window.g6ExamSec = 900;
+  window.g6ExamStartTime = Date.now();
   window._g6AudioMap = {};
   window._tcSelectedGrade = '6';
 
@@ -658,13 +769,24 @@ window._makeG6Ms = function(id, lbl, uIds, isFY, gOpt) {
     window.curG6Ans = {};
     window.curG6Graded = false;
     window.curG6RetryIndices = null;
-    if (g === '10') {
-      nd.examList[0].questions = window._g6OrderBySection(nd.examList[0].questions);
-    } else if (!nd.isExam) {
-      nd.examList[0].questions = window.buildUnitMatrixExam(nd.uIdx, g);
-    } else {
-      nd.examList = window.buildMilestoneExams(nd.id, nd.name, nd.unitIds || [], !!nd.isFullYear, g);
+    window.g6ExamStartTime = Date.now();
+    if (g === '10' && nd.isMock) {
+      var nextN10 = nd.examList.length + 1;
+      var newEx10 = window.buildInfiniteGrade10Exam(nextN10, nextN10);
+      if (newEx10) {
+        nd.examList.push(newEx10);
+        window.curG6SubExam = nd.examList.length - 1;
+      }
+    } else if (g === '10') {
+      nd.examList[0].questions = window._g6OrderBySection(nd.examList[0].questions).map(window._gShuffleOpts);
       window.curG6SubExam = 0;
+    } else if (!nd.isExam) {
+      nd.examList[0].questions = window.buildUnitMatrixExam(nd.uIdx, g).map(window._gShuffleOpts);
+      window.curG6SubExam = 0;
+    } else {
+      var nextN = nd.examList.length + 1;
+      nd.examList.push(window._gBuildOneMilestoneExam(nd.id, nd.name, nd.unitIds || [], !!nd.isFullYear, g, nextN, nextN));
+      window.curG6SubExam = nd.examList.length - 1;
     }
     window.g6ExamSec = nd.isMock ? 3600 : (nd.isExam ? 2700 : 900);
     window.renderG6Content();
@@ -682,6 +804,7 @@ window._makeG6Ms = function(id, lbl, uIds, isFY, gOpt) {
     window.curG6Graded = false;
     window.curG6RetryIndices = null;
     window.g6ExamSec = window.G6_ROADMAP[i].isMock ? 3600 : (window.G6_ROADMAP[i].isExam ? 2700 : 900);
+    window.g6ExamStartTime = Date.now();
     window.g6CardIdx = 0;
     window.g6ParaIdx = 0;
     window.g6SbIdx = 0;
@@ -709,6 +832,7 @@ window._makeG6Ms = function(id, lbl, uIds, isFY, gOpt) {
   window.selectG6Tab = function(t) {
     window.stopG6Audio();
     if (t !== 2) g6StopExamTimer();
+    else window.g6ExamStartTime = Date.now();
     if (t !== 3 && window.g6MatchTimer) { clearInterval(window.g6MatchTimer); window.g6MatchTimer = null; }
     if (t !== 4 && window.g6FreeTimer) { clearInterval(window.g6FreeTimer); window.g6FreeTimer = null; window.g6FreeRunning = false; }
     window.curG6Tab = t;
@@ -755,6 +879,8 @@ window._makeG6Ms = function(id, lbl, uIds, isFY, gOpt) {
   };
 
   window.gradeG6Node = function() {
+    // [Layer 4 - Anti-Cheat] Block repeat submit once graded until user picks a new code / Regenerates
+    if (window.curG6Graded) return;
     window.stopG6Audio();
     g6StopExamTimer();
     var g = window.curGMasterGrade || '6';
@@ -804,25 +930,36 @@ window._makeG6Ms = function(id, lbl, uIds, isFY, gOpt) {
       window._g6UpdateRoadmapLabels();
 
       var tierBonus = sc10 >= 8.5 ? 50 : (sc10 >= 7.0 ? 25 : (sc10 >= 5.0 ? 10 : 0));
-      var tierKey = gPrefix() + 'tier_' + nd.id + '_' + window.curG6SubExam + '_' + new Date().toDateString();
-      var prevBonus = 0;
-      try { prevBonus = parseInt(localStorage.getItem(tierKey) || '0', 10) || 0; } catch (e) {}
+      var elapsedSec = Math.floor((Date.now() - (window.g6ExamStartTime || Date.now())) / 1000);
+      var minTimeSec = (nd.isExam || nd.isMock) ? 180 : 45;
+      var answeredCnt = items.filter(function(it) { return window.curG6Ans[it.origIdx] !== undefined; }).length;
+      var completeRatio = items.length > 0 ? (answeredCnt / items.length) : 0;
+      var completePct = Math.round(completeRatio * 100);
+      var todayStr = new Date().toDateString();
+      var capLimit = (nd.isExam || nd.isMock) ? 2 : 1;
+      var capKey = gPrefix() + 'ac_cap_' + nd.id + '_' + todayStr;
+      var usedCaps = 0;
+      try { usedCaps = parseInt(localStorage.getItem(capKey) || '0', 10) || 0; } catch (e) {}
 
-      if (sc10 >= 8.5) {
-        window._g6SaveBadge(nd.id, nd.short, sc10);
-        badgeUnlocked = true;
-      }
-
-      var delta = Math.max(0, tierBonus - prevBonus);
       msgHtml = '🎯 <b>Điểm: ' + sc10 + '/10</b> (' + r + '/' + items.length + ' câu đúng). ';
-      if (delta > 0) {
-        try { localStorage.setItem(tierKey, String(tierBonus)); } catch (e) {}
-        if (typeof window.awardThcsPoints === 'function') window.awardThcsPoints(delta, ex.title);
-        else if (typeof addScore === 'function') addScore(delta);
-        msgHtml += '<span style="color:#15803d;">🏆 Cộng +' + delta + 'đ Đua Top' + (prevBonus > 0 ? ' (nâng từ +' + prevBonus + 'đ lên +' + tierBonus + 'đ)' : '') + '!</span>';
-        if (badgeUnlocked) msgHtml += ' <span style="background:#fef3c7;color:#92400e;border:1px solid #f59e0b;padding:2px 8px;border-radius:99px;">🎖️ Huy Hiệu Thành Thạo!</span>';
+      if (elapsedSec < minTimeSec) {
+        // [Layer 1 - Minimum Time Anti-Cheat]
+        msgHtml += '<span id="g6-ac-warn" style="color:#dc2626;background:#fee2e2;padding:3px 9px;border-radius:8px;border:1px solid #f87171;">⛔ Làm bài quá nhanh (' + elapsedSec + 's / tối thiểu ' + minTimeSec + 's) — Không cộng điểm Đua Top!</span>';
+      } else if (completeRatio < 0.8) {
+        // [Layer 2 - Completion Ratio >= 80%]
+        msgHtml += '<span id="g6-ac-warn" style="color:#b45309;background:#fef3c7;padding:3px 9px;border-radius:8px;border:1px solid #f59e0b;">⚠️ Mới trả lời ' + answeredCnt + '/' + items.length + ' câu (' + completePct + '% &lt; 80%) — Chưa đủ điều kiện cộng điểm Đua Top!</span>';
+      } else if (usedCaps >= capLimit) {
+        // [Layer 3 - Daily Cap]
+        msgHtml += '<span id="g6-ac-warn" style="color:#0369a1;background:#e0f2fe;padding:3px 9px;border-radius:8px;border:1px solid #7dd3fc;">ℹ️ Đã đạt giới hạn ' + capLimit + ' lượt cộng điểm Đua Top hôm nay cho mục này (vẫn chấm điểm &amp; xuất PDF bình thường).</span>';
       } else if (tierBonus > 0) {
-        msgHtml += '<span style="color:#0369a1;">✅ Đã nhận mức +' + prevBonus + 'đ hôm nay!</span>';
+        if (sc10 >= 8.5) {
+          window._g6SaveBadge(nd.id, nd.short, sc10);
+          badgeUnlocked = true;
+        }
+        try { localStorage.setItem(capKey, String(usedCaps + 1)); } catch (e) {}
+        if (typeof window.awardThcsPoints === 'function') window.awardThcsPoints(tierBonus, ex.title);
+        else if (typeof addScore === 'function') addScore(tierBonus);
+        msgHtml += '<span id="g6-ac-ok" style="color:#15803d;">🏆 Cộng +' + tierBonus + 'đ Đua Top! (Lượt ' + (usedCaps + 1) + '/' + capLimit + ' hôm nay)</span>';
         if (badgeUnlocked) msgHtml += ' <span style="background:#fef3c7;color:#92400e;border:1px solid #f59e0b;padding:2px 8px;border-radius:99px;">🎖️ Huy Hiệu Thành Thạo!</span>';
       } else {
         msgHtml += '<span style="color:#dc2626;">💪 Cần đạt từ 5.0đ để nhận +10đ, ≥7.0đ (+25đ), ≥8.5đ (+50đ + Huy hiệu)!</span>';
@@ -851,6 +988,14 @@ window._makeG6Ms = function(id, lbl, uIds, isFY, gOpt) {
       };
     }
 
+    var subBtn = document.getElementById('btn-grade-g6');
+    if (subBtn && !isRetry) {
+      subBtn.disabled = true;
+      subBtn.style.background = '#64748b';
+      subBtn.style.borderBottomColor = '#475569';
+      subBtn.style.cursor = 'not-allowed';
+      subBtn.textContent = '🔒 Đã Nộp Bài (Bấm Tạo Mã Đề Mới để làm lại)';
+    }
     var out = document.getElementById('g6-grade-msg');
     if (out) out.innerHTML = msgHtml;
 
@@ -1539,9 +1684,11 @@ window._makeG6Ms = function(id, lbl, uIds, isFY, gOpt) {
         ? ('<span style="background:#fef3c7;color:#92400e;border:1px solid #f59e0b;padding:3px 9px;border-radius:99px;font-size:11.5px;font-weight:800;">⚖️ ' + hk1Cnt + ' câu HK1 (' + Math.round(hk1Cnt * 100 / Math.max(1, ex.questions.length)) + '%) + ' + hk2Cnt + ' câu HK2 (' + Math.round(hk2Cnt * 100 / Math.max(1, ex.questions.length)) + '%)</span>')
         : '';
       var sel = (!isRetry && nd.examList.length > 1)
-        ? ('<select onchange="window.stopG6Audio();window.curG6SubExam=Number(this.value);window.curG6Ans={};window.curG6Graded=false;window.g6ExamSec=' + (nd.isExam ? 2700 : 900) + ';window.renderG6Content()" style="flex:1;min-width:180px;padding:7px 9px;border:2px solid #86efac;border-radius:9px;font-weight:800;font-size:12.5px;">' +
+        ? ('<select id="g6-exam-code-sel" onchange="window.stopG6Audio();window.curG6SubExam=Number(this.value);window.curG6Ans={};window.curG6Graded=false;window.curG6RetryIndices=null;window.g6ExamStartTime=Date.now();window.g6ExamSec=' + (nd.isMock ? 3600 : (nd.isExam ? 2700 : 900)) + ';window.renderG6Content()" style="flex:1;min-width:180px;padding:7px 9px;border:2px solid #86efac;border-radius:9px;font-weight:800;font-size:12.5px;">' +
             nd.examList.map(function(e, k) {
-              return '<option value="' + k + '"' + (k === window.curG6SubExam ? ' selected' : '') + '>Đề ' + (k + 1) + '/' + nd.examList.length + ' • ' + e.title + '</option>';
+              var numStr = (k + 1 < 10 ? '0' + (k + 1) : (k + 1));
+              var totStr = (nd.examList.length < 10 ? '0' + nd.examList.length : nd.examList.length);
+              return '<option value="' + k + '"' + (k === window.curG6SubExam ? ' selected' : '') + '>' + (nd.isMock ? 'Đề Thực Chiến ' : 'Đề ') + numStr + '/' + totStr + ' • ' + e.title + '</option>';
             }).join('') + '</select>')
         : ('<strong style="color:#15803d;flex:1;min-width:200px;font-size:13.8px;line-height:1.35;">' + (isRetry ? ('🔁 Chế độ luyện lại câu làm sai (' + items.length + ' câu)') : ex.title) + '</strong>');
 
@@ -1590,8 +1737,20 @@ window._makeG6Ms = function(id, lbl, uIds, isFY, gOpt) {
       var qH = items.map(function(it, dispIdx) {
         var q = it.q, qi = it.origIdx;
         var partHtml = '';
-        if (q.sec && (q.sec === 'communication' && String(window.curGMasterGrade) === '10' ? 'Part IV. Announcements, Signs & Ordering' : PART_META[q.sec]) && q.sec !== lastSec) {
-          partHtml = '<div class="g6-part-head"><span>📘 ' + (q.sec === 'communication' && String(window.curGMasterGrade) === '10' ? 'Part IV. Announcements, Signs & Ordering' : PART_META[q.sec]) + '</span><span style="background:rgba(255,255,255,0.18);padding:2px 8px;border-radius:99px;font-size:11.5px;">' + secCounts[q.sec] + ' câu</span></div>';
+        var secTitle = PART_META[q.sec] || '';
+        if (String(window.curGMasterGrade) === '10') {
+          var g10Names = {
+            listening: 'Part I. Listening',
+            phonetics: 'Part II. Phonetics & Stress',
+            vocab_grammar: 'Part III. Vocabulary, Grammar & Phrasal Verbs',
+            communication: 'Part IV. Communication',
+            reading: 'Part V. Reading Comprehension & Cloze',
+            writing: 'Part VI. Sentence Transformation & Ordering'
+          };
+          secTitle = g10Names[q.sec] || secTitle;
+        }
+        if (q.sec && secTitle && q.sec !== lastSec) {
+          partHtml = '<div class="g6-part-head"><span>📘 ' + secTitle + '</span><span style="background:rgba(255,255,255,0.18);padding:2px 8px;border-radius:99px;font-size:11.5px;">' + secCounts[q.sec] + ' câu</span></div>';
           lastSec = q.sec;
         }
         var audioHtml = '';
@@ -1620,7 +1779,7 @@ window._makeG6Ms = function(id, lbl, uIds, isFY, gOpt) {
 
       box.innerHTML = top + topOfficialAudio + qH +
         '<div style="display:flex;flex-wrap:wrap;align-items:center;gap:10px;margin-top:10px;">' +
-          '<button type="button" id="btn-grade-g6" onclick="gradeG6Node()" style="background:linear-gradient(180deg,#4ade80,#22c55e);color:#fff;border:none;border-bottom:4px solid #15803d;padding:11px 20px;border-radius:13px;font-weight:800;font-size:14.5px;cursor:pointer;box-shadow:0 4px 12px rgba(34,197,94,0.3);">✅ Nộp Bài &amp; Tính Điểm Đua Top</button>' +
+          '<button type="button" id="btn-grade-g6" onclick="gradeG6Node()"' + (window.curG6Graded ? ' disabled style="background:#64748b;color:#fff;border:none;border-bottom:4px solid #475569;padding:11px 20px;border-radius:13px;font-weight:800;font-size:14.5px;cursor:not-allowed;"' : ' style="background:linear-gradient(180deg,#4ade80,#22c55e);color:#fff;border:none;border-bottom:4px solid #15803d;padding:11px 20px;border-radius:13px;font-weight:800;font-size:14.5px;cursor:pointer;box-shadow:0 4px 12px rgba(34,197,94,0.3);"') + '>' + (window.curG6Graded ? '🔒 Đã Nộp Bài (Bấm Tạo Mã Đề Mới để làm lại)' : '✅ Nộp Bài &amp; Tính Điểm Đua Top') + '</button>' +
           '<div id="g6-grade-msg" style="font-weight:800;font-size:13.8px;color:#15803d;"></div>' +
         '</div>' +
         '<div id="g6-post-grade-actions" style="display:none;flex-wrap:wrap;gap:8px;margin-top:10px;"></div>';
