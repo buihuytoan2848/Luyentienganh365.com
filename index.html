@@ -526,7 +526,7 @@ const shuf = a => [...a].sort(() => Math.random() - 0.5);
 if (!DB[curBook]) curBook = 'Global Success'; if (!DB[curBook][curGrade]) curGrade = 6;
 const getPool = () => (DB[curBook] && (DB[curBook][curGrade] || DB[curBook][9] || DB[curBook][6]) || []).map(x => ({unit:x[0], word:x[1], vi:x[2], emo:x[3], sen:x[4]}));
 
-function addScore(pts){ totalScore += pts; localStorage.setItem('tath365_score', totalScore); localStorage.setItem('thcs_points', totalScore); localStorage.setItem('total_points', totalScore); document.querySelectorAll('.tot-sc').forEach(e => e.textContent = totalScore); if(pts > 0) syncCloudScore(pts); }
+function addScore(pts){ totalScore = Math.max(totalScore, parseInt(localStorage.getItem('tath365_score') || '0', 10) || 0) + pts; localStorage.setItem('tath365_score', totalScore); localStorage.setItem('thcs_points', totalScore); localStorage.setItem('total_points', totalScore); document.querySelectorAll('.tot-sc').forEach(e => e.textContent = totalScore); if(pts > 0) syncCloudScore(pts); }
 window.awardThcsPoints = function(pts, reason){
   pts = parseInt(pts, 10) || 0;
   if(pts <= 0) return;
@@ -2109,5 +2109,8 @@ document.addEventListener('click', function(ev){
 <script src="daily_gamify_v38.js?v=38"></script>
 <script src="data_lop6_units_master.js?v=76"></script>
 <script src="teacher_vocab_assign.js?v=76"></script>
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-database-compat.js"></script>
+<script src="firebase_cloud_sync.js?v=77"></script>
 </body>
 </html>
