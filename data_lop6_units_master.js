@@ -1157,6 +1157,7 @@ window._makeG6Ms = function(id, lbl, uIds, isFY, gOpt) {
     } else {
       window._g6SaveBestScore(nd.id, sc10);
       window._g6UpdateRoadmapLabels();
+      try { if (typeof window.gtag === 'function') window.gtag('event', 'exam_submitted', { grade: String(window.curGMasterGrade || '6'), unit_name: String(nd.name || nd.short || ''), score: Number(sc10) }); } catch (e) {}
 
       var tierBonus = sc10 >= 8.5 ? 50 : (sc10 >= 7.0 ? 25 : (sc10 >= 5.0 ? 10 : 0));
       var elapsedSec = Math.floor((Date.now() - (window.g6ExamStartTime || Date.now())) / 1000);
@@ -1641,6 +1642,7 @@ window._makeG6Ms = function(id, lbl, uIds, isFY, gOpt) {
       heard: spokenClean || '(Chưa nghe rõ giọng nói)',
       words: wordDetails
     };
+    try { if (typeof window.gtag === 'function') window.gtag('event', 'ai_speaking_completed', { grade: String(window.curGMasterGrade || '6'), accuracy_percent: Number(pct) }); } catch (e) {}
 
     var turnsUsed = window._g6GetSpkTurnsToday(nd.id);
     var spkBonus = pct >= 90 ? 10 : (pct >= 70 ? 5 : 0);
@@ -2383,6 +2385,7 @@ window._makeG6Ms = function(id, lbl, uIds, isFY, gOpt) {
       if (msg) { msg.style.color = '#dc2626'; msg.textContent = '⚠️ Vui lòng tích chọn ít nhất 1 Unit!'; }
       return;
     }
+    try { if (typeof window.gtag === 'function') window.gtag('event', 'teacher_assignment_created', { type: 'exam', grade: String(g), export_mode: String(mode || '') }); } catch (e) {}
     if (mode === 'zalo') {
       var base = (location.protocol === 'file:' ? location.href.split('?')[0] : location.origin + location.pathname);
       var url = base + '?g=' + g + '&gunits=' + p.join(',');

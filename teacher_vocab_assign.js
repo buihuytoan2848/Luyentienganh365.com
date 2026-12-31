@@ -306,6 +306,7 @@
       if (msg) { msg.style.color = '#dc2626'; msg.textContent = '⚠️ Vui lòng tích chọn ít nhất 1 nhiệm vụ (Phần I–V)!'; }
       return;
     }
+    try { if (typeof window.gtag === 'function') window.gtag('event', 'teacher_assignment_created', { type: 'vocab', export_mode: String(mode || '') }); } catch (e) {}
     if (mode === 'zalo') {
       var token = encodeTask(cfg);
       var base = (location.protocol === 'file:' ? location.href.split('?')[0] : location.origin + location.pathname);
