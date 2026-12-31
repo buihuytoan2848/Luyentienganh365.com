@@ -57,16 +57,24 @@
     next();
   }
 
-  function findLegacyExamContainer() {
-    var h = Array.prototype.slice.call(document.querySelectorAll('div, section')).find(function(el) {
-      return el.id !== 'unified-exam-bar' && el.id !== 'official-exam-area' && el.innerText && el.innerText.indexOf('Exercise 1:') !== -1 && el.offsetHeight > 100;
-    });
-    return h ? (h.closest('.card') || h) : null;
+  function findInnerExamBox() {
+    var all = Array.prototype.slice.call(document.querySelectorAll('div'));
+    // Duyet nguoc tu trong ra ngoai de chi lay dung the chua bai tap cu, tuyet doi khong cham khung cha
+    for (var i = all.length - 1; i >= 0; i--) {
+      var el = all[i];
+      if (el.closest('#unified-exam-bar')) continue;
+      if (el.querySelector('.h-term-btn') || el.querySelector('#prof-bar')) continue;
+      var txt = el.innerText || '';
+      if (txt.indexOf('Exercise 1:') !== -1 && txt.indexOf('Exercise 2:') !== -1 && txt.length < 15000) {
+        return el;
+      }
+    }
+    return null;
   }
 
   function hideOldVongBanner() {
     document.querySelectorAll('div').forEach(function(el) {
-      if (el.closest('#unified-exam-bar')) return;
+      if (el.closest('#unified-exam-bar') || el.querySelector('.h-term-btn')) return;
       var t = (el.textContent || '').trim();
       if (/^Vòng\s*\d+\s*•\s*Đề\s*số\s*\d+\s*\/\s*\d+/.test(t) && el.children.length <= 4) {
         el.style.setProperty('display', 'none', 'important');
@@ -93,7 +101,7 @@
     }
 
     var offBox = document.getElementById('official-exam-area');
-    var legBox = findLegacyExamContainer();
+    var legBox = findInnerExamBox();
     if (!offBox) return;
 
     if (window.curUniIdx < offList.length) {
@@ -188,7 +196,16 @@
     window.jumpUnifiedExam(0);
 
     document.addEventListener('click', function(e) {
-      if (e.target && (e.target.closest('.h-term-btn') || e.target.closest('.h-mode-btn') || e.target.closest('[onclick*="Grade"]') || e.target.closest('[onclick*="Book"]'))) {
+      if (!e.target) return;
+      var btn = e.target.closest('button');
+      if (!btn) return;
+      var txt = btn.textContent || '';
+      if (txt.indexOf('Flashcards') !== -1 || txt.indexOf('Bắt Hình') !== -1 || txt.indexOf('Nối Hình') !== -1 || txt.indexOf('Ghép Chữ') !== -1 || txt.indexOf('Hỏi & Đáp') !== -1 || txt.indexOf('Sắp Xếp') !== -1 || txt.indexOf('Bảng Vàng') !== -1) {
+        wrap.style.display = 'none';
+      } else if (txt.indexOf('Bộ Đề Thi') !== -1) {
+        wrap.style.display = 'block';
+        window.jumpUnifiedExam(window.curUniIdx);
+      } else if (btn.closest('.h-term-btn') || btn.closest('.h-mode-btn') || (btn.getAttribute('onclick') || '').indexOf('Grade') !== -1 || (btn.getAttribute('onclick') || '').indexOf('Book') !== -1) {
         setTimeout(function() { hideOldVongBanner(); window.jumpUnifiedExam(0); }, 100);
       }
     });
