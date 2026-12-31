@@ -79,6 +79,15 @@
     return mixedList;
   }
 
+  function formatQStem(txt) {
+    var s = String(txt || '');
+    if (/(?:^|\s)a[.)]\s+/i.test(s) && /\sb[.)]\s+/i.test(s) && /\sc[.)]\s+/i.test(s)) {
+      s = s.replace(/\s+([a-f][.)]\s+)/g, '<br/><span style="display:inline-block;margin-top:5px;color:#0369a1;"><b>$1</b></span>');
+      s = s.replace(/^([a-f][.)]\s+)/, '<br/><span style="display:inline-block;margin-top:5px;color:#0369a1;"><b>$1</b></span>');
+    }
+    return s;
+  }
+
   function speakTapescript(txt, rate) {
     if (!txt || !('speechSynthesis' in window)) return;
     window.speechSynthesis.cancel();
@@ -147,7 +156,7 @@
           return '<button type="button" id="uo-' + qi + '-' + oi + '" onclick="pickUniOpt(' + qi + ',' + oi + ')" style="text-align:left;padding:8px 11px;border:2px solid #e5e5e5;border-bottom:3.5px solid #cecece;border-radius:11px;background:#fff;font-weight:700;font-size:13.5px;cursor:pointer;">' + o + '</button>';
         }).join('');
         return passCard + '<div style="background:#f8fafc;border:1.5px solid #e2e8f0;border-radius:12px;padding:11px;margin-bottom:9px;">' +
-          '<div style="font-weight:800;font-size:14px;margin-bottom:7px;color:#1e293b;">Câu ' + (qi + 1) + ': ' + q.q + '</div>' +
+          '<div style="font-weight:800;font-size:14px;margin-bottom:7px;color:#1e293b;">Câu ' + (qi + 1) + ': ' + formatQStem(q.q) + '</div>' +
           '<div style="display:grid;grid-template-columns:1fr;gap:6px;">' + oHtml + '</div>' +
           '<div id="ue-' + qi + '" style="display:none;margin-top:7px;padding:7px 10px;background:#d7ffb8;border-left:4px solid #58cc02;border-radius:8px;font-size:13px;color:#2b6300;font-weight:700;">💡 ' + (q.exp || 'Đáp án chuẩn.') + '</div></div>';
       }).join('');
