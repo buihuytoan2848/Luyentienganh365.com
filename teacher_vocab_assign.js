@@ -273,7 +273,7 @@
     cfg.parts.forEach(function(p) {
       html += '<h4 style="margin:10px 0 4px;color:#1e3a8a;border-bottom:1px solid #cbd5e1;">' + partTitles[p] + '</h4>';
       if (p === 1) html += '<p style="font-size:12px;">Học sinh sắp xếp các chữ cái bị xáo trộn thành từ/cụm từ đúng và đọc to 3 lần.</p>';
-      if (p === 2) html += '<p style="font-size:12px;">Học sinh thu âm đọc từng từ bằng AI trên tienganhthcs.vn và nghe lại giọng đối chiếu mẫu.</p>';
+      if (p === 2) html += '<p style="font-size:12px;">Học sinh thu âm đọc từng từ bằng AI trên luyentienganh365.com và nghe lại giọng đối chiếu mẫu.</p>';
       if (p === 3) {
         html += '<p style="font-size:12px;"><b>Word bank:</b> ' + cfg.words.map(function(x){ return esc(x.w); }).join(' • ') + '</p>';
         for (var i = 0; i < 8; i++) {

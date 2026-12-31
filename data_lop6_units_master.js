@@ -1352,10 +1352,14 @@ window._makeG6Ms = function(id, lbl, uIds, isFY, gOpt) {
           '</div>' +
         '</div>' +
         '<div style="border-bottom:3px solid #0ea5e9;padding-bottom:8px;margin-bottom:10px;display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:6px;">' +
-          '<strong style="font-size:17px;color:#0369a1;">' + sheetTitle + '</strong>' +
-          '<span style="font-size:12px;font-weight:800;color:#64748b;">tienganhthcs.vn</span>' +
+          '<div><strong style="font-size:16px;color:#0369a1;">' + sheetTitle + '</strong>' +
+          '<div style="font-size:11.5px;font-weight:800;color:#475569;">LuyenTiengAnh365.com — Nền Tảng Học &amp; Luyện Thi Tiếng Anh Toàn Diện</div></div>' +
+          '<span style="font-size:12px;font-weight:800;color:#0284c7;">luyentienganh365.com</span>' +
         '</div>' +
         bodyHtml +
+        '<div style="margin-top:14px;padding-top:8px;border-top:1.5px dashed #94a3b8;text-align:center;font-size:11.5px;font-weight:700;color:#334155;">' +
+          'LuyenTiengAnh365.com • Hotline / Zalo hỗ trợ: <a href="tel:0961792848" style="color:#0284c7;text-decoration:none;">0961.79.28.48</a> • <a href="https://zalo.me/0961792848" target="_blank" rel="noopener" style="color:#0068ff;text-decoration:none;">Mở nhanh Zalo</a>' +
+        '</div>' +
       '</div>';
     modal.style.display = 'block';
     modal.scrollTop = 0;
@@ -2322,7 +2326,7 @@ window._makeG6Ms = function(id, lbl, uIds, isFY, gOpt) {
       }
       if (q.audioScript && q.audioScript !== lastAudio) {
         scripts.push({ unit: q.unit || '', script: q.audioScript });
-        html += '<p style="background:#f0f9ff;padding:6px 8px;border-left:3px solid #0284c7;font-size:11.5px;margin:4px 0;"><i>[Audio Track ' + scripts.length + ' — ' + g6Esc(q.unit || '') + ': Giáo viên đọc / mở file nghe tại tienganhthcs.vn]</i></p>';
+        html += '<p style="background:#f0f9ff;padding:6px 8px;border-left:3px solid #0284c7;font-size:11.5px;margin:4px 0;"><i>[Audio Track ' + scripts.length + ' — ' + g6Esc(q.unit || '') + ': Giáo viên đọc / mở file nghe tại luyentienganh365.com]</i></p>';
         lastAudio = q.audioScript;
       }
       if (q.passage && q.passage !== lastPassage) {
@@ -2746,7 +2750,7 @@ window.edtechInjectProUI = function() {
     hdr.id = 'edtech-sticky-hdr';
     hdr.innerHTML =
       '<div class="et-hdr-inner">' +
-        '<a class="et-logo" href="index.html"><span class="et-logo-badge">🎓</span><span class="et-logo-txt">Tiếng Anh THCS Pro</span></a>' +
+        '<a class="et-logo" href="index.html" title="LuyenTiengAnh365.com — Nền Tảng Học &amp; Luyện Thi Tiếng Anh Toàn Diện"><span class="et-logo-badge">🎓</span><span class="et-logo-txt">LuyenTiengAnh365.com</span></a>' +
         '<div class="et-hdr-right">' +
           '<span class="et-pill is-streak" title="Chuỗi ngày học liên tiếp">🔥 <span id="edtech-streak-val">0 ngày</span></span>' +
           '<span class="et-pill is-xp" title="Tổng điểm Đua Top">⭐ <span id="edtech-xp-val">0 XP</span></span>' +

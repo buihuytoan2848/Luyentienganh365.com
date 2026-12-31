@@ -115,8 +115,9 @@
     var ft = document.getElementById("thcs-v3-footer");
     if (!ft) {
       ft = document.createElement("footer"); ft.id = "thcs-v3-footer";
-      ft.innerHTML = '<div><b>Tiếng Anh THCS (Lớp 6 – Lớp 9)</b> • Hệ Sinh Thái Học Liệu &amp; Luyện Thi AI Miễn Phí</div>' +
-        '<div style="margin-top:6px;"><a href="index.html#about">ℹ Giới thiệu</a> • <a href="index.html#privacy">🔒 Chính sách bảo mật</a> • <a href="mailto:tienganhthcs365@gmail.com">📩 Liên hệ: tienganhthcs365@gmail.com</a></div>';
+      ft.innerHTML = '<div><b>LuyenTiengAnh365.com — Nền Tảng Học &amp; Luyện Thi Tiếng Anh Toàn Diện</b></div>' +
+        '<div style="margin-top:6px;">📞 <b>Hotline / Zalo hỗ trợ:</b> <a href="tel:0961792848" style="color:#0284c7;">0961.79.28.48</a> • <a href="https://zalo.me/0961792848" target="_blank" rel="noopener" style="color:#0068ff;">💬 Mở nhanh Zalo</a></div>' +
+        '<div style="margin-top:6px;"><a href="gioi-thieu.html">ℹ Giới thiệu</a> • <a href="chinh-sach-bao-mat.html">🔒 Chính sách bảo mật</a> • <a href="lien-he.html">📩 Liên hệ</a></div>';
     }
     if (document.body.lastElementChild !== ft) document.body.appendChild(ft);
   }
