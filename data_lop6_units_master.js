@@ -1665,6 +1665,7 @@ window._makeG6Ms = function(id, lbl, uIds, isFY, gOpt) {
           '</div>' +
           '<div style="display:flex;flex-wrap:wrap;gap:6px;">' +
             '<button type="button" class="g6-spk-mini-btn is-mic" onclick="window.startG6SpeechCheck(\'' + safeTarget + '\',\'g6-spk-result\')">🔄 Đọc Lại</button>' +
+            '<button type="button" id="btn-replay-own-tab4" class="g6-spk-mini-btn is-vi" onclick="window.g6ReplayOwnVoice()">🎧 Nghe Lại Giọng Em</button>' +
             '<button type="button" id="btn-pdf-tab4" onclick="openG6PdfReport(\'speaking\')" class="g6-spk-mini-btn" style="background:linear-gradient(180deg,#38bdf8,#0ea5e9);border-bottom-color:#0369a1;">📕 Xuất Phiếu Luyện Nói PDF Gửi Thầy Cô</button>' +
           '</div>' +
         '</div>' +
@@ -1689,6 +1690,16 @@ window._makeG6Ms = function(id, lbl, uIds, isFY, gOpt) {
     return { pct: pct, sc10: Number(sc10), ok: okCnt, near: nearCnt, err: errCnt, bonus: spkBonus };
   };
 
+  window.g6LastRecordedUrl = null;
+  window.g6ReplayOwnVoice = function() {
+    var status = document.getElementById('g6-spk-status');
+    if (!window.g6LastRecordedUrl) {
+      if (status) status.innerHTML = 'ℹ️ Chưa có bản ghi giọng em. Hãy bấm <b>🎤 Nói</b> trên thiết bị có Micro để ghi &amp; nghe lại nhé!';
+      return;
+    }
+    try { new Audio(window.g6LastRecordedUrl).play(); } catch (e) {}
+  };
+
   window.startG6SpeechCheck = function(targetTxt, outId) {
     window.stopG6Audio();
     var SR = window.SpeechRecognition || window.webkitSpeechRecognition;
@@ -1697,11 +1708,29 @@ window._makeG6Ms = function(id, lbl, uIds, isFY, gOpt) {
       if (status) status.innerHTML = '⚠️ Trình duyệt hiện tại chưa hỗ trợ Micro. Em hãy mở bằng Chrome hoặc Edge để thu âm trực tiếp!';
       return;
     }
+    var mrActive = null;
+    if (navigator.mediaDevices && navigator.mediaDevices.getUserMedia && typeof MediaRecorder !== 'undefined') {
+      var chunks = [];
+      navigator.mediaDevices.getUserMedia({ audio: true }).then(function(stream) {
+        var mr = new MediaRecorder(stream);
+        mrActive = mr;
+        mr.ondataavailable = function(ev) { if (ev.data && ev.data.size > 0) chunks.push(ev.data); };
+        mr.onstop = function() {
+          try {
+            window.g6LastRecordedUrl = URL.createObjectURL(new Blob(chunks, { type: 'audio/webm' }));
+            stream.getTracks().forEach(function(tr) { tr.stop(); });
+          } catch (e) {}
+        };
+        mr.start();
+        setTimeout(function() { try { if (mr.state === 'recording') mr.stop(); } catch (e) {} }, 5000);
+      }).catch(function() {});
+    }
     var rec = new SR();
     rec.lang = 'en-US';
     rec.interimResults = false;
     if (status) status.innerHTML = '🎙️ AI đang nghe... Em hãy đọc to, rõ ràng nhé!';
     rec.onresult = function(e) {
+      try { if (mrActive && mrActive.state === 'recording') mrActive.stop(); } catch (err) {}
       var said = (e.results[0][0].transcript || '').trim();
       if (status) status.innerHTML = '✅ AI đã chấm xong bài nói của em!';
       if (outId === 'g6-free-transcript') {
@@ -1712,6 +1741,7 @@ window._makeG6Ms = function(id, lbl, uIds, isFY, gOpt) {
       }
     };
     rec.onerror = function() {
+      try { if (mrActive && mrActive.state === 'recording') mrActive.stop(); } catch (err) {}
       if (status) status.innerHTML = '⚠️ Không nghe rõ giọng nói hoặc chưa cấp quyền Micro. Em hãy thử lại nhé!';
     };
     rec.start();
