@@ -149,10 +149,10 @@
 <link rel="canonical" href="https://tienganhthcs.vn/">
 <style id="pdf-print-style">
 @media print {
-  body * { visibility: hidden !important; }
-  #pdf-preview-sheet, #pdf-preview-sheet * { visibility: visible !important; }
-  #pdf-preview-modal { position: static !important; background: #fff !important; padding: 0 !important; display: block !important; }
-  #pdf-preview-sheet { position: absolute !important; left: 0 !important; top: 0 !important; width: 100% !important; max-width: 100% !important; box-shadow: none !important; border: none !important; }
+  body:not(.g6-printing) * { visibility: hidden !important; }
+  body:not(.g6-printing) #pdf-preview-sheet, body:not(.g6-printing) #pdf-preview-sheet * { visibility: visible !important; }
+  body:not(.g6-printing) #pdf-preview-modal { position: static !important; background: #fff !important; padding: 0 !important; display: block !important; }
+  body:not(.g6-printing) #pdf-preview-sheet { position: absolute !important; left: 0 !important; top: 0 !important; width: 100% !important; max-width: 100% !important; box-shadow: none !important; border: none !important; }
   .no-print-pdf, .spk { display: none !important; }
   * { -webkit-print-color-adjust: exact !important; print-color-adjust: exact !important; }
 }
@@ -2098,6 +2098,6 @@ document.addEventListener('click', function(ev){
 <script src="data_hk1_lop6_14de.js?v=49"></script>
 <script src="data_kho_de_tong_hop.js?v=50"></script>
 <script src="kho_de_renderer.js?v=52"></script>
-<script src="data_lop6_units_master.js?v=59"></script>
+<script src="data_lop6_units_master.js?v=60"></script>
 </body>
 </html>
