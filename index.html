@@ -169,6 +169,12 @@
     .h-term-btn, .h-mode-btn, #mode-bar button { white-space: nowrap !important; padding: 8px 6px !important; font-size: 12.5px !important; }
   }
   @media (max-width: 600px) {
+    html, body { max-width: 100vw !important; overflow-x: hidden !important; }
+    .wrap { width: 100% !important; max-width: 100% !important; padding: 0 6px !important; }
+    body #top-event-banner { display: block !important; flex-wrap: wrap !important; text-align: center !important; line-height: 1.45 !important; font-size: 11.5px !important; padding: 7px 8px !important; }
+    body #top-event-banner button { display: inline-block !important; margin: 4px 0 0 4px !important; }
+    body #book-bar, body #grade-bar { width: 100% !important; min-width: 0 !important; }
+    body #book-bar button, body #grade-bar button { white-space: normal !important; min-width: 0 !important; font-size: 11px !important; padding: 7px 3px !important; line-height: 1.2 !important; }
     #thcs-main-header { padding: 8px 10px; }
     #thcs-main-header h1 { font-size: 17px !important; }
     #thcs-main-header p { font-size: 11.5px !important; }
@@ -505,7 +511,46 @@ const shuf = a => [...a].sort(() => Math.random() - 0.5);
 if (!DB[curBook]) curBook = 'Global Success'; if (!DB[curBook][curGrade]) curGrade = 6;
 const getPool = () => DB[curBook][curGrade].map(x => ({unit:x[0], word:x[1], vi:x[2], emo:x[3], sen:x[4]}));
 
-function addScore(pts){ totalScore += pts; localStorage.setItem('tath365_score', totalScore); document.querySelectorAll('.tot-sc').forEach(e => e.textContent = totalScore); if(pts > 0) syncCloudScore(pts); }
+function addScore(pts){ totalScore += pts; localStorage.setItem('tath365_score', totalScore); localStorage.setItem('thcs_points', totalScore); localStorage.setItem('total_points', totalScore); document.querySelectorAll('.tot-sc').forEach(e => e.textContent = totalScore); if(pts > 0) syncCloudScore(pts); }
+window.awardThcsPoints = function(pts, reason){
+  pts = parseInt(pts, 10) || 0;
+  if(pts <= 0) return;
+  addScore(pts);
+  if(typeof window._g6RenderBadgeStrip === 'function') window._g6RenderBadgeStrip();
+  try{
+    const rb = document.getElementById('rank-badge-strip');
+    if(rb){
+      const streak = parseInt(localStorage.getItem('thcs_streak_days') || '0', 10) || 0;
+      const bonus = parseInt(localStorage.getItem('thcs_daily_bonus_pts') || '0', 10) || 0;
+      const dp = totalScore + bonus;
+      const rk = dp >= 500 ? { r: '👑 Quán Quân Tiếng Anh THCS', n: 'Đỉnh cao tối đa!' }
+        : (dp >= 200 ? { r: '🎯 Cao Thủ Luyện Thi Vào 10', n: 'Còn ' + (500 - dp) + 'đ lên Quán Quân' }
+        : (dp >= 50 ? { r: '⚡ Chiến Binh Ngữ Pháp', n: 'Còn ' + (200 - dp) + 'đ lên Cao Thủ' }
+        : { r: '🌱 Tân Binh Tiếng Anh THCS', n: 'Còn ' + (50 - dp) + 'đ lên Chiến Binh' }));
+      rb.innerHTML = '<div style="display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:8px;">' +
+        '<div><span style="font-weight:800;color:#7e22ce;font-size:14.5px;">' + rk.r + '</span> <span style="font-size:12.5px;color:#64748b;">(' + dp + 'đ • ' + rk.n + ')</span></div>' +
+        '<div style="display:flex;gap:5px;flex-wrap:wrap;font-size:12px;font-weight:700;">' +
+          '<span style="background:#fef3c7;color:#92400e;padding:3px 8px;border-radius:99px;opacity:' + (dp >= 10 ? 1 : 0.4) + ';">🏅 Khởi Đầu</span>' +
+          '<span style="background:#dcfce7;color:#166534;padding:3px 8px;border-radius:99px;opacity:' + (dp >= 50 ? 1 : 0.4) + ';">⚡ Chiến Binh</span>' +
+          '<span style="background:#fee2e2;color:#991b1b;padding:3px 8px;border-radius:99px;opacity:' + (streak >= 1 ? 1 : 0.4) + ';">🔥 Chuỗi ' + streak + ' Ngày</span>' +
+          '<span style="background:#e0f2fe;color:#075985;padding:3px 8px;border-radius:99px;opacity:' + (dp >= 200 ? 1 : 0.4) + ';">👑 Cao Thủ 10</span>' +
+        '</div></div>';
+    }
+  }catch(e){}
+  try{
+    let toast = document.getElementById('thcs-pts-toast');
+    if(!toast){
+      toast = document.createElement('div');
+      toast.id = 'thcs-pts-toast';
+      toast.style.cssText = 'position:fixed;bottom:18px;right:18px;background:#15803d;color:#fff;padding:10px 16px;border-radius:12px;font-weight:800;font-size:13.5px;box-shadow:0 4px 14px rgba(0,0,0,0.25);z-index:10100;max-width:90vw;';
+      document.body.appendChild(toast);
+    }
+    toast.textContent = '🎉 +' + pts + ' điểm Đua Top (' + (reason || 'Luyện tập') + ') • Tổng: ' + totalScore + 'đ';
+    toast.style.display = 'block';
+    clearTimeout(window._toastTmr);
+    window._toastTmr = setTimeout(function(){ toast.style.display = 'none'; }, 3800);
+  }catch(e){}
+};
 addScore(0);
 
 const decks = {}, lastUsed = {};
@@ -521,18 +566,27 @@ function drawUnique(mode){
 }
 
 function setBook(b, el){ curBook = b; document.querySelectorAll('#book-bar .btn').forEach(x => x.classList.remove('active')); el.classList.add('active'); refreshTab(); }
-function setGrade(g, el){ curGrade = g; document.querySelectorAll('#grade-bar .btn').forEach(x => x.classList.remove('active')); el.classList.add('active'); refreshTab(); }
+function setGrade(g, el){ curGrade = g; document.querySelectorAll('#grade-bar .btn').forEach(x => x.classList.remove('active')); el.classList.add('active'); refreshTab(); if(typeof window.syncG6Visibility === 'function') window.syncG6Visibility(); }
 function refreshTab(){
   const s1Lbl = document.getElementById('step1-grade-label');
   if(s1Lbl) s1Lbl.style.display = (curTab === 'exam') ? 'block' : 'none';
   const hUi = document.getElementById('exam-hierarchy-ui');
-  if(hUi) hUi.style.display = (curTab === 'exam') ? 'block' : 'none';
+  if(hUi){
+    if(curTab === 'exam' && String(curGrade) !== '6') hUi.style.removeProperty('display');
+    else hUi.style.setProperty('display', 'none', 'important');
+  }
+  const secEx = document.getElementById('sec-exam');
+  if(secEx && curTab === 'exam'){
+    if(String(curGrade) === '6') secEx.style.setProperty('display', 'none', 'important');
+    else secEx.style.display = 'block';
+  }
     if(curTab === 'exam'){ if(typeof reloadCurrentExamSet === 'function') reloadCurrentExamSet(); else loadPreset(0, document.getElementById('m-p0')); }
   else if(curTab === 'fc') nextFc();
   else if(curTab === 'sq') nextSq();
   else if(curTab === 'mm') nextMm();
   else if(curTab === 'puz') nxtPuz();
   else if(curTab === 'bdg') renderBadges();
+  if(typeof window.syncG6Visibility === 'function') window.syncG6Visibility();
 }
 
 function spk(t,r=0.95){
@@ -848,8 +902,19 @@ function grade(){
       document.getElementById('x_' + id).style.display = 'block';
     });
   });
-  addScore(ok * 5); if(typeof submitScoreToTeacherSheet === "function") submitScoreToTeacherSheet(ok, tot); const sb = document.getElementById('sbox'); sb.style.display = 'block';
-  document.getElementById('stxt').textContent = '🎉 Bé đạt ' + ((ok/tot)*10).toFixed(1) + ' / 10 điểm (+' + (ok*5) + ' điểm tích lũy)!';
+  const sc10 = tot > 0 ? Number(((ok/tot)*10).toFixed(2)) : 0;
+  let earnedPts = ok * 5;
+  let badgeMsg = '';
+  if(String(curGrade) === '6'){
+    earnedPts = sc10 >= 8.5 ? 50 : (sc10 >= 7.0 ? 25 : (sc10 >= 5.0 ? 10 : 0));
+    if(earnedPts > 0 && typeof window.awardThcsPoints === 'function') window.awardThcsPoints(earnedPts, 'Đề Lớp 6');
+    else addScore(earnedPts);
+    if(sc10 >= 8.5) badgeMsg = ' 🎖️ Mở khóa Huy Hiệu Thành Thạo!';
+  } else {
+    addScore(earnedPts);
+  }
+  if(typeof submitScoreToTeacherSheet === "function") submitScoreToTeacherSheet(ok, tot); const sb = document.getElementById('sbox'); sb.style.display = 'block';
+  document.getElementById('stxt').textContent = '🎉 Bé đạt ' + sc10.toFixed(1) + ' / 10 điểm (+' + earnedPts + ' điểm Đua Top)!' + badgeMsg;
   document.getElementById('smsg').textContent = ok === tot ? "Xuất sắc! Bé làm đúng hết rồi!" : "Xem giải thích màu xanh ở từng câu để ôn tập thêm nhé!";
   sb.scrollIntoView({behavior: 'smooth'});
   window._examLocked = true;
@@ -1633,6 +1698,10 @@ window.reloadCurrentExamSet();
       <h3 style="margin:0;color:#0f766e;font-size:17px;">👩‍🏫 Góc Giáo Viên — Tạo Link Giao Bài</h3>
       <button type="button" onclick="closeTeacherModal()" style="background:#e2e8f0;border:none;border-radius:8px;padding:4px 10px;font-weight:bold;cursor:pointer;">✕</button>
     </div>
+    <div style="background:#fffbeb;border:1.5px solid #f59e0b;border-radius:10px;padding:9px 11px;margin-bottom:12px;display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap;">
+      <div style="font-size:12.5px;color:#92400e;font-weight:700;flex:1;min-width:170px;">✨ Tích chọn Unit 1–12 để giao đề chuẩn Lớp 6 gửi Zalo:</div>
+      <button type="button" id="tc-g6-unit-btn" onclick="closeTeacherModal();if(typeof window.openG6TeacherUnitModal==='function')window.openG6TeacherUnitModal();" style="background:#ff9600;color:#fff;border:none;border-bottom:3px solid #d97706;padding:7px 12px;border-radius:9px;font-weight:800;font-size:12.5px;cursor:pointer;white-space:nowrap;">🧩 Ra Đề Theo Unit (Lớp 6)</button>
+    </div>
     <div style="display:grid;gap:10px;font-size:13.5px;">
       <div>
         <label style="font-weight:bold;display:block;margin-bottom:4px;">1. Nhập Mã Lớp (VD: 6A, 7B, 8A, 9C):</label>
@@ -2025,6 +2094,6 @@ document.addEventListener('click', function(ev){
 <script src="data_hk1_lop6_14de.js?v=49"></script>
 <script src="data_kho_de_tong_hop.js?v=50"></script>
 <script src="kho_de_renderer.js?v=52"></script>
-<script src="data_lop6_units_master.js?v=57"></script>
+<script src="data_lop6_units_master.js?v=58"></script>
 </body>
-    </html
+</html>
