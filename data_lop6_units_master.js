@@ -10,6 +10,223 @@ window.G_UNITS_BY_GRADE = {
 };
 window.curGMasterGrade = '6';
 window._gRoadmapsByGrade = {};
+window._gLoadPromises = {};
+window._gDataSrcMap = {
+  '7': 'data_lop7_units_master.js?v=74',
+  '8': 'data_lop8_units_master.js?v=74',
+  '9': 'data_lop9_units_master.js?v=74',
+  '10': 'data_on_thi_vao_10.js?v=74'
+};
+window._gIsDataReady = function(g) {
+  g = String(g || '6');
+  if (g === '6') return Array.isArray(window.G6_UNITS_12) && window.G6_UNITS_12.length >= 12;
+  if (g === '7') return Array.isArray(window.G7_UNITS_12) && window.G7_UNITS_12.length >= 12;
+  if (g === '8') return Array.isArray(window.G8_UNITS_12) && window.G8_UNITS_12.length >= 12;
+  if (g === '9') return Array.isArray(window.G9_UNITS_12) && window.G9_UNITS_12.length >= 12;
+  if (g === '10') return Array.isArray(window.G10_TRACK_15) && window.G10_TRACK_15.length >= 15;
+  return false;
+};
+window.ensureGradeDataLoaded = function(g, cb) {
+  g = String(g || '6');
+  if (window._gIsDataReady(g)) { if (typeof cb === 'function') cb(); return Promise.resolve(true); }
+  if (window._gLoadPromises[g]) {
+    return window._gLoadPromises[g].then(function() { if (typeof cb === 'function') cb(); return true; });
+  }
+  var srcUrl = window._gDataSrcMap[g];
+  if (!srcUrl) { if (typeof cb === 'function') cb(); return Promise.resolve(false); }
+  var stBody = document.getElementById('g6-stage-body');
+  if (stBody && String(window.curGMasterGrade) !== g) {
+    stBody.innerHTML = '<div style="padding:26px;text-align:center;font-weight:800;color:#0284c7;">⏳ Đang tải nhanh dữ liệu ' + (g === '10' ? 'Ôn Thi Vào 10' : 'Lớp ' + g) + '...</div>';
+  }
+  window._gLoadPromises[g] = new Promise(function(resolve) {
+    var s = document.createElement('script');
+    s.src = srcUrl;
+    s.async = true;
+    s.onload = function() {
+      window.G_UNITS_BY_GRADE['7'] = window.G7_UNITS_12 || window.G_UNITS_BY_GRADE['7'] || [];
+      window.G_UNITS_BY_GRADE['8'] = window.G8_UNITS_12 || window.G_UNITS_BY_GRADE['8'] || [];
+      window.G_UNITS_BY_GRADE['9'] = window.G9_UNITS_12 || window.G_UNITS_BY_GRADE['9'] || [];
+      resolve(true);
+    };
+    s.onerror = function() { resolve(false); };
+    document.head.appendChild(s);
+  });
+  return window._gLoadPromises[g].then(function(ok) { if (typeof cb === 'function') cb(ok); return ok; });
+};
+
+// === Smart Mistake Bank (Wrong MCQs + Red Speaking Words in localStorage) ===
+window._mbKey = 'edtech_mistake_bank_v1';
+window.getMistakeBank = function() {
+  try {
+    var d = JSON.parse(localStorage.getItem(window._mbKey) || '{}');
+    return { qs: Array.isArray(d.qs) ? d.qs : [], words: Array.isArray(d.words) ? d.words : [] };
+  } catch (e) { return { qs: [], words: [] }; }
+};
+window.saveMistakeBank = function(mb) {
+  try { localStorage.setItem(window._mbKey, JSON.stringify({ qs: (mb.qs || []).slice(0, 100), words: (mb.words || []).slice(0, 60) })); } catch (e) {}
+  if (typeof window._edtechUpdateDashboard === 'function') window._edtechUpdateDashboard();
+};
+window.mbAddWrongQ = function(qObj, meta) {
+  if (!qObj || !qObj.q || !Array.isArray(qObj.opts)) return;
+  var mb = window.getMistakeBank();
+  var key = (meta.grade || '') + '|' + qObj.q + '|' + (qObj.opts[0] || '');
+  var ex = mb.qs.find(function(it) { return it.key === key; });
+  if (ex) { ex.count = (ex.count || 1) + 1; ex.ts = Date.now(); }
+  else {
+    mb.qs.unshift({
+      key: key,
+      grade: String(meta.grade || '6'),
+      nodeName: meta.nodeName || '',
+      sec: qObj.sec || '',
+      passage: qObj.passage || '',
+      q: qObj.q,
+      opts: qObj.opts.slice(),
+      ans: qObj.ans,
+      exp: qObj.exp || '',
+      count: 1,
+      ts: Date.now()
+    });
+  }
+  window.saveMistakeBank(mb);
+};
+window.mbAddRedWord = function(word, ipa, meta) {
+  var w = String(word || '').toLowerCase().replace(/[^a-z0-9']/g, '');
+  if (!w || w.length < 2) return;
+  var mb = window.getMistakeBank();
+  var ex = mb.words.find(function(it) { return it.word === w; });
+  if (ex) { ex.count = (ex.count || 1) + 1; ex.ts = Date.now(); }
+  else {
+    mb.words.unshift({ word: w, ipa: ipa || '', grade: String(meta.grade || '6'), nodeName: meta.nodeName || '', count: 1, ts: Date.now() });
+  }
+  window.saveMistakeBank(mb);
+};
+window.mbRemoveQ = function(idx) {
+  var mb = window.getMistakeBank();
+  mb.qs.splice(idx, 1);
+  window.saveMistakeBank(mb);
+  window.openMistakeBankModal(window._mbCurTab || 'q');
+};
+window.mbRemoveWord = function(idx) {
+  var mb = window.getMistakeBank();
+  mb.words.splice(idx, 1);
+  window.saveMistakeBank(mb);
+  window.openMistakeBankModal('w');
+};
+window.mbClearAll = function() {
+  window.saveMistakeBank({ qs: [], words: [] });
+  window.openMistakeBankModal(window._mbCurTab || 'q');
+};
+window.mbCheckQ = function(qi, oi) {
+  var mb = window.getMistakeBank();
+  var item = mb.qs[qi];
+  if (!item) return;
+  item.opts.forEach(function(_, k) {
+    var b = document.getElementById('mbq-' + qi + '-' + k);
+    if (!b) return;
+    b.classList.remove('is-ok', 'is-bad');
+    if (k === item.ans) b.classList.add('is-ok');
+    else if (k === oi) b.classList.add('is-bad');
+  });
+  var ex = document.getElementById('mbe-' + qi);
+  if (ex) ex.style.display = 'block';
+};
+window.openMistakeBankModal = function(tab) {
+  window._mbCurTab = tab || 'q';
+  var m = document.getElementById('edtech-mistake-modal');
+  if (!m) {
+    m = document.createElement('div');
+    m.id = 'edtech-mistake-modal';
+    m.style.cssText = 'position:fixed;inset:0;background:rgba(15,23,42,0.72);z-index:100060;display:flex;align-items:center;justify-content:center;padding:12px;';
+    document.body.appendChild(m);
+  }
+  var mb = window.getMistakeBank();
+  var isQ = window._mbCurTab === 'q';
+  var body = '';
+  if (isQ) {
+    body = mb.qs.length
+      ? mb.qs.map(function(it, qi) {
+          var gLbl = it.grade === '10' ? 'Vào 10' : ('Lớp ' + it.grade);
+          return '<div style="background:#f8fafc;border:1.5px solid #cbd5e1;border-radius:11px;padding:10px;margin-bottom:8px;">' +
+            '<div style="display:flex;justify-content:space-between;align-items:center;gap:6px;margin-bottom:5px;">' +
+              '<span style="font-size:11px;font-weight:800;background:#dbeafe;color:#1d4ed8;padding:2px 7px;border-radius:99px;">' + gLbl + ' • Sai ' + (it.count || 1) + ' lần</span>' +
+              '<button type="button" onclick="window.mbRemoveQ(' + qi + ')" style="background:#22c55e;color:#fff;border:none;border-radius:7px;padding:3px 9px;font-size:11.5px;font-weight:800;cursor:pointer;">✅ Đã nắm vững</button>' +
+            '</div>' +
+            (it.passage ? '<div style="background:#fffbeb;border-left:3px solid #f59e0b;padding:6px 8px;font-size:12px;margin-bottom:6px;">' + it.passage + '</div>' : '') +
+            '<div style="font-weight:800;font-size:13.5px;margin-bottom:6px;">' + (typeof window.formatG6QStem === 'function' ? window.formatG6QStem(it.q) : it.q) + '</div>' +
+            '<div class="g6-opt-grid">' + it.opts.map(function(o, oi) {
+              return '<button type="button" class="g6-opt-btn" id="mbq-' + qi + '-' + oi + '" onclick="window.mbCheckQ(' + qi + ',' + oi + ')">' + o + '</button>';
+            }).join('') + '</div>' +
+            '<div id="mbe-' + qi + '" style="display:none;margin-top:6px;padding:6px 8px;background:#dcfce7;border-left:4px solid #22c55e;border-radius:6px;font-size:12px;font-weight:700;color:#14532d;">💡 ' + (it.exp || '') + '</div>' +
+          '</div>';
+        }).join('')
+      : '<div style="padding:26px;text-align:center;color:#64748b;font-weight:800;">🎉 Tuyệt vời! Chưa có câu hỏi làm sai nào tích lũy.</div>';
+  } else {
+    body = mb.words.length
+      ? '<div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(210px,1fr));gap:8px;">' + mb.words.map(function(it, wi) {
+          return '<div style="background:#fff1f2;border:1.5px solid #fca5a5;border-radius:11px;padding:9px;">' +
+            '<div style="display:flex;justify-content:space-between;align-items:center;">' +
+              '<b style="font-size:16px;color:#b91c1c;">' + it.word + '</b>' +
+              '<span style="font-size:10.5px;font-weight:800;color:#991b1b;">Sai ' + (it.count || 1) + '×</span>' +
+            '</div>' +
+            (it.ipa ? '<div style="font-size:12px;color:#64748b;margin-bottom:5px;">' + it.ipa + '</div>' : '') +
+            '<div style="display:flex;flex-wrap:wrap;gap:4px;margin-top:5px;">' +
+              '<button type="button" class="g6-spk-mini-btn" onclick="window._sayG6(\'' + it.word + '\',0.92)">🔊</button>' +
+              '<button type="button" class="g6-spk-mini-btn is-slow" onclick="window._sayG6(\'' + it.word + '\',0.68)">🐢</button>' +
+              '<button type="button" onclick="window.mbRemoveWord(' + wi + ')" style="background:#22c55e;color:#fff;border:none;border-radius:7px;padding:4px 8px;font-size:11.5px;font-weight:800;cursor:pointer;">✅ Đã chuẩn</button>' +
+            '</div></div>';
+        }).join('') + '</div>'
+      : '<div style="padding:26px;text-align:center;color:#64748b;font-weight:800;">🎉 Xuất sắc! Không có từ phát âm đỏ nào cần ôn lại.</div>';
+  }
+  m.innerHTML =
+    '<div style="background:#fff;max-width:680px;width:100%;max-height:88vh;overflow-y:auto;border-radius:16px;padding:15px;box-shadow:0 16px 40px rgba(0,0,0,0.35);">' +
+      '<div style="display:flex;justify-content:space-between;align-items:center;gap:8px;margin-bottom:10px;">' +
+        '<strong style="font-size:16px;color:#9f1239;">🎯 Kho Ôn Tập Lỗi Sai Cá Nhân (Smart Mistake Bank)</strong>' +
+        '<button type="button" onclick="document.getElementById(\'edtech-mistake-modal\').style.display=\'none\'" style="background:#e2e8f0;border:none;border-radius:8px;padding:5px 11px;font-weight:800;cursor:pointer;">✕</button>' +
+      '</div>' +
+      '<div style="display:flex;flex-wrap:wrap;gap:6px;margin-bottom:10px;justify-content:space-between;align-items:center;">' +
+        '<div style="display:flex;gap:6px;">' +
+          '<button type="button" onclick="window.openMistakeBankModal(\'q\')" style="padding:7px 12px;border-radius:9px;border:2px solid #93c5fd;background:' + (isQ ? '#0ea5e9' : '#fff') + ';color:' + (isQ ? '#fff' : '#0369a1') + ';font-weight:800;font-size:12.5px;cursor:pointer;">📝 Câu sai (' + mb.qs.length + ')</button>' +
+          '<button type="button" onclick="window.openMistakeBankModal(\'w\')" style="padding:7px 12px;border-radius:9px;border:2px solid #fca5a5;background:' + (!isQ ? '#ef4444' : '#fff') + ';color:' + (!isQ ? '#fff' : '#b91c1c') + ';font-weight:800;font-size:12.5px;cursor:pointer;">🎤 Từ đỏ (' + mb.words.length + ')</button>' +
+        '</div>' +
+        ((mb.qs.length || mb.words.length) ? '<button type="button" onclick="window.mbClearAll()" style="background:#fee2e2;color:#b91c1c;border:1px solid #fca5a5;border-radius:8px;padding:5px 10px;font-size:11.5px;font-weight:800;cursor:pointer;">🗑️ Xóa hết</button>' : '') +
+      '</div>' +
+      body +
+    '</div>';
+  m.style.display = 'flex';
+};
+
+// === Auto-Save Exam Draft (survives page refresh during 40-Q mocks!) ===
+window._gDraftKey = function() {
+  var g = String(window.curGMasterGrade || '6');
+  var nd = (window.G6_ROADMAP && window.G6_ROADMAP[window.curG6Node]) || null;
+  if (!nd) return '';
+  return 'edtech_draft_v1_' + g + '_' + nd.id + '_' + (window.curG6SubExam || 0);
+};
+window._gSaveDraft = function() {
+  try {
+    if (window.curG6Graded || Array.isArray(window.curG6RetryIndices)) return;
+    var k = window._gDraftKey();
+    if (!k) return;
+    if (!Object.keys(window.curG6Ans || {}).length) return;
+    localStorage.setItem(k, JSON.stringify({
+      ans: window.curG6Ans,
+      sec: window.g6ExamSec || 900,
+      savedAt: new Date().toLocaleTimeString('vi-VN', { hour: '2-digit', minute: '2-digit' })
+    }));
+  } catch (e) {}
+};
+window._gLoadDraft = function() {
+  try {
+    var k = window._gDraftKey();
+    if (!k) return null;
+    var raw = localStorage.getItem(k);
+    return raw ? JSON.parse(raw) : null;
+  } catch (e) { return null; }
+};
+window._gClearDraft = function() {
+  try { var k = window._gDraftKey(); if (k) localStorage.removeItem(k); } catch (e) {}
+};
+
 
 window._gGetUnits = function(g) {
   var key = String(g || window.curGMasterGrade || '6');
@@ -637,6 +854,10 @@ window._makeG6Ms = function(id, lbl, uIds, isFY, gOpt) {
   window.switchMasterGrade = function(gNum) {
     var g = String(gNum || '6');
     if (['6', '7', '8', '9', '10'].indexOf(g) === -1) return;
+    if (!window._gIsDataReady(g)) {
+      window.ensureGradeDataLoaded(g, function() { window.switchMasterGrade(g); });
+      return;
+    }
     if (window.curGMasterGrade === g && document.getElementById('g6-road-strip') && document.getElementById('g6-road-strip').children.length === window.G6_ROADMAP.length) {
       return;
     }
@@ -653,6 +874,7 @@ window._makeG6Ms = function(id, lbl, uIds, isFY, gOpt) {
     window.G6_ROADMAP = ensureRoadmap(g);
     window.curG6Node = 0;
     window.curG6SubExam = 0;
+    if (typeof window._gClearDraft === 'function') window._gClearDraft();
     window.curG6Ans = {};
     window.curG6Graded = false;
     window.curG6RetryIndices = null;
@@ -852,6 +1074,7 @@ window._makeG6Ms = function(id, lbl, uIds, isFY, gOpt) {
       if (b) b.classList.toggle('is-sel', k === oi);
     });
     g6UpdateExamProgress();
+    if (typeof window._gSaveDraft === 'function') window._gSaveDraft();
   };
 
   window.retryG6WrongQuestions = function() {
@@ -900,12 +1123,18 @@ window._makeG6Ms = function(id, lbl, uIds, isFY, gOpt) {
         else if (window.curG6Ans[qi] === k) b.classList.add('is-bad');
       });
       if (window.curG6Ans[qi] === q.ans) r++;
-      else wrongList.push(qi);
+      else {
+        wrongList.push(qi);
+        if (!isRetry && typeof window.mbAddWrongQ === 'function') {
+          window.mbAddWrongQ(q, { grade: g, nodeName: nd.name });
+        }
+      }
       var e = document.getElementById('g6e-' + qi);
       if (e) e.style.display = 'block';
     });
 
     window.curG6Graded = true;
+    if (!isRetry && typeof window._gClearDraft === 'function') window._gClearDraft();
 
     document.querySelectorAll('.g6-ts-btn').forEach(function(btn) {
       btn.disabled = false;
@@ -1374,7 +1603,7 @@ window._makeG6Ms = function(id, lbl, uIds, isFY, gOpt) {
       var cls = 'g6-w-err', icon = '❌', statusKey = 'err';
       if (bestSim >= 0.85) { cls = 'g6-w-ok'; icon = '✅'; okCnt++; statusKey = 'ok'; }
       else if (bestSim >= 0.55) { cls = 'g6-w-near'; icon = '⚠️'; nearCnt++; statusKey = 'near'; }
-      else { errCnt++; }
+      else { errCnt++; if (panelId !== 'g6-drill-res' && typeof window.mbAddRedWord === 'function') window.mbAddRedWord(rawW, g6FindIpa(cleanW), { grade: window.curGMasterGrade || '6', nodeName: (window.G6_ROADMAP[window.curG6Node]||{}).name || '' }); }
       wordDetails.push({ word: rawW, status: statusKey, simPct: Math.round(bestSim * 100) });
       htmlTokens.push(
         '<button type="button" class="g6-w-tok ' + cls + '" onclick="window.g6OpenWordDrill(\'' + cleanW.replace(/'/g, "\\'") + '\')" title="Bấm để nghe mẫu & luyện sửa từ này">' +
@@ -1677,6 +1906,17 @@ window._makeG6Ms = function(id, lbl, uIds, isFY, gOpt) {
     } else if (window.curG6Tab === 2) {
       var ex = nd.examList[window.curG6SubExam] || nd.examList[0];
       var isRetry = Array.isArray(window.curG6RetryIndices);
+      var draftNotice = '';
+      if (!isRetry && !window.curG6Graded && !Object.keys(window.curG6Ans || {}).length && typeof window._gLoadDraft === 'function') {
+        var dr = window._gLoadDraft();
+        if (dr && dr.ans && Object.keys(dr.ans).length > 0) {
+          window.curG6Ans = Object.assign({}, dr.ans);
+          if (dr.sec && dr.sec > 30) window.g6ExamSec = dr.sec;
+          draftNotice = '<div id="g6-draft-banner" style="background:#dcfce7;border:1.5px solid #22c55e;border-radius:10px;padding:7px 11px;margin-bottom:8px;display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:6px;font-size:12.5px;font-weight:800;color:#14532d;">' +
+            '<span>💾 Đã khôi phục bản nháp (' + Object.keys(dr.ans).length + '/' + ex.questions.length + ' câu • lưu lúc ' + (dr.savedAt || '') + ') — làm tiếp ngay!</span>' +
+            '<button type="button" onclick="window._gClearDraft();window.curG6Ans={};window.renderG6Content();" style="background:#fff;color:#b91c1c;border:1px solid #fca5a5;border-radius:7px;padding:3px 8px;font-size:11.5px;font-weight:800;cursor:pointer;">↺ Xóa nháp</button></div>';
+        }
+      }
       var items = g6GetActiveQuestions();
       var hk1Cnt = ex.questions.filter(function(q) { return q.term === 1; }).length;
       var hk2Cnt = ex.questions.filter(function(q) { return q.term === 2; }).length;
@@ -1777,7 +2017,7 @@ window._makeG6Ms = function(id, lbl, uIds, isFY, gOpt) {
           '<div id="g6e-' + qi + '" style="display:none;margin-top:7px;padding:7px 9px;background:#dcfce7;border-left:4px solid #22c55e;border-radius:7px;font-size:12.8px;color:#14532d;font-weight:700;">💡 ' + (q.exp || '') + '</div></div>';
       }).join('');
 
-      box.innerHTML = top + topOfficialAudio + qH +
+      box.innerHTML = draftNotice + top + topOfficialAudio + qH +
         '<div style="display:flex;flex-wrap:wrap;align-items:center;gap:10px;margin-top:10px;">' +
           '<button type="button" id="btn-grade-g6" onclick="gradeG6Node()"' + (window.curG6Graded ? ' disabled style="background:#64748b;color:#fff;border:none;border-bottom:4px solid #475569;padding:11px 20px;border-radius:13px;font-weight:800;font-size:14.5px;cursor:not-allowed;"' : ' style="background:linear-gradient(180deg,#4ade80,#22c55e);color:#fff;border:none;border-bottom:4px solid #15803d;padding:11px 20px;border-radius:13px;font-weight:800;font-size:14.5px;cursor:pointer;box-shadow:0 4px 12px rgba(34,197,94,0.3);"') + '>' + (window.curG6Graded ? '🔒 Đã Nộp Bài (Bấm Tạo Mã Đề Mới để làm lại)' : '✅ Nộp Bài &amp; Tính Điểm Đua Top') + '</button>' +
           '<div id="g6-grade-msg" style="font-weight:800;font-size:13.8px;color:#15803d;"></div>' +
@@ -2087,6 +2327,11 @@ window._makeG6Ms = function(id, lbl, uIds, isFY, gOpt) {
     });
     var listBox = document.getElementById('g6-tc-unit-list');
     if (!listBox) return;
+    if (!window._gIsDataReady(g)) {
+      listBox.innerHTML = '<div style="grid-column:1/-1;padding:12px;text-align:center;font-weight:800;color:#0284c7;">⏳ Đang tải danh sách ' + (g === '10' ? 'Ôn Thi Vào 10' : 'Lớp ' + g) + '...</div>';
+      window.ensureGradeDataLoaded(g, function() { window.tcSelectGrade(g); });
+      return;
+    }
     var units = (g === '10' && Array.isArray(window.G10_TRACK_15)) ? window.G10_TRACK_15 : window._gGetUnits(g);
     listBox.innerHTML = units.map(function(u, idx) {
       var tm = (g === '10') ? (u.isMock ? '2' : '1') : u.term;
@@ -2230,8 +2475,11 @@ window._makeG6Ms = function(id, lbl, uIds, isFY, gOpt) {
     } else if (typeof curGrade !== 'undefined' && ['6', '7', '8', '9'].indexOf(String(curGrade)) !== -1) {
       initG = String(curGrade);
     }
-    window.curGMasterGrade = initG;
-    window.G6_ROADMAP = ensureRoadmap(initG);
+    window.curGMasterGrade = window._gIsDataReady(initG) ? initG : '6';
+    window.G6_ROADMAP = ensureRoadmap(window.curGMasterGrade);
+    if (initG !== '6' && !window._gIsDataReady(initG)) {
+      window.ensureGradeDataLoaded(initG, function() { window.switchMasterGrade(initG); });
+    }
 
     var host = document.createElement('div');
     host.id = 'g6-roadmap-box';
@@ -2365,6 +2613,11 @@ window._edtechUpdateDashboard = function() {
   if (txt) txt.innerHTML = '📊 <b>' + trackLbl + ':</b> Đã chinh phục <b>' + doneCnt + '/' + total + '</b> chặng • Điểm TB: <b>' + avg + 'đ</b>';
   if (fill) fill.style.width = pct + '%';
   if (badge) badge.textContent = pct + '%';
+  var mbEl = document.getElementById('edtech-mb-cnt');
+  if (mbEl && typeof window.getMistakeBank === 'function') {
+    var mb = window.getMistakeBank();
+    mbEl.textContent = (mb.qs.length + mb.words.length);
+  }
 };
 
 window._edtechUpdateChrome = function() {
@@ -2436,7 +2689,7 @@ window.edtechInjectProUI = function() {
     'body.edtech-dark .g6-node-btn:not(.is-active) { background:#1e293b !important; color:#e2e8f0 !important; border-color:#475569 !important; border-bottom-color:#0f172a !important; }',
     'body.edtech-dark #g6-stage-body div[style*="background:#fff"], body.edtech-dark #g6-stage-body div[style*="background:#f8fafc"], body.edtech-dark #g6-stage-body div[style*="background:#f0f9ff"], body.edtech-dark .g6-opt-btn:not(.is-sel):not(.is-ok):not(.is-bad), body.edtech-dark .g6-po-box, body.edtech-dark .g6-tc-chk-lbl { background:#1e293b !important; color:#f1f5f9 !important; border-color:#475569 !important; }',
     'body.edtech-dark .g6-po-lbl { color:#a5b4fc !important; }',
-    'body.edtech-dark #g6-tc-modal > div, body.edtech-dark #g6-pdf-sheet { background:#1e293b !important; color:#f1f5f9 !important; }',
+    'body.edtech-dark #g6-tc-modal > div, body.edtech-dark #edtech-mistake-modal > div, body.edtech-dark #g6-pdf-sheet { background:#1e293b !important; color:#f1f5f9 !important; }',
     'body.edtech-dark #g6-stage-body [style*="color:#0f172a"], body.edtech-dark #g6-stage-body [style*="color:#334155"], body.edtech-dark #g6-stage-body [style*="color:#475569"] { color:#e2e8f0 !important; }',
     'body.edtech-dark #g6-stage-body [style*="color:#0369a1"], body.edtech-dark #g6-master-title { color:#38bdf8 !important; }',
     'body.edtech-dark #g6-stage-body [style*="color:#5b21b6"] { color:#c4b5fd !important; }',
@@ -2495,7 +2748,10 @@ window.edtechInjectProUI = function() {
           '</div>' +
           '<div id="edtech-dash-track"><div id="edtech-dash-fill"></div></div>' +
         '</div>' +
-        '<button type="button" id="edtech-continue-btn" class="et-btn-3d" onclick="window.edtechContinueLearning()">▶️ Tiếp Tục Bài Đang Học</button>' +
+        '<div style="display:flex;flex-wrap:wrap;gap:6px;align-items:center;">' +
+          '<button type="button" id="edtech-mistake-btn" class="et-btn-3d" onclick="window.openMistakeBankModal(\'q\')" style="background:linear-gradient(180deg,#fb7185,#e11d48);color:#fff;border:none;border-bottom:4px solid #9f1239;padding:9px 13px;min-height:42px;border-radius:12px;font-weight:800;font-size:12.5px;cursor:pointer;white-space:nowrap;">🎯 Lỗi Sai Tích Lũy (<span id="edtech-mb-cnt">0</span>)</button>' +
+          '<button type="button" id="edtech-continue-btn" class="et-btn-3d" onclick="window.edtechContinueLearning()">▶️ Tiếp Tục Bài Đang Học</button>' +
+        '</div>' +
       '</div>';
     road.parentNode.insertBefore(hero, road);
   }
