@@ -570,18 +570,19 @@ function drawUnique(mode){
 }
 
 function setBook(b, el){ curBook = b; document.querySelectorAll('#book-bar .btn').forEach(x => x.classList.remove('active')); el.classList.add('active'); refreshTab(); }
-function setGrade(g, el){ curGrade = g; document.querySelectorAll('#grade-bar .btn').forEach(x => x.classList.remove('active')); el.classList.add('active'); refreshTab(); if(typeof window.syncG6Visibility === 'function') window.syncG6Visibility(); }
+function setGrade(g, el){ curGrade = g; document.querySelectorAll('#grade-bar .btn').forEach(x => x.classList.remove('active')); el.classList.add('active'); refreshTab(); if(typeof window.switchMasterGrade === 'function' && ['6','7','8','9'].includes(String(g))) window.switchMasterGrade(String(g)); if(typeof window.syncG6Visibility === 'function') window.syncG6Visibility(); }
 function refreshTab(){
   const s1Lbl = document.getElementById('step1-grade-label');
   if(s1Lbl) s1Lbl.style.display = (curTab === 'exam') ? 'block' : 'none';
+  const isMasterG = ['6','7','8','9'].includes(String(curGrade));
   const hUi = document.getElementById('exam-hierarchy-ui');
   if(hUi){
-    if(curTab === 'exam' && String(curGrade) !== '6') hUi.style.removeProperty('display');
+    if(curTab === 'exam' && !isMasterG) hUi.style.removeProperty('display');
     else hUi.style.setProperty('display', 'none', 'important');
   }
   const secEx = document.getElementById('sec-exam');
   if(secEx && curTab === 'exam'){
-    if(String(curGrade) === '6') secEx.style.setProperty('display', 'none', 'important');
+    if(isMasterG) secEx.style.setProperty('display', 'none', 'important');
     else secEx.style.display = 'block';
   }
     if(curTab === 'exam'){ if(typeof reloadCurrentExamSet === 'function') reloadCurrentExamSet(); else loadPreset(0, document.getElementById('m-p0')); }
@@ -909,9 +910,9 @@ function grade(){
   const sc10 = tot > 0 ? Number(((ok/tot)*10).toFixed(2)) : 0;
   let earnedPts = ok * 5;
   let badgeMsg = '';
-  if(String(curGrade) === '6'){
+  if(['6','7','8','9'].includes(String(curGrade))){
     earnedPts = sc10 >= 8.5 ? 50 : (sc10 >= 7.0 ? 25 : (sc10 >= 5.0 ? 10 : 0));
-    if(earnedPts > 0 && typeof window.awardThcsPoints === 'function') window.awardThcsPoints(earnedPts, 'Đề Lớp 6');
+    if(earnedPts > 0 && typeof window.awardThcsPoints === 'function') window.awardThcsPoints(earnedPts, 'Đề Lớp ' + curGrade);
     else addScore(earnedPts);
     if(sc10 >= 8.5) badgeMsg = ' 🎖️ Mở khóa Huy Hiệu Thành Thạo!';
   } else {
@@ -1703,8 +1704,8 @@ window.reloadCurrentExamSet();
       <button type="button" onclick="closeTeacherModal()" style="background:#e2e8f0;border:none;border-radius:8px;padding:4px 10px;font-weight:bold;cursor:pointer;">✕</button>
     </div>
     <div style="background:#fffbeb;border:1.5px solid #f59e0b;border-radius:10px;padding:9px 11px;margin-bottom:12px;display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap;">
-      <div style="font-size:12.5px;color:#92400e;font-weight:700;flex:1;min-width:170px;">✨ Tích chọn Unit 1–12 để giao đề chuẩn Lớp 6 gửi Zalo:</div>
-      <button type="button" id="tc-g6-unit-btn" onclick="closeTeacherModal();if(typeof window.openG6TeacherUnitModal==='function')window.openG6TeacherUnitModal();" style="background:#ff9600;color:#fff;border:none;border-bottom:3px solid #d97706;padding:7px 12px;border-radius:9px;font-weight:800;font-size:12.5px;cursor:pointer;white-space:nowrap;">🧩 Ra Đề Theo Unit (Lớp 6)</button>
+      <div style="font-size:12.5px;color:#92400e;font-weight:700;flex:1;min-width:170px;">✨ Tích chọn Unit 1–12 để giao đề chuẩn Lớp 6–9 (Link Zalo, PDF A4, Word):</div>
+      <button type="button" id="tc-g6-unit-btn" onclick="closeTeacherModal();if(typeof window.openG6TeacherUnitModal==='function')window.openG6TeacherUnitModal();" style="background:#ff9600;color:#fff;border:none;border-bottom:3px solid #d97706;padding:7px 12px;border-radius:9px;font-weight:800;font-size:12.5px;cursor:pointer;white-space:nowrap;">🧩 Ra Đề Theo Unit (Lớp 6–7–8–9)</button>
     </div>
     <div style="display:grid;gap:10px;font-size:13.5px;">
       <div>
@@ -2098,6 +2099,9 @@ document.addEventListener('click', function(ev){
 <script src="data_hk1_lop6_14de.js?v=49"></script>
 <script src="data_kho_de_tong_hop.js?v=50"></script>
 <script src="kho_de_renderer.js?v=52"></script>
-<script src="data_lop6_units_master.js?v=62"></script>
+<script src="data_lop7_units_master.js?v=63"></script>
+<script src="data_lop8_units_master.js?v=63"></script>
+<script src="data_lop9_units_master.js?v=63"></script>
+<script src="data_lop6_units_master.js?v=65"></script>
 </body>
 </html>
