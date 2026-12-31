@@ -2,72 +2,98 @@
   window.curUniIdx = 0;
   var curChoices = {};
 
-  function getCurGradeKey() {
+  function getCurGradeNum() {
     var activeG = document.querySelector('[onclick*="setGrade"].active, [onclick*="selectGrade"].active');
     if (activeG) {
       var m = activeG.textContent.match(/[6-9]/);
-      if (m) return 'Lop_' + m[0];
+      if (m) return m[0];
     }
-    var g = (typeof curGrade !== 'undefined') ? String(curGrade) : '6';
-    return 'Lop_' + g;
+    return (typeof curGrade !== 'undefined') ? String(curGrade) : '6';
   }
 
   function getCurTermKey() {
+    var activeT = document.querySelector('.h-term-btn.active');
+    if (activeT) {
+      var txt = activeT.textContent || '';
+      if (txt.indexOf('Học Kỳ 2') !== -1) return 'HK2';
+      if (txt.indexOf('Cả Năm') !== -1) return 'ALL';
+      return 'HK1';
+    }
     var t = (typeof curExamTerm !== 'undefined') ? String(curExamTerm) : '1';
     if (t === '2' || t === 'HK2') return 'HK2';
     if (t === 'all' || t === 'ALL' || t === '3') return 'ALL';
     return 'HK1';
   }
 
-  function getOfficialList() {
-    var gKey = getCurGradeKey(), tKey = getCurTermKey(), out = [];
-    function pushTerm(hk) {
-      if (gKey === 'Lop_6' && hk === 'HK1' && Array.isArray(window.ALL_HK1_LOP6_14)) {
-        out = out.concat(window.ALL_HK1_LOP6_14);
-      }
-      if (window.KHO_DE_CUSTOM && window.KHO_DE_CUSTOM[gKey] && Array.isArray(window.KHO_DE_CUSTOM[gKey][hk])) {
-        out = out.concat(window.KHO_DE_CUSTOM[gKey][hk]);
-      }
+  function getTermExams(gKey, hk) {
+    var out = [];
+    if (gKey === 'Lop_6' && hk === 'HK1' && Array.isArray(window.ALL_HK1_LOP6_14)) {
+      out = out.concat(window.ALL_HK1_LOP6_14);
     }
-    if (tKey === 'ALL') { pushTerm('HK1'); pushTerm('HK2'); }
-    else { pushTerm(tKey); }
+    if (window.KHO_DE_CUSTOM && window.KHO_DE_CUSTOM[gKey] && Array.isArray(window.KHO_DE_CUSTOM[gKey][hk])) {
+      out = out.concat(window.KHO_DE_CUSTOM[gKey][hk]);
+    }
     return out;
+  }
+
+  function buildHk2FallbackQs(gNum, seed) {
+    var rows = (typeof DB !== 'undefined' && DB['Global Success'] && DB['Global Success'][gNum]) ? DB['Global Success'][gNum] : [];
+    var hk2Rows = rows.filter(function(r) { return /Unit\s*(7|8|9|10|11|12)\b/i.test(r[0] || ''); });
+    if (!hk2Rows.length) hk2Rows = rows.slice(Math.floor(rows.length / 2));
+    var qs = [];
+    for (var i = 0; i < 14 && hk2Rows.length >= 4; i++) {
+      var idx = (seed * 5 + i * 3) % hk2Rows.length;
+      var item = hk2Rows[idx];
+      var opts = [item[2], hk2Rows[(idx + 1) % hk2Rows.length][2], hk2Rows[(idx + 2) % hk2Rows.length][2], hk2Rows[(idx + 3) % hk2Rows.length][2]].sort();
+      qs.push({
+        q: "[HK2 - " + item[0] + "] Choose the correct meaning of '<b>" + item[1] + "</b>':",
+        opts: opts.map(function(o, k) { return String.fromCharCode(65 + k) + ". " + o; }),
+        ans: opts.indexOf(item[2]),
+        exp: "Từ vựng Học Kỳ 2 (" + item[0] + "): '" + item[1] + "' = '" + item[2] + "'."
+      });
+    }
+    return qs;
+  }
+
+  function getOfficialList() {
+    var gNum = getCurGradeNum(), gKey = 'Lop_' + gNum, tKey = getCurTermKey();
+    if (tKey !== 'ALL') return getTermExams(gKey, tKey);
+
+    var hk1List = getTermExams(gKey, 'HK1');
+    var hk2List = getTermExams(gKey, 'HK2');
+    var count = Math.max(hk1List.length, hk2List.length);
+    if (!count) return [];
+
+    var mixedList = [];
+    for (var i = 0; i < count; i++) {
+      var ex1 = hk1List.length ? hk1List[i % hk1List.length] : null;
+      var ex2 = hk2List.length ? hk2List[i % hk2List.length] : null;
+      var q1Pool = ex1 ? ex1.questions.slice(0, 6) : [];
+      var q2Pool = ex2 ? ex2.questions.slice(0, 14) : buildHk2FallbackQs(gNum, i + 1);
+      mixedList.push({
+        title: "Đề Tổng Hợp Cả Năm Số " + (i + 1) + " — Lớp " + gNum + " (Phối trộn 30% HK1 + 70% HK2)",
+        audio: (ex2 && ex2.audio) ? ex2.audio : (ex1 ? ex1.audio : ""),
+        questions: q1Pool.concat(q2Pool)
+      });
+    }
+    return mixedList;
   }
 
   function speakTapescript(txt, rate) {
     if (!txt || !('speechSynthesis' in window)) return;
     window.speechSynthesis.cancel();
-    var voices = window.speechSynthesis.getVoices().filter(function(v) { return /^en/i.test(v.lang); });
-    var fem = voices.find(function(v) { return /female|zira|aria|jenny|samantha|google us english/i.test(v.name); }) || voices[0];
-    var male = voices.find(function(v) { return /male|david|mark|guy|daniel/i.test(v.name) && v !== fem; }) || voices[1] || fem;
-    var turns = String(txt).split(/(?=\b(?:Linh|Tom|Paul|Khoa|Mai|Kevin|Linda|Nga|Travel Agent)\s*:)/g).map(function(s) { return s.trim(); }).filter(Boolean);
-    var i = 0;
-    function next() {
-      if (i >= turns.length) return;
-      var line = turns[i];
-      var isM = /^(Tom|Paul|Khoa|Kevin)\s*:/i.test(line);
-      var clean = line.replace(/^[A-Za-z\s]+:\s*/, '');
-      var u = new SpeechSynthesisUtterance(clean);
-      u.lang = 'en-US'; u.rate = rate || 0.9; u.pitch = isM ? 0.88 : 1.12;
-      if (isM && male) u.voice = male; else if (!isM && fem) u.voice = fem;
-      u.onend = function() { i++; setTimeout(next, 240); };
-      window._u = u;
-      window.speechSynthesis.speak(u);
-    }
-    next();
+    var u = new SpeechSynthesisUtterance(String(txt));
+    u.lang = 'en-US'; u.rate = rate || 0.9; window._u = u;
+    window.speechSynthesis.speak(u);
   }
 
   function findInnerExamBox() {
     var all = Array.prototype.slice.call(document.querySelectorAll('div'));
-    // Duyet nguoc tu trong ra ngoai de chi lay dung the chua bai tap cu, tuyet doi khong cham khung cha
     for (var i = all.length - 1; i >= 0; i--) {
       var el = all[i];
-      if (el.closest('#unified-exam-bar')) continue;
-      if (el.querySelector('.h-term-btn') || el.querySelector('#prof-bar')) continue;
+      if (el.closest('#unified-exam-bar') || el.querySelector('.h-term-btn') || el.querySelector('#prof-bar')) continue;
       var txt = el.innerText || '';
-      if (txt.indexOf('Exercise 1:') !== -1 && txt.indexOf('Exercise 2:') !== -1 && txt.length < 15000) {
-        return el;
-      }
+      if (txt.indexOf('Exercise 1:') !== -1 && txt.indexOf('Exercise 2:') !== -1 && txt.length < 15000) return el;
     }
     return null;
   }
@@ -76,7 +102,7 @@
     document.querySelectorAll('div').forEach(function(el) {
       if (el.closest('#unified-exam-bar') || el.querySelector('.h-term-btn')) return;
       var t = (el.textContent || '').trim();
-      if (/^Vòng\s*\d+\s*•\s*Đề\s*số\s*\d+\s*\/\s*\d+/.test(t) && el.children.length <= 4) {
+      if (t.indexOf('Vòng 1 • Đề số') === 0 && t.length < 180) {
         el.style.setProperty('display', 'none', 'important');
       }
     });
@@ -84,7 +110,9 @@
 
   window.jumpUnifiedExam = function(newIdx) {
     var offList = getOfficialList();
-    var totalCount = offList.length + 21;
+    var tKey = getCurTermKey();
+    var legacyTotal = (tKey === 'ALL') ? 41 : (tKey === 'HK2' ? 20 : 21);
+    var totalCount = offList.length + legacyTotal;
     if (newIdx < 0) newIdx = 0;
     if (newIdx >= totalCount) newIdx = totalCount - 1;
     window.curUniIdx = newIdx;
@@ -173,9 +201,8 @@
   };
 
   function initUnifiedNav() {
-    ['hk1-g6-official-box', 'kho-de-master-box'].forEach(function(id) {
-      var old = document.getElementById(id); if (old) old.remove();
-    });
+    var old14 = document.getElementById('hk1-g6-official-box');
+    if (old14) old14.remove();
     if (document.getElementById('unified-exam-bar')) return;
 
     var termBtn = document.querySelector('.h-term-btn');
