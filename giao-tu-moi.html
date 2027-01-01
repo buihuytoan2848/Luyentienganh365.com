@@ -31,6 +31,9 @@
   .opt-btn { display: block; width: 100%; text-align: left; padding: 8px 12px; margin: 5px 0; border: 1.5px solid #cbd5e1; border-radius: 8px; background: #fff; font-weight: 700; cursor: pointer; }
   @media print { body * { visibility: hidden !important; } #pdf-report-sheet, #pdf-report-sheet * { visibility: visible !important; } #pdf-report-sheet { position: fixed; left: 0; top: 0; width: 100%; background: #fff !important; } .no-print { display: none !important; } }
 </style>
+<script src="https://cdn.jsdelivr.net/npm/html2canvas@1.4.1/dist/html2canvas.min.js" defer></script>
+<script src="https://cdn.jsdelivr.net/npm/jspdf@2.5.1/dist/jspdf.umd.min.js" defer></script>
+<script src="pdf_zalo_1tap.js?v=1" defer></script>
 </head>
 <body>
 <div id="app-nav"></div>
@@ -291,7 +294,10 @@ function submitWholeExam() {
     '<div>Học sinh: <b>'+stName+'</b> • Lớp: <b>'+curPkg.cls+'</b> • Đề: <b>'+curPkg.title+'</b></div></div>' +
     '<div style="margin-bottom:8px;font-weight:800;color:#065f46;">🧩 Ghép chữ: '+tileOk+'/'+total+' • 🎤 Đọc AI TB: '+avgSp+'/10 • ✍️ Đặt câu: '+sentOk+'/'+total+' • 📦 Điền câu: '+gapOk+'/'+gapQs.length+' • 🎯 Trắc nghiệm: '+qOk+'/'+total+'</div>' +
     '<table style="width:100%;border-collapse:collapse;font-size:13px;"><thead><tr style="background:#f1f5f9;"><th style="border:1px solid #334155;padding:5px;">Từ mới</th><th style="border:1px solid #334155;padding:5px;">Chữ / Đọc AI</th><th style="border:1px solid #334155;padding:5px;">Họ từ &amp; V2/V3</th><th style="border:1px solid #334155;padding:5px;">Câu học sinh tự đặt</th></tr></thead><tbody>'+rowsHtml+'</tbody></table>' +
-    '<div class="no-print" style="margin-top:12px;text-align:center;"><button class="btn btn-red" id="btn-print-pdf" onclick="window.print()">📄 Xuất File PDF Nộp Giáo Viên</button></div>';
+    '<div class="no-print" style="margin-top:12px;display:flex;flex-wrap:wrap;gap:8px;justify-content:center;">' +
+    '<button type="button" class="btn btn-red" id="btn-print-pdf" onclick="if(window.PdfZalo1Tap)window.PdfZalo1Tap.downloadPdf(\'pdf-report-sheet\',{button:this,studentName:document.getElementById(\'st-name\')?.value})" style="background:linear-gradient(180deg,#ef4444,#dc2626);color:#fff;border:none;border-bottom:3px solid #991b1b;padding:9px 15px;border-radius:10px;font-weight:900;cursor:pointer;">📕 Tải File PDF Ngay (1 Chạm)</button>' +
+    '<button type="button" class="btn btn-blue" id="btn-share-zalo-pdf" onclick="if(window.PdfZalo1Tap)window.PdfZalo1Tap.shareZaloImage(\'pdf-report-sheet\',{button:this,studentName:document.getElementById(\'st-name\')?.value})" style="background:linear-gradient(180deg,#0ea5e9,#0068ff);color:#fff;border:none;border-bottom:3px solid #004ecc;padding:9px 15px;border-radius:10px;font-weight:900;cursor:pointer;">📲 Gửi Nhanh Qua Zalo (1 Chạm)</button>' +
+    '</div>';
   sheet.scrollIntoView({ behavior: 'smooth', block: 'center' });
 }
 

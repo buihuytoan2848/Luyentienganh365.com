@@ -1253,7 +1253,7 @@ window._makeG6Ms = function(id, lbl, uIds, isFY, gOpt) {
     if (m) m.style.display = 'none';
     document.body.classList.remove('g6-printing');
   };
-  window.printG6PdfSheet = function() {
+  window.printG6PdfSheet = function(btn) {
     var g = window.curGMasterGrade || '6';
     var nInp = document.getElementById('g6-pdf-name-inp');
     var cInp = document.getElementById('g6-pdf-class-inp');
@@ -1264,9 +1264,24 @@ window._makeG6Ms = function(id, lbl, uIds, isFY, gOpt) {
     try { localStorage.setItem(gPrefix() + 'student_name', sName); localStorage.setItem(gPrefix() + 'student_class', sCls); } catch (e) {}
     if (nameOut) nameOut.textContent = sName;
     if (clsOut) clsOut.textContent = sCls;
-    document.body.classList.add('g6-printing');
-    window.print();
-    setTimeout(function() { document.body.classList.remove('g6-printing'); }, 800);
+    if (window.PdfZalo1Tap) {
+      window.PdfZalo1Tap.downloadPdf('g6-pdf-sheet', { button: btn || document.getElementById('btn-g6-dl-pdf'), studentName: sName });
+    }
+  };
+  window.shareG6ZaloSheet = function(btn) {
+    var g = window.curGMasterGrade || '6';
+    var nInp = document.getElementById('g6-pdf-name-inp');
+    var cInp = document.getElementById('g6-pdf-class-inp');
+    var nameOut = document.getElementById('g6-pdf-name-val');
+    var clsOut = document.getElementById('g6-pdf-class-val');
+    var sName = (nInp && nInp.value.trim()) ? nInp.value.trim() : ('Học sinh Lớp ' + g);
+    var sCls = (cInp && cInp.value.trim()) ? cInp.value.trim() : (g + 'A');
+    try { localStorage.setItem(gPrefix() + 'student_name', sName); localStorage.setItem(gPrefix() + 'student_class', sCls); } catch (e) {}
+    if (nameOut) nameOut.textContent = sName;
+    if (clsOut) clsOut.textContent = sCls;
+    if (window.PdfZalo1Tap) {
+      window.PdfZalo1Tap.shareZaloImage('g6-pdf-sheet', { button: btn || document.getElementById('btn-g6-share-zalo'), studentName: sName });
+    }
   };
   window.openG6PdfReport = function(kind, customSheetHtml, customTitle) {
     var g = (kind === 'exam' && window.curG6LastGrade && window.curG6LastGrade.grade) ? window.curG6LastGrade.grade : (window.curGMasterGrade || '6');
@@ -1347,9 +1362,10 @@ window._makeG6Ms = function(id, lbl, uIds, isFY, gOpt) {
       '<div id="g6-pdf-sheet" style="background:#fff;max-width:800px;margin:0 auto;padding:18px;border-radius:14px;box-shadow:0 15px 35px rgba(0,0,0,0.35);font-family:\'Be Vietnam Pro\',\'Nunito\',sans-serif;color:#0f172a;">' +
         '<div class="g6-no-print" style="background:#f1f5f9;border:1px solid #cbd5e1;border-radius:10px;padding:10px;margin-bottom:12px;display:flex;flex-wrap:wrap;gap:8px;align-items:center;justify-content:space-between;">' +
           inpHtml +
-          '<div style="display:flex;gap:6px;">' +
-            '<button type="button" onclick="printG6PdfSheet()" style="background:#0ea5e9;color:#fff;border:none;border-bottom:3px solid #0369a1;padding:7px 14px;border-radius:8px;font-weight:800;cursor:pointer;font-size:13px;">🖨️ In / Lưu File PDF (A4)</button>' +
-            '<button type="button" onclick="closeG6PdfModal()" style="background:#e2e8f0;color:#1e293b;border:none;padding:7px 12px;border-radius:8px;font-weight:800;cursor:pointer;font-size:13px;">✕ Đóng</button>' +
+          '<div style="display:flex;gap:6px;flex-wrap:wrap;">' +
+            '<button type="button" id="btn-g6-dl-pdf" onclick="printG6PdfSheet(this)" style="background:linear-gradient(180deg,#ef4444,#dc2626);color:#fff;border:none;border-bottom:3px solid #991b1b;padding:8px 13px;border-radius:9px;font-weight:900;cursor:pointer;font-size:13px;">📕 Tải File PDF Ngay (1 Chạm)</button>' +
+            '<button type="button" id="btn-g6-share-zalo" onclick="shareG6ZaloSheet(this)" style="background:linear-gradient(180deg,#0ea5e9,#0068ff);color:#fff;border:none;border-bottom:3px solid #004ecc;padding:8px 13px;border-radius:9px;font-weight:900;cursor:pointer;font-size:13px;">📲 Gửi Nhanh Qua Zalo (1 Chạm)</button>' +
+            '<button type="button" onclick="closeG6PdfModal()" style="background:#e2e8f0;color:#1e293b;border:none;padding:8px 12px;border-radius:9px;font-weight:800;cursor:pointer;font-size:13px;">✕ Đóng</button>' +
           '</div>' +
         '</div>' +
         '<div style="border-bottom:3px solid #0ea5e9;padding-bottom:8px;margin-bottom:10px;display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:6px;">' +
