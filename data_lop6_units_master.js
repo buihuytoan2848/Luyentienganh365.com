@@ -2780,6 +2780,7 @@ window._makeG6Ms = function(id, lbl, uIds, isFY, gOpt) {
     if (msg) msg.textContent = '';
   };
   window.tcUpdateCodeBannerPublic = tcUpdateCodeBanner;
+  window.tcBuildExamPayload = tcBuildExamPayload;
 
   window.tcExportSelected = function(mode) {
     var g = window._tcSelectedGrade || '6';
