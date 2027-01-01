@@ -105,7 +105,7 @@
     var bt = document.getElementById("btn-teacher-assign");
     if (bt) bt.style.setProperty("display", "none", "important");
     document.querySelectorAll("a, button").forEach(function(el) {
-      if (el.closest("#thcs-v3-nav") || el.closest("#thcs-v3-footer")) return;
+      if (el.closest("#thcs-v3-nav") || el.closest("#thcs-v3-footer") || el.closest("#lta-smart-nav")) return;
       var txt = (el.textContent || "").replace(/\s+/g, " ").trim();
       if (dupLabels.some(function(lbl) { return txt.indexOf(lbl) !== -1 && txt.length <= lbl.length + 6; })) {
         el.style.setProperty("display", "none", "important");

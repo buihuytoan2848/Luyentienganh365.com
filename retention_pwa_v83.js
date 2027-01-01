@@ -158,13 +158,15 @@
       /* Force hide legacy overlapping sections cleanly */
       'html body #thcs-main-header, html body .top-nav, html body #book-bar, html body #step1-grade-label, html body #grade-bar, html body #exam-hierarchy-ui, html body #mode-bar, html body #top-event-banner, html body #prof-bar, html body #thcs-v3-nav, html body #reg-modal { display:none !important; }',
       'html body #sec-exam { display:none !important; }',
-      /* Smart 4-Group Navigation */
+      /* Smart 5-Item Navigation (with prominent Grammar in Use) */
       '#lta-smart-nav { max-width:980px; margin:8px auto 0; padding:0 10px; position:relative; z-index:990; }',
-      '.lta-nav-grid { display:grid; grid-template-columns:repeat(4,minmax(0,1fr)); gap:7px; }',
+      '.lta-nav-grid { display:grid; grid-template-columns:repeat(5,minmax(0,1fr)); gap:7px; }',
       '.lta-ng { position:relative; }',
-      '.lta-ng-btn { width:100%; display:flex; align-items:center; justify-content:center; gap:5px; padding:9px 8px; min-height:42px; border-radius:12px; border:2px solid #cbd5e1; border-bottom:4px solid #94a3b8; background:#fff; color:#0f172a; font-weight:800; font-size:12.5px; cursor:pointer; font-family:"Be Vietnam Pro","Nunito",sans-serif; transition:transform .08s; }',
+      '.lta-ng-btn { width:100%; box-sizing:border-box; display:flex; align-items:center; justify-content:center; gap:5px; padding:9px 6px; min-height:42px; border-radius:12px; border:2px solid #cbd5e1; border-bottom:4px solid #94a3b8; background:#fff; color:#0f172a; font-weight:800; font-size:12.5px; text-decoration:none; cursor:pointer; font-family:"Be Vietnam Pro","Nunito",sans-serif; transition:transform .08s, box-shadow .16s; }',
       '.lta-ng-btn:active { transform:translateY(2px); border-bottom-width:2px; }',
       '.lta-ng-btn.c1 { background:#e0f2fe; border-color:#7dd3fc; border-bottom-color:#0284c7; color:#0369a1; }',
+      '.lta-ng-btn.c-gram { display:flex !important; background:linear-gradient(180deg,#eef2ff 0%,#e0e7ff 100%); border-color:#818cf8; border-bottom-color:#4338ca; color:#312e81; box-shadow:0 4px 12px rgba(67,56,202,0.16); }',
+      '.lta-ng-btn.c-gram:hover { background:linear-gradient(180deg,#6366f1 0%,#4f46e5 100%); color:#ffffff; border-color:#4f46e5; border-bottom-color:#3730a3; }',
       '.lta-ng-btn.c2 { background:#f3e8ff; border-color:#d8b4fe; border-bottom-color:#7c3aed; color:#6d28d9; }',
       '.lta-ng-btn.c3 { background:#fef3c7; border-color:#fcd34d; border-bottom-color:#d97706; color:#92400e; }',
       '.lta-ng-btn.c4 { background:#dcfce7; border-color:#86efac; border-bottom-color:#16a34a; color:#15803d; }',
@@ -199,7 +201,7 @@
       '.lta-ios-arrow { display:inline-flex; animation:ltaBounceArrow .9s infinite ease-in-out; }',
       '@keyframes ltaBounceArrow { 0%,100%{transform:translateY(0);opacity:1;} 50%{transform:translateY(8px);opacity:.45;} }',
       /* Responsive */
-      '@media (max-width:768px) { .lta-nav-grid { grid-template-columns:repeat(2,minmax(0,1fr)); gap:6px; } #lta-retention-grid { grid-template-columns:1fr; } }',
+      '@media (max-width:768px) { .lta-nav-grid { grid-template-columns:repeat(2,minmax(0,1fr)); gap:6px; } #lta-ng-4 { grid-column:1 / -1; } #lta-retention-grid { grid-template-columns:1fr; } }',
       '@media (max-width:480px) { #lta-smart-nav { padding:0 6px; } .lta-ng-btn { font-size:11.5px; padding:8px 5px; } #lta-btn-pwa { padding:5px 8px; font-size:11.5px; } }'
     ].join('\n');
     document.head.appendChild(st);
@@ -223,6 +225,9 @@
             '<a class="lta-nm-item" href="doc-hieu-2026.html">📖 Đọc Hiểu &amp; Biển Báo 2026</a>' +
             '<a class="lta-nm-item" href="meo-thi-10.html">⚡ Mẹo Giải Nhanh Vào 10</a>' +
           '</div>' +
+        '</div>' +
+        '<div class="lta-ng" id="lta-ng-gram">' +
+          '<a id="lta-btn-grammar" class="lta-ng-btn c-gram" href="grammar-in-use.html">📘 Grammar in Use</a>' +
         '</div>' +
         '<div class="lta-ng" id="lta-ng-2">' +
           '<button type="button" class="lta-ng-btn c2" onclick="window.ltaToggleNavGroup(\'lta-ng-2\')">🎙️ Nói &amp; Viết AI ▾</button>' +
