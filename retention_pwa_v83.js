@@ -178,8 +178,8 @@
       'body.edtech-dark .lta-ng-menu { background:#1e293b; border-color:#475569; }',
       'body.edtech-dark .lta-nm-item { color:#f1f5f9; }',
       'body.edtech-dark .lta-nm-item:hover { background:#334155; }',
-      /* Daily Quests + Countdown + Top 3 */
-      '#lta-retention-grid { display:grid; grid-template-columns:1.35fr 1fr; gap:10px; margin-top:10px; }',
+      /* Daily Quests + Countdown + Top 3 (placed below Central Roadmap & Ecosystem section) */
+      '#lta-retention-grid { display:grid; grid-template-columns:1.35fr 1fr; gap:10px; max-width:1120px; margin:14px auto 12px; padding:0 10px; box-sizing:border-box; }',
       '.lta-card { background:#fff; border:2px solid #e2e8f0; border-bottom:4px solid #cbd5e1; border-radius:15px; padding:11px 13px; }',
       'body.edtech-dark .lta-card { background:#1e293b; border-color:#334155; color:#f1f5f9; }',
       '.lta-q-row { display:flex; justify-content:space-between; align-items:center; gap:6px; font-size:12.5px; font-weight:700; padding:6px 8px; border-radius:9px; background:#f8fafc; border:1px solid #e2e8f0; margin-top:5px; }',
@@ -304,9 +304,17 @@
   }
 
   function mountRetentionPanel() {
-    if (document.getElementById('lta-retention-grid')) return;
-    var hero = document.getElementById('edtech-hero-wrap');
-    if (!hero) return;
+    var existing = document.getElementById('lta-retention-grid');
+    var seoBox = document.getElementById('seo-guide-box');
+    var roadmapBox = document.getElementById('g6-roadmap-box');
+    var anchorAfter = seoBox || roadmapBox;
+    if (!anchorAfter || !anchorAfter.parentNode) return;
+    if (existing) {
+      if (anchorAfter.nextElementSibling !== existing) {
+        anchorAfter.parentNode.insertBefore(existing, anchorAfter.nextSibling);
+      }
+      return;
+    }
     var grid = document.createElement('div');
     grid.id = 'lta-retention-grid';
     grid.innerHTML =
@@ -323,7 +331,7 @@
           '<button type="button" onclick="window.ltaOpenCertModal()" style="flex:1;min-width:110px;padding:7px 10px;border-radius:10px;border:none;border-bottom:3px solid #0369a1;background:#0ea5e9;color:#fff;font-weight:900;font-size:12px;cursor:pointer;">🎓 Bằng Khen PDF</button>' +
         '</div>' +
       '</div>';
-    hero.appendChild(grid);
+    anchorAfter.parentNode.insertBefore(grid, anchorAfter.nextSibling);
     renderDailyQuests();
     updateCountdownDisplay();
     if (cdTimerId) clearInterval(cdTimerId);
