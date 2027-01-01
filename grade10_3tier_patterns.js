@@ -70,7 +70,7 @@
       '.g10-set-btn:active { transform:translateY(1px); border-bottom-width:2px; }',
       '.g10-set-btn.is-active { background:linear-gradient(135deg,#10b981 0%,#059669 100%) !important; border-color:#059669 !important; border-bottom:4px solid #047857 !important; color:#ffffff !important; box-shadow:0 0 0 2.5px rgba(16,185,129,0.22), 0 6px 16px rgba(5,150,105,0.34) !important; }',
       '@keyframes g10ShimmerSweep { 0% { left:-75%; } 100% { left:125%; } }',
-      '#g6-roadmap-box #g10-t3-regen-btn { position:relative; overflow:hidden; display:inline-flex; align-items:center; gap:5px; background:linear-gradient(135deg,#f59e0b 0%,#ea580c 100%); color:#ffffff; border:2px solid #fbbf24; border-bottom:4px solid #9a3412; padding:6.5px 13px; border-radius:11px; font-family:"Plus Jakarta Sans",sans-serif !important; font-weight:800 !important; font-size:11.9px; cursor:pointer; white-space:nowrap; box-shadow:0 6px 16px rgba(234,88,12,0.30); transition:transform .12s; margin-left:auto; }',
+      '#g6-roadmap-box #g10-t3-regen-btn { position:relative; overflow:hidden; display:inline-flex; align-items:center; gap:6px; background:linear-gradient(135deg,#f97316 0%,#ea580c 100%); color:#ffffff; border:1.5px solid #fdba74; border-bottom:4px solid #c2410c; padding:7px 14px; border-radius:11px; font-family:"Plus Jakarta Sans",sans-serif !important; font-weight:800 !important; font-size:12px; text-shadow:none !important; cursor:pointer; white-space:nowrap; box-shadow:0 5px 14px rgba(234,88,12,0.32); transition:transform .12s; margin-left:auto; -webkit-font-smoothing:antialiased; }',
       '#g10-t3-regen-btn::after { content:""; position:absolute; top:0; left:-75%; width:45%; height:100%; background:linear-gradient(110deg,transparent 0%,rgba(255,255,255,0.52) 50%,transparent 100%); transform:skewX(-22deg); animation:g10ShimmerSweep 2.8s ease-in-out infinite; pointer-events:none; }',
       '#g10-t3-regen-btn:hover { transform:translateY(-1.5px); }',
       '#g10-t3-regen-btn:active { transform:translateY(1px); border-bottom-width:2px; }',
@@ -394,7 +394,7 @@
       '<div class="g10-t3-row">' +
         '<span class="g10-t3-rowlabel is-set">📋 Bộ đề:</span>' +
         exBtns +
-        '<button type="button" id="g10-t3-regen-btn" onclick="window.g10RegenInfiniteExam()">🎲 Tạo Mã Đề Mới Vô Hạn</button>' +
+        '<button type="button" id="g10-t3-regen-btn" onclick="window.g10RegenInfiniteExam()"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="#ffffff" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 12a9 9 0 1 1-2.64-6.36"/><polyline points="21 3 21 9 15 9"/></svg><span>Tạo Mã Đề Mới Vô Hạn</span></button>' +
       '</div>';
 
     if (!examArea) return;

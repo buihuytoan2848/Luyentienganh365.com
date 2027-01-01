@@ -752,9 +752,9 @@
       'body.edtech-dark .fb-lb-tbl td { border-bottom-color:#334155; color:#f1f5f9; }',
       'body.edtech-dark .fb-lb-tbl tr[style*="fefce8"] { background:rgba(234,179,8,0.18) !important; }',
       'body.edtech-dark .fb-lb-tbl tr[style*="dcfce7"] { background:rgba(34,197,94,0.22) !important; }',
-      '#fb-auth-btn { background:linear-gradient(180deg,#38bdf8,#0284c7); color:#fff; border-color:#0369a1; border-bottom:3px solid #075985; }',
+      '#fb-auth-btn { background:linear-gradient(135deg,#2563eb 0%,#1d4ed8 100%); color:#fff; border-color:#3b82f6; border-bottom:4px solid #1e3a8a; font-family:"Plus Jakarta Sans",sans-serif; text-shadow:none; box-shadow:0 3px 10px rgba(29,78,216,0.26); }',
       '#fb-auth-btn.is-locked { background:linear-gradient(180deg,#f87171,#dc2626); border-color:#991b1b; }',
-      '#fb-lb-btn { background:linear-gradient(180deg,#fde047,#eab308); color:#713f12; border-color:#ca8a04; border-bottom:3px solid #a16207; }',
+      '#fb-lb-btn { background:linear-gradient(135deg,#f59e0b 0%,#d97706 100%); color:#ffffff; border-color:#fbbf24; border-bottom:4px solid #b45309; font-family:"Plus Jakarta Sans",sans-serif; text-shadow:none; box-shadow:0 3px 10px rgba(217,119,6,0.26); }',
       '@media (max-width:560px) { #edtech-sticky-hdr .et-hdr-right { gap:3px !important; } #edtech-sticky-hdr .et-pill { padding:4px 6px !important; font-size:11px !important; min-height:36px !important; } .et-logo-badge { width:30px !important; height:30px !important; font-size:16px !important; } }'
     ].join('\n');
     document.head.appendChild(st);
