@@ -593,7 +593,8 @@ window._makeG6Ms = function(id, lbl, uIds, isFY, gOpt) {
   function buildRoadmapForGrade(g) {
     g = String(g || '6');
     if (g === '10' && Array.isArray(window.G10_TRACK_15) && window.G10_TRACK_15.length) {
-      return window.G10_TRACK_15.map(function(st, i) {
+      // Tier 1: Keep EXACT 10 Core Foundation Topics (remove 5 duplicate mock exam buttons — moved to Tier 3!)
+      return window.G10_TRACK_15.filter(function(st) { return !st.isMock; }).map(function(st, i) {
         var qs = [];
         if (st.isMock) {
           qs = st.questions.map(function(q) { return Object.assign({}, q, { opts: q.opts.slice() }); });
@@ -834,7 +835,7 @@ window._makeG6Ms = function(id, lbl, uIds, isFY, gOpt) {
     var g = String(window.curGMasterGrade || '6');
     if (titleEl) {
       titleEl.innerHTML = (g === '10')
-        ? '🎓 Lộ Trình 15 Chặng Thực Chiến Ôn Thi Vào 10 (10 Chuyên Đề + 5 Đề 40 Câu)'
+        ? '🎓 Lộ Trình Ôn Thi Vào 10 — 3 Tầng (10 Chuyên Đề + 5 Vũ Khí + 34 Tỉnh/TP)'
         : ('🧭 Lộ Trình Học &amp; Luyện Đề Chuẩn Lớp ' + g + ' (Unit 1–12 &amp; Đề Định Kỳ)');
     }
     var t1 = document.getElementById('g6-tab-1'), t2 = document.getElementById('g6-tab-2'), t3 = document.getElementById('g6-tab-3'), t4 = document.getElementById('g6-tab-4');
@@ -892,6 +893,8 @@ window._makeG6Ms = function(id, lbl, uIds, isFY, gOpt) {
     window._edtechUpdateChrome();
     window.selectG6Node(0);
     window.selectG6Tab(window.curG6Tab || 1);
+    if (window.g10T3State) window.g10T3State.examActive = false;
+    if (typeof window._syncG10ThreeTiers === 'function') window._syncG10ThreeTiers();
   };
 
   // --- Unified Audio Controls with Stop & Auto-Cancel ---
@@ -1047,6 +1050,7 @@ window._makeG6Ms = function(id, lbl, uIds, isFY, gOpt) {
     });
     try { localStorage.setItem('edtech_last_grade', String(window.curGMasterGrade || '6')); localStorage.setItem('edtech_last_node_' + String(window.curGMasterGrade || '6'), String(i)); } catch (e) {}
     window._g6UpdateRoadmapLabels();
+    if (typeof window._g10ShowTopicContent === 'function') window._g10ShowTopicContent();
     if (typeof window._edtechUpdateDashboard === 'function') window._edtechUpdateDashboard();
     window.renderG6Content();
   };
@@ -1062,6 +1066,7 @@ window._makeG6Ms = function(id, lbl, uIds, isFY, gOpt) {
       var b = document.getElementById('g6-tab-' + k);
       if (b) b.classList.toggle('g6-tab-active', k === t);
     });
+    if (typeof window._g10ShowTopicContent === 'function') window._g10ShowTopicContent();
     window.renderG6Content();
   };
 
@@ -2095,7 +2100,8 @@ window._makeG6Ms = function(id, lbl, uIds, isFY, gOpt) {
             '<div style="min-width:0;"><b style="color:#0369a1;font-size:14.2px;">' + v[0] + '</b> <small style="color:#64748b;">' + v[1] + '</small><div class="g6-voc-vi" style="font-size:12.8px;font-weight:700;color:#334155;margin-top:1px;">' + v[2] + '</div></div>' +
             '<button type="button" onclick="window._sayG6(\'' + safeW + '\')" style="background:#0ea5e9;color:#fff;border:none;border-bottom:3px solid #0284c7;padding:6px 10px;border-radius:9px;cursor:pointer;flex-shrink:0;" aria-label="Nghe phát âm ' + String(v[0] || '').replace(/"/g, '') + '">🔊</button></div>';
         }).join('') +
-        '</div>';
+        '</div>' +
+        ((typeof window._renderUnitPatternsBlock === 'function') ? window._renderUnitPatternsBlock(window.curGMasterGrade, nd) : '');
     } else if (window.curG6Tab === 2) {
       var ex = nd.examList[window.curG6SubExam] || nd.examList[0];
       var isRetry = Array.isArray(window.curG6RetryIndices);
@@ -3189,7 +3195,7 @@ window.edtechInjectProUI = function() {
         '<button type="button" class="edtech-gcard" data-g="7" onclick="window.edtechSelectGradeCard(\'7\')"><span class="et-gc-ico">📗</span><span>Lớp 7</span><span class="et-gc-sub">12 Units + 5 Đề</span></button>' +
         '<button type="button" class="edtech-gcard" data-g="8" onclick="window.edtechSelectGradeCard(\'8\')"><span class="et-gc-ico">📙</span><span>Lớp 8</span><span class="et-gc-sub">12 Units + 5 Đề</span></button>' +
         '<button type="button" class="edtech-gcard" data-g="9" onclick="window.edtechSelectGradeCard(\'9\')"><span class="et-gc-ico">📕</span><span>Lớp 9</span><span class="et-gc-sub">12 Units + 5 Đề</span></button>' +
-        '<button type="button" class="edtech-gcard" data-g="10" onclick="window.edtechSelectGradeCard(\'10\')"><span class="et-gc-ico">🎓</span><span>Vào 10</span><span class="et-gc-sub">15 Chặng Thi</span></button>' +
+        '<button type="button" class="edtech-gcard" data-g="10" onclick="window.edtechSelectGradeCard(\'10\')"><span class="et-gc-ico">🎓</span><span>Vào 10</span><span class="et-gc-sub">10 CĐ + 34 Tỉnh</span></button>' +
       '</div>' +
       '<div id="edtech-dashboard">' +
         '<div id="edtech-dash-bar-wrap">' +
