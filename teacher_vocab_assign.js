@@ -980,6 +980,197 @@
     }
   };
 
+  // ==================== PART IV: VIETLIISH + LANGUAGETOOL AUTO-REWRITE ENGINE (v94) ====================
+  var VIET_ADJS = 'popular|famous|expensive|cheap|beautiful|nice|good|bad|big|small|new|old|modern|ancient|important|useful|helpful|interesting|boring|exciting|friendly|kind|shy|lazy|tidy|clean|dirty|noisy|quiet|bright|dark|crowded|peaceful|convenient|happy|sad|smart|clever|creative|active|confident|healthy|strong|weak|tall|short|long|wide|narrow|heavy|light|fresh|delicious|tasty|funny|amazing|wonderful|dangerous|safe|difficult|easy|hard|soft|warm|cold|hot|cool|young|rich|poor|busy|free|lucky|polite|rude|strict|calm|brave|special|traditional|sustainable|global|local|digital|smart|portable|comfortable|valuable|unique|rare|common|simple|natural|green|blue|red|white|black|yellow|pink|purple|orange';
+  var VIET_NOUN_RX = '(?:software engineer|fashion designer|community helper|boarding school|town house|country house|living room|art gallery|railway station|floating market|space station|nursing home|concert hall|musical instrument|horror film|solar panel|wind turbine|school bag|pencil case|pencil sharpener|trend|accessory|video|movie|film|dress|shirt|book|school|house|home|room|desk|city|town|village|park|river|friend|student|teacher|doctor|engineer|designer|worker|job|career|game|sport|song|story|idea|plan|habit|food|dish|drink|lesson|class|test|exam|app|website|phone|laptop|robot|car|bus|bike|bicycle|bag|watch|hat|shoe|flower|tree|garden|beach|island|mountain|problem|solution|hobby|music|art|festival|energy|planet|animal|pet|library|canteen|playground|wardrobe|experiment|neighbourhood|neighborhood|rubbish|uniform|compass|calculator|notebook|classroom|subject|classmate|artisan|pottery|heritage|environment|pollution|scholarship|confidence|technology)';
+  var COUNTABLE_SG_RX = '^(?:trend|accessory|software engineer|fashion designer|community helper|student|teacher|doctor|engineer|designer|worker|friend|classmate|school|house|home|room|desk|city|town|village|park|river|book|notebook|pen|pencil|bag|watch|phone|laptop|robot|car|bus|bike|bicycle|dress|shirt|hat|film|movie|video|game|sport|song|story|idea|plan|habit|lesson|problem|solution|hobby|festival|planet|animal|pet|library|canteen|playground|wardrobe|experiment|uniform|compass|calculator|classroom|subject|artisan|scholarship|job|career)$';
+
+  function capitalizeAndPunctuate(s) {
+    s = String(s || '').replace(/\s+/g, ' ').trim();
+    if (!s) return '';
+    s = s.replace(/\s+([.,!?;:])/g, '$1');
+    // Capitalize first letter
+    s = s.charAt(0).toUpperCase() + s.slice(1);
+    // Ensure terminal punctuation
+    if (!/[.!?]$/.test(s)) s += '.';
+    return s;
+  }
+
+  // Step 1: Deterministic Vietlish grammar & word-order fixer
+  function applyVietlishFixes(raw) {
+    var s = String(raw || '').replace(/\s+/g, ' ').trim();
+    var reasons = [];
+    if (!s) return { text: '', reasons: [] };
+
+    // 1a. Social platforms & brand casing / preposition ("in Tiktok" -> "on TikTok")
+    var p1 = s.replace(/\bin\s+(tiktok|facebook|youtube|instagram|zalo)\b/gi, function(_, plat) {
+      var map = { tiktok: 'TikTok', facebook: 'Facebook', youtube: 'YouTube', instagram: 'Instagram', zalo: 'Zalo' };
+      reasons.push('Dùng giới từ "on" cho mạng xã hội (on ' + map[plat.toLowerCase()] + ')');
+      return 'on ' + map[plat.toLowerCase()];
+    });
+    if (p1 !== s) s = p1;
+    s = s.replace(/\btiktok\b/gi, 'TikTok').replace(/\bfacebook\b/gi, 'Facebook').replace(/\byoutube\b/gi, 'YouTube').replace(/\binstagram\b/gi, 'Instagram').replace(/\bzalo\b/gi, 'Zalo');
+
+    // 1b. Linking/desire verb missing "to" ("is become" -> "is to become", "want become" -> "want to become")
+    var p2 = s.replace(/\b(is|was|are|were|want|wants|wanted|hope|hopes|decide|decided|try|tries|need|needs|plan|plans|learn|learns|like|likes|love|loves|would like|prefer)\s+(become|be|go|do|make|learn|study|buy|build|create|protect|preserve|help|work|live|travel|visit|play|read|write|speak|listen|watch|eat|drink|save|reduce|recycle|improve|develop|achieve|join|find|give|take|keep)\b/gi, function(_, v1, v2) {
+      reasons.push('Thiếu "to" trước động từ nguyên mẫu (' + v1 + ' to ' + v2 + ')');
+      return v1 + ' to ' + v2;
+    });
+    if (p2 !== s) s = p2;
+
+    // 1c. Vietlish "has/have + very + noun + adj" -> "has/have a very + adj + noun"
+    var rxVeryInv = new RegExp('\\b(very|really|quite|so)\\s+(' + VIET_NOUN_RX + ')\\s+(' + VIET_ADJS + ')\\b', 'gi');
+    var p3 = s.replace(rxVeryInv, function(_, adv, noun, adj) {
+      reasons.push('Lỗi đặt tính từ sau danh từ (' + adv + ' ' + adj + ' ' + noun + ')');
+      return adv + ' ' + adj + ' ' + noun;
+    });
+    if (p3 !== s) s = p3;
+
+    // 1d. Vietlish "noun + adj" inversion (e.g. "software engineer famous" -> "famous software engineer", "trend popular" -> "popular trend")
+    var rxNounAdj = new RegExp('\\b(' + VIET_NOUN_RX + ')\\s+(' + VIET_ADJS + ')\\b', 'gi');
+    var p4 = s.replace(rxNounAdj, function(full, noun, adj, offset, whole) {
+      // Skip valid predicative structures like "The room is very..." (preceded by no noun issue)
+      var before = whole.slice(0, offset).trim().toLowerCase();
+      // Keep valid "make/keep/find/consider + noun + adj" (e.g. "keep his desk tidy", "make the room bright")
+      if (/\b(make|makes|made|keep|keeps|kept|find|finds|found|feel|feels|consider|paint|painted|call|called)\s+(?:my|your|his|her|our|their|the|this|that|a|an)?$/.test(before)) {
+        return full;
+      }
+      // Keep valid "to be + noun" not matching here; here noun is followed directly by standalone adjective
+      // Also avoid flipping if followed by a preposition indicating valid complement like "famous for" / "good at" / "full of"
+      var after = whole.slice(offset + full.length).trim().toLowerCase();
+      if (/^(for|at|with|of|to|about|from|in)\b/.test(after) && /\b(famous|good|bad|interested|excited|proud|afraid|fond|keen|ready|full|different|similar|familiar|popular)\b/i.test(adj)) {
+        // Still flip when immediately after article/linking verb like "a software engineer famous for..." -> "a famous software engineer for" only if clearly Vietlish? Keep simple: flip if no preposition OR preceded by is/has/a/an
+        if (!/\b(a|an|is|was|are|were|very|really)\s*$/.test(before)) return full;
+      }
+      reasons.push('Lỗi đặt tính từ sau danh từ (' + adj + ' ' + noun + ')');
+      return adj + ' ' + noun;
+    });
+    if (p4 !== s) s = p4;
+
+    // 1e. Missing article "a/an" before singular countable (adj/adv+adj) + noun phrase
+    var rxMissingArt = new RegExp('\\b(is|was|has|have|am|are|become|became|want to be|wants to be)\\s+((?:(?:very|really|quite)\\s+)?(?:' + VIET_ADJS + ')\\s+)?(' + VIET_NOUN_RX + ')\\b', 'gi');
+    var p5 = s.replace(rxMissingArt, function(full, verb, mod, noun, offset, whole) {
+      mod = mod || '';
+      var nLow = noun.toLowerCase();
+      if (!new RegExp(COUNTABLE_SG_RX, 'i').test(nLow)) return full;
+      var beforeCheck = (mod + noun).trim().toLowerCase();
+      var nextPart = whole.slice(offset + full.length);
+      // Skip if pluralized noun immediately or followed by another noun modifier (e.g. "is trend video")
+      if (/^s\b/i.test(nextPart)) return full;
+      var firstWord = beforeCheck.split(/\s+/)[0];
+      var art = /^[aeiou]/i.test(firstWord) ? 'an' : 'a';
+      reasons.push('Thiếu mạo từ "' + art + '" trước cụm danh từ đếm được số ít');
+      return verb + ' ' + art + ' ' + (mod + noun).trim();
+    });
+    if (p5 !== s) s = p5;
+
+    // Avoid accidental double articles ("a a", "an a")
+    s = s.replace(/\b(a|an|the)\s+(a|an)\b/gi, '$1');
+
+    // Clean punctuation/capitalization
+    var origTrim = String(raw || '').trim();
+    s = capitalizeAndPunctuate(s);
+    if (!reasons.length && origTrim && s !== origTrim) {
+      if (!/^[A-Z]/.test(origTrim)) reasons.push('Viết hoa chữ cái đầu câu');
+      if (!/[.!?]$/.test(origTrim)) reasons.push('Thiếu dấu chấm kết thúc câu');
+    }
+    return { text: s, reasons: reasons };
+  }
+
+  // Step 2: LanguageTool API (reverse-offset replacement so indices never drift!)
+  function fetchLanguageToolFixes(text) {
+    return new Promise(function(resolve) {
+      var done = false;
+      var timer = setTimeout(function() { if (!done) { done = true; resolve(null); } }, 3600);
+      try {
+        var body = 'text=' + encodeURIComponent(text) + '&language=en-US';
+        fetch('https://api.languagetool.org/v2/check', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/x-www-form-urlencoded' },
+          body: body
+        }).then(function(r) {
+          if (!r.ok) throw new Error('lt ' + r.status);
+          return r.json();
+        }).then(function(json) {
+          if (!done) { done = true; clearTimeout(timer); resolve(json); }
+        }).catch(function() {
+          if (!done) { done = true; clearTimeout(timer); resolve(null); }
+        });
+      } catch (e) {
+        if (!done) { done = true; clearTimeout(timer); resolve(null); }
+      }
+    });
+  }
+
+  function applyLanguageToolMatches(text, ltJson) {
+    if (!ltJson || !Array.isArray(ltJson.matches) || !ltJson.matches.length) {
+      return { text: text, ltReasons: [] };
+    }
+    // Filter out noisy stylistic rules & sort DESCENDING by offset!
+    var ignoredRules = {
+      'WHITESPACE_RULE': 1,
+      'EN_QUOTES': 1,
+      'UPPERCASE_SENTENCE_START': 1,
+      'MORFOLOGIK_RULE_EN_US': 0
+    };
+    var matches = ltJson.matches.filter(function(m) {
+      if (!m || !Array.isArray(m.replacements) || !m.replacements[0] || typeof m.offset !== 'number') return false;
+      var rid = m.rule && m.rule.id ? m.rule.id : '';
+      if (ignoredRules[rid]) return false;
+      // Don't corrupt brand names like TikTok/Viet Nam/Zalo or common VN names
+      var frag = text.slice(m.offset, m.offset + m.length);
+      if (/^(TikTok|Zalo|Viet|Nam|Mai|Lan|Hoa|Minh|Phong|Hanoi|Ha Noi|Da Nang|Pho|Ao dai)$/i.test(frag)) return false;
+      return true;
+    }).sort(function(a, b) { return b.offset - a.offset; });
+
+    var out = text;
+    var ltReasons = [];
+    var lastEnd = out.length + 1;
+    matches.forEach(function(m) {
+      if (m.offset + m.length > lastEnd) return; // avoid overlapping edits
+      var rep = String(m.replacements[0].value || '');
+      if (!rep) return;
+      var orig = out.slice(m.offset, m.offset + m.length);
+      if (orig === rep) return;
+      out = out.slice(0, m.offset) + rep + out.slice(m.offset + m.length);
+      lastEnd = m.offset;
+      ltReasons.push('Sửa "' + orig + '" → "' + rep + '"');
+    });
+    return { text: capitalizeAndPunctuate(out), ltReasons: ltReasons };
+  }
+
+  window.rewriteStudentSentence = function(sentence, targetWord) {
+    var orig = String(sentence || '').trim();
+    if (!orig) {
+      return Promise.resolve({ original: '', rewritten: '', grammarOk: false, errorCount: 1, reasons: ['Chưa nhập câu'], usedApi: false });
+    }
+    var step1 = applyVietlishFixes(orig);
+    var curText = step1.text;
+    var allReasons = step1.reasons.slice();
+    return fetchLanguageToolFixes(curText).then(function(ltJson) {
+      var usedApi = !!ltJson;
+      if (ltJson) {
+        var step2 = applyLanguageToolMatches(curText, ltJson);
+        if (step2.ltReasons.length) {
+          curText = step2.text;
+          step2.ltReasons.forEach(function(r) {
+            if (allReasons.indexOf(r) === -1) allReasons.push(r);
+          });
+        }
+      }
+      var normOrig = orig.replace(/\s+/g, ' ').trim();
+      var grammarOk = (allReasons.length === 0) && (curText === normOrig);
+      return {
+        original: orig,
+        rewritten: curText,
+        grammarOk: grammarOk,
+        errorCount: allReasons.length,
+        reasons: allReasons,
+        usedApi: usedApi
+      };
+    });
+  };
+
   // Part IV: smart keyword matcher supporting simple inflections (-s/-es/-ed/-ing/-ies)
   function sentenceContainsInflected(sentence, word) {
     var sLow = String(sentence || '').toLowerCase();
@@ -996,16 +1187,51 @@
     return false;
   }
 
-  window.tvCheckSent = function(wi) {
-    var inp = document.getElementById('tv-sent-inp-' + wi);
-    var val = (inp ? inp.value : '').trim();
-    var target = window.tvState.cfg.words[wi].w;
+  function buildSentCheckObj(val, target, step1, ltRes) {
     var hasWord = sentenceContainsInflected(val, target);
     var capAndPunct = /^[A-Z]/.test(val) && /[.!?]$/.test(val);
     var wordCnt = val.split(/\s+/).filter(Boolean).length;
     var lenOk = wordCnt >= 5;
-    window.tvState.sents[wi] = { text: val, hasWord: hasWord, capAndPunct: capAndPunct, lenOk: lenOk, wordCnt: wordCnt, ok: hasWord && capAndPunct && lenOk, checked: true };
+    var reasons = (ltRes ? ltRes.reasons : (step1 ? step1.reasons : [])) || [];
+    var rewritten = ltRes ? ltRes.rewritten : (step1 ? step1.text : capitalizeAndPunctuate(val));
+    var normVal = String(val || '').replace(/\s+/g, ' ').trim();
+    var grammarOk = ltRes ? ltRes.grammarOk : (reasons.length === 0 && rewritten === normVal);
+    var ok = hasWord && lenOk && capAndPunct && grammarOk;
+    return {
+      text: val,
+      hasWord: hasWord,
+      capAndPunct: capAndPunct,
+      lenOk: lenOk,
+      wordCnt: wordCnt,
+      grammarOk: grammarOk,
+      errorCount: reasons.length,
+      reasons: reasons,
+      rewritten: rewritten,
+      usedApi: !!(ltRes && ltRes.usedApi),
+      apiChecking: !ltRes,
+      ok: ok,
+      checked: true
+    };
+  }
+
+  window.tvCheckSent = function(wi) {
+    var inp = document.getElementById('tv-sent-inp-' + wi);
+    var val = (inp ? inp.value : '').trim();
+    var target = window.tvState.cfg.words[wi].w;
+    var step1 = applyVietlishFixes(val);
+    // Immediate sync render with Vietlish Layer 1 rewrite
+    window.tvState.sents[wi] = buildSentCheckObj(val, target, step1, null);
     window.tvRenderRoom();
+    if (!val) return Promise.resolve(window.tvState.sents[wi]);
+    // Async LanguageTool Layer 2 refinement
+    return window.rewriteStudentSentence(val, target).then(function(ltRes) {
+      if (window.tvState && window.tvState.sents) {
+        window.tvState.sents[wi] = buildSentCheckObj(val, target, step1, ltRes);
+        window.tvRenderRoom();
+        return window.tvState.sents[wi];
+      }
+      return ltRes;
+    });
   };
 
   window.tvGradeCloze = function() {
@@ -1032,10 +1258,19 @@
     if (st.cfg.parts.indexOf(4) !== -1) {
       st.cfg.words.forEach(function(wd, wi) {
         var inp = document.getElementById('tv-sent-inp-' + wi);
-        if (inp) {
-          var val = (inp.value || '').trim() || (st.sents[wi] && st.sents[wi].text) || '';
-          var hasW = sentenceContainsInflected(val, wd.w), cp = /^[A-Z]/.test(val) && /[.!?]$/.test(val), wc = val.split(/\s+/).filter(Boolean).length;
-          st.sents[wi] = { text: val, hasWord: hasW, capAndPunct: cp, lenOk: wc >= 5, wordCnt: wc, ok: hasW && cp && wc >= 5, checked: true };
+        var val = (inp ? (inp.value || '').trim() : '') || (st.sents[wi] && st.sents[wi].text) || '';
+        var step1 = applyVietlishFixes(val);
+        st.sents[wi] = buildSentCheckObj(val, wd.w, step1, null);
+        // Fire async LanguageTool polish for each non-empty sentence
+        if (val) {
+          (function(idx, v, target) {
+            window.rewriteStudentSentence(v, target).then(function(ltRes) {
+              if (window.tvState && window.tvState.sents) {
+                window.tvState.sents[idx] = buildSentCheckObj(v, target, step1, ltRes);
+                window.tvRenderRoom();
+              }
+            });
+          })(wi, val, wd.w);
         }
       });
     }
@@ -1142,10 +1377,20 @@
     }
     if (cfg.parts.indexOf(4) !== -1) {
       html += '<div class="pdf-section-block"><h4 style="margin:10px 0 4px;color:#15803d;">✍️ PHẦN IV. CÁC CÂU TIẾNG ANH HỌC SINH TỰ ĐẶT (' + sentOk + '/' + cfg.words.length + ')</h4>' +
-        '<table class="g6-pdf-tbl"><thead><tr><th style="width:130px;">Từ mới</th><th>Câu học sinh viết</th><th style="width:105px;">Đánh giá</th></tr></thead><tbody>' +
+        '<table class="g6-pdf-tbl"><thead><tr><th style="width:120px;">Từ mới</th><th>Câu học sinh viết</th><th style="width:240px;">Đánh giá &amp; Gợi ý sửa</th></tr></thead><tbody>' +
         cfg.words.map(function(wd, i) {
           var sn = st.sents[i] || { text: '' };
-          return '<tr style="background:' + (sn.ok ? '#f0fdf4' : (sn.text ? '#fefce8' : '#fef2f2')) + ';"><td><b>' + esc(wd.w) + '</b></td><td>' + esc(sn.text || '(Chưa đặt câu)') + '</td><td align="center">' + (sn.ok ? '✅ Đạt 3/3' : (sn.text ? '⚠️ Cần chỉnh' : '❌ Chưa làm')) + '</td></tr>';
+          var statusCell = '';
+          if (!sn.text) {
+            statusCell = '<span style="color:#dc2626;font-weight:800;">❌ Chưa làm</span>';
+          } else if (sn.grammarOk && sn.ok) {
+            statusCell = '<span style="color:#15803d;font-weight:800;">✅ Chuẩn ngữ pháp (Đạt 100%)</span>';
+          } else {
+            statusCell = '<div style="color:#b45309;font-weight:800;">⚠️ Cần sửa ngữ pháp</div>' +
+              (sn.reasons && sn.reasons.length ? '<div style="font-size:10.5px;color:#475569;">' + esc(sn.reasons.join(' • ')) + '</div>' : '') +
+              (sn.rewritten ? '<div style="margin-top:2px;color:#0369a1;font-weight:800;font-size:11px;">✨ Viết lại chuẩn: &ldquo;' + esc(sn.rewritten) + '&rdquo;</div>' : '');
+          }
+          return '<tr style="background:' + (sn.ok && sn.grammarOk ? '#f0fdf4' : (sn.text ? '#fefce8' : '#fef2f2')) + ';"><td><b>' + esc(wd.w) + '</b></td><td>' + esc(sn.text || '(Chưa đặt câu)') + '</td><td>' + statusCell + '</td></tr>';
         }).join('') + '</tbody></table></div>';
     }
     if (cfg.parts.indexOf(5) !== -1) {
@@ -1270,10 +1515,29 @@
             '<button type="button" onclick="var el=document.getElementById(\'tv-ex-' + wi + '\');el.style.display=(el.style.display===\'none\'?\'block\':\'none\');" style="background:#fef3c7;color:#92400e;border:1px solid #f59e0b;padding:6px 9px;border-radius:8px;font-weight:800;font-size:11.5px;cursor:pointer;">💡 Câu mẫu</button>' +
           '</div>' +
           '<div id="tv-ex-' + wi + '" style="display:none;margin-top:5px;font-size:12px;color:#0369a1;font-weight:700;">💡 Tham khảo: <i>"' + esc(wd.ex || makeNaturalExampleSent(wd)) + '"</i></div>' +
-          (sn.checked ? ('<div style="font-size:11.5px;font-weight:800;margin-top:5px;display:flex;flex-wrap:wrap;gap:8px;">' +
-            '<span style="color:' + (sn.hasWord?'#15803d':'#dc2626') + ';">' + (sn.hasWord?'✅':'❌') + ' Chứa "' + esc(wd.w) + '" (kể cả dạng chia)</span>' +
-            '<span style="color:' + (sn.capAndPunct?'#15803d':'#dc2626') + ';">' + (sn.capAndPunct?'✅':'❌') + ' Viết hoa đầu &amp; dấu cuối</span>' +
-            '<span style="color:' + (sn.lenOk?'#15803d':'#dc2626') + ';">' + (sn.lenOk?'✅':'❌') + ' ≥5 từ (' + sn.wordCnt + ' từ)</span></div>') : '') +
+          (sn.checked ? (
+            '<div style="margin-top:6px;">' +
+              ((sn.grammarOk && sn.hasWord && sn.lenOk)
+                ? '<div style="display:inline-flex;align-items:center;gap:6px;padding:4px 10px;border-radius:99px;background:#dcfce7;border:1.5px solid #22c55e;color:#15803d;font-size:12px;font-weight:900;">✅ Chuẩn ngữ pháp (Đạt 100%)</div>' +
+                  '<div style="font-size:11.5px;color:#166534;font-weight:700;margin-top:3px;">🎉 Tuyệt vời! Câu của em đúng ngữ pháp và sử dụng từ rất tự nhiên.</div>'
+                : ('<div style="display:flex;flex-wrap:wrap;align-items:center;gap:6px;">' +
+                    '<span style="display:inline-flex;align-items:center;gap:4px;padding:3px 10px;border-radius:99px;background:#fef3c7;border:1.5px solid #f59e0b;color:#b45309;font-size:12px;font-weight:900;">⚠️ Cần sửa ngữ pháp</span>' +
+                    (sn.reasons && sn.reasons.length ? '<span style="font-size:11.5px;font-weight:700;color:#991b1b;">' + esc(sn.reasons.join(' • ')) + '</span>' : '') +
+                  '</div>' +
+                  (sn.rewritten ? ('<div style="margin-top:6px;padding:8px 11px;background:linear-gradient(90deg,#ecfeff,#f0f9ff);border:2px solid #06b6d4;border-left:5px solid #0284c7;border-radius:10px;font-size:13px;color:#0f172a;">' +
+                    '<b style="color:#0369a1;">✨ Câu viết lại chuẩn từ ý của em:</b> &ldquo;<b>' + esc(sn.rewritten) + '</b>&rdquo;' +
+                  '</div>') : '') +
+                  '<div style="margin-top:5px;">' +
+                    '<button type="button" onclick="var el=document.getElementById(\'tv-ex-' + wi + '\');el.style.display=(el.style.display===\'none\'?\'block\':\'none\');" style="background:#fef3c7;color:#92400e;border:1px solid #f59e0b;padding:3px 9px;border-radius:7px;font-weight:800;font-size:11px;cursor:pointer;">💡 Xem thêm câu mẫu tham khảo</button>' +
+                  '</div>')
+              ) +
+              '<div style="font-size:11px;font-weight:700;margin-top:5px;display:flex;flex-wrap:wrap;gap:8px;">' +
+                '<span style="color:' + (sn.hasWord?'#15803d':'#dc2626') + ';">' + (sn.hasWord?'✅':'❌') + ' Chứa "' + esc(wd.w) + '" (kể cả dạng chia)</span>' +
+                '<span style="color:' + (sn.capAndPunct?'#15803d':'#dc2626') + ';">' + (sn.capAndPunct?'✅':'❌') + ' Viết hoa đầu &amp; dấu cuối</span>' +
+                '<span style="color:' + (sn.lenOk?'#15803d':'#dc2626') + ';">' + (sn.lenOk?'✅':'❌') + ' ≥5 từ (' + (sn.wordCnt || 0) + ' từ)</span>' +
+              '</div>' +
+            '</div>'
+          ) : '') +
         '</div>';
       }).join('');
     }
