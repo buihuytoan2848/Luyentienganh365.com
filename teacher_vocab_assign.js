@@ -1,7 +1,8 @@
 // ============================================================================
-// TEACHER VOCABULARY ASSIGNMENT & 5-PART STUDENT ROOM (v88)
+// TEACHER VOCABULARY ASSIGNMENT & 5-PART STUDENT ROOM (v90)
 // - Clean 2 Independent Sub-Tabs (2A: Unit SGK | 2B: Pure English Custom Input)
-// - Auto-Enrich Dictionary Engine (Built-in + dictionaryapi.dev + MyMemory VI)
+// - Embedded Textbook Examples (Layer 1) + 3-Layer Moderated API Engine (Layer 2)
+// - School Safety Filter + POS Priority + POS-Matched Natural Fallbacks
 // - Focus Mode + Strict Latin Scramble + Locked Replay Button + Inflected Check
 // - Full 5-Part Detailed A4 PDF Report (Thang 10 + XP + Smart Multi-Page)
 // ============================================================================
@@ -56,7 +57,39 @@
     'take care of': { pos: 'phr.v', ipa: '/teɪk keər əv/', vi: 'chăm sóc', ex: 'She helps take care of her little brother after school.' },
     'give up': { pos: 'phr.v', ipa: '/ɡɪv ʌp/', vi: 'từ bỏ', ex: 'Keep practising every day and never give up on your goals.' },
     'cut down on': { pos: 'phr.v', ipa: '/kʌt daʊn ɒn/', vi: 'cắt giảm', ex: 'We should cut down on single-use plastic bags.' },
-    'find out': { pos: 'phr.v', ipa: '/faɪnd aʊt/', vi: 'tìm ra, khám phá', ex: 'Read the passage carefully to find out the main idea.' }
+    'find out': { pos: 'phr.v', ipa: '/faɪnd aʊt/', vi: 'tìm ra, khám phá', ex: 'Read the passage carefully to find out the main idea.' },
+    // High-frequency student adjectives (prevent wrong noun meaning such as 'kind' = type!)
+    'kind': { pos: 'adj', ipa: '/kaɪnd/', vi: 'tốt bụng, tử tế', ex: 'My grandmother is very kind; she always helps poor people in our neighborhood.', hintVi: 'Bà của tôi rất ______; bà luôn giúp đỡ những người nghèo trong khu phố.' },
+    'shy': { pos: 'adj', ipa: '/ʃaɪ/', vi: 'nhút nhát, ngại ngùng', ex: 'Hoa is a bit shy when she meets new friends for the first time.', hintVi: 'Hoa hơi ______ khi lần đầu tiên gặp những người bạn mới.' },
+    'lazy': { pos: 'adj', ipa: '/ˈleɪzi/', vi: 'lười biếng', ex: 'Don\'t be lazy! You should finish your homework before watching TV.', hintVi: 'Đừng ______ nữa! Em nên làm xong bài tập về nhà trước khi xem TV.' },
+    'boring': { pos: 'adj', ipa: '/ˈbɔːrɪŋ/', vi: 'nhàm chán', ex: 'This film is so boring that almost everyone fell asleep.', hintVi: 'Bộ phim này ______ đến nỗi hầu hết mọi người đều ngủ gật.' },
+    'tidy': { pos: 'adj', ipa: '/ˈtaɪdi/', vi: 'gọn gàng, ngăn nắp', ex: 'Nam always puts his books on the shelf to keep his desk tidy.', hintVi: 'Nam luôn xếp sách lên kệ để giữ bàn học của mình ______.' },
+    'neighbourhood': { pos: 'n', ipa: '/ˈneɪbəhʊd/', vi: 'khu dân cư, khu phố', ex: 'Everyone in my neighbourhood is very friendly and always helps each other.', hintVi: 'Mọi người trong ______ của tôi đều rất thân thiện và luôn giúp đỡ lẫn nhau.' },
+    'neighborhood': { pos: 'n', ipa: '/ˈneɪbəhʊd/', vi: 'khu dân cư, khu phố', ex: 'Everyone in my neighborhood is very friendly and always helps each other.', hintVi: 'Mọi người trong ______ của tôi đều rất thân thiện và luôn giúp đỡ lẫn nhau.' },
+    'bright': { pos: 'adj', ipa: '/braɪt/', vi: 'sáng sủa', ex: 'Our classroom has big windows, so it is always warm and bright.', hintVi: 'Lớp học của chúng tôi có cửa sổ lớn nên luôn ấm áp và ______.' },
+    'quiet': { pos: 'adj', ipa: '/ˈkwaɪət/', vi: 'yên tĩnh', ex: 'Everyone reads books silently in the library, so it is very quiet.', hintVi: 'Mọi người đọc sách im lặng trong thư viện nên ở đó rất ______.' }
+  };
+
+  // School safety filter: block inappropriate/sensitive words from external API sentences
+  var BANNED_SENSITIVE_RX = /\b(tobacco|cigarettes?|alcohol|beer|wine|drugs?|murder(?:s|ed|ing)?|kill(?:s|ed|ing)?|weapons?|sex(?:ual)?|blood(?:y)?)\b/i;
+
+  // Common student adjectives where APIs sometimes list noun/verb senses first
+  var COMMON_ADJ_MAP = {
+    'kind': 1, 'shy': 1, 'lazy': 1, 'boring': 1, 'tidy': 1, 'neat': 1, 'nice': 1,
+    'good': 1, 'bad': 1, 'happy': 1, 'sad': 1, 'tall': 1, 'short': 1, 'big': 1, 'small': 1,
+    'quiet': 1, 'loud': 1, 'clean': 1, 'dirty': 1, 'smart': 1, 'clever': 1, 'brave': 1,
+    'calm': 1, 'polite': 1, 'rude': 1, 'strict': 1, 'warm': 1, 'cool': 1, 'cold': 1, 'hot': 1,
+    'rich': 1, 'poor': 1, 'safe': 1, 'hard': 1, 'soft': 1, 'fast': 1, 'slow': 1, 'busy': 1,
+    'free': 1, 'easy': 1, 'sweet': 1, 'sour': 1, 'fresh': 1, 'fair': 1, 'honest': 1, 'proud': 1,
+    'tired': 1, 'bored': 1, 'excited': 1, 'hungry': 1, 'thirsty': 1, 'strong': 1, 'weak': 1,
+    'bright': 1, 'dark': 1, 'sharp': 1, 'thick': 1, 'thin': 1, 'wide': 1, 'deep': 1, 'high': 1,
+    'low': 1, 'new': 1, 'old': 1, 'young': 1, 'long': 1, 'heavy': 1, 'light': 1, 'funny': 1,
+    'friendly': 1, 'caring': 1, 'confident': 1, 'creative': 1, 'active': 1, 'patient': 1,
+    'loving': 1, 'selfish': 1, 'talkative': 1, 'reliable': 1, 'generous': 1, 'cheerful': 1,
+    'helpful': 1, 'careful': 1, 'careless': 1, 'hard-working': 1, 'slim': 1, 'curly': 1,
+    'noisy': 1, 'modern': 1, 'convenient': 1, 'peaceful': 1, 'crowded': 1, 'narrow': 1,
+    'healthy': 1, 'lucky': 1, 'angry': 1, 'messy': 1, 'dusty': 1, 'rainy': 1, 'windy': 1,
+    'sunny': 1, 'cloudy': 1, 'snowy': 1, 'empty': 1, 'pretty': 1, 'ancient': 1, 'popular': 1
   };
 
   var EXTRA_MEANING_POOL = [
@@ -85,6 +118,8 @@
 
   function guessPos(word, vi) {
     var w = word.trim().toLowerCase(), v = (vi || '').toLowerCase();
+    if (BUILTIN_DICT[w]) return BUILTIN_DICT[w].pos;
+    if (COMMON_ADJ_MAP[w]) return 'adj';
     if (w.indexOf(' ') !== -1) {
       if (/^(look|put|turn|get|come|run|carry|take|give|keep|break|cut|pick|find|set|make|bring|hold)\b/.test(w)) return 'phr.v';
       if (/(engineer|designer|teacher|doctor|helper|worker|manager|student|station|center|centre|park|bag|book|school|phone|room)$/.test(w)) return 'n';
@@ -92,10 +127,10 @@
     }
     if (/(ly)$/.test(w) && w.length > 4) return 'adv';
     if (/(tion|sion|ment|ness|ity|ship|ence|ance|ism|er|or|ist|ory|ary)$/.test(w)) return 'n';
-    if (/(ful|less|ous|ive|able|ible|al|ic)$/.test(w)) return 'adj';
+    if (/(ful|less|ous|ive|able|ible|al|ic|ing|ed)$/.test(w) && w.length > 4 && !/^(bring|thing|morning|evening|bed|red)$/.test(w)) return 'adj';
     if (/(ate|ize|ise|ify|stroy|duce|tain|fect|pect)$/.test(w)) return 'v';
     if (/^(đi|làm|ăn|uống|xem|nghe|đọc|viết|học|chơi|giúp|bảo vệ|giảm|tăng|phá|xây|tạo|mua|bán|sử dụng|thực hiện|tìm)/.test(v)) return 'v';
-    if (/(rất|đẹp|xanh|sạch|lớn|nhỏ|nhanh|chậm|cao|thấp|tốt|xấu|mới|cũ|bền vững|trôi chảy|thân thiện|quan trọng)/.test(v)) return 'adj';
+    if (/(tốt bụng|nhút nhát|lười|nhàm chán|gọn gàng|ngăn nắp|rất|đẹp|xanh|sạch|lớn|nhỏ|nhanh|chậm|cao|thấp|tốt|xấu|mới|cũ|bền vững|trôi chảy|thân thiện|quan trọng|vui tính|chăm chỉ|sáng tạo|tự tin)/.test(v)) return 'adj';
     return 'n';
   }
 
@@ -130,27 +165,39 @@
   }
 
   function makeNaturalExampleSent(item) {
-    if (item.ex) return item.ex;
+    if (item.ex && !BANNED_SENSITIVE_RX.test(item.ex)) {
+      return item.ex.indexOf('______') !== -1 ? item.ex.replace(/______/g, item.w) : item.ex;
+    }
     var w = item.w, pos = (item.pos || 'n').toLowerCase().replace(/\.$/, '');
-    if (pos === 'v') return 'Students should learn how to ' + w + ' responsibly in daily life.';
-    if (pos === 'phr.v') return 'Our team decided to ' + w + ' that plan before Friday.';
-    if (pos === 'adj') return 'That was a very ' + w + ' suggestion during our class debate.';
-    if (pos === 'adv') return 'She answered every interview question ' + w + '.';
-    if (w.indexOf(' ') !== -1 && pos === 'n') return 'An experienced ' + w + ' can create impressive projects for society.';
-    return 'Many young people are interested in ' + w + ' nowadays.';
+    if (pos === 'v') return 'Students should learn how to ' + w + ' properly in real-life situations.';
+    if (pos === 'phr.v') return 'Our team decided to ' + w + ' that plan before the weekend.';
+    if (pos === 'adj') return 'Everyone likes Mai because she is always ' + w + ' to other people.';
+    if (pos === 'adv') return 'She answered every question in the speaking test very ' + w + '.';
+    return 'We learned about the importance of a good ' + w + ' in today\'s lesson.';
   }
 
-  // Strict textbook-quality validator for dictionaryapi.dev examples (6–16 words, full sentence)
+  // Strict textbook-quality + school-safety validator for dictionaryapi.dev examples (6–16 words, full sentence)
   function isValidTextbookSentence(sent) {
     var s = String(sent || '').trim();
     if (!/^[A-Z]/.test(s) || !/[.!?]$/.test(s)) return false;
-    if (/\.\.\.|[;\/\(\)]/.test(s)) return false;
+    if (/\.\.\.|[\/\(\)]/.test(s)) return false;
+    if (BANNED_SENSITIVE_RX.test(s)) return false;
     var wc = s.split(/\s+/).filter(Boolean).length;
     return wc >= 6 && wc <= 16;
   }
 
   // Pedagogical Context-Clue Bank (1 Word = 1 Natural Textbook Sentence + Vietnamese hint!)
   var CONTEXT_CLUES_DB = {
+    // Core personality & classroom adjectives (exact textbook context clues)
+    'kind': { s: 'My grandmother is very ______; she always helps poor people in our neighborhood.', h: 'Bà của tôi rất ______; bà luôn giúp đỡ những người nghèo trong khu phố.' },
+    'shy': { s: 'Hoa is a bit ______ when she meets new friends for the first time.', h: 'Hoa hơi ______ khi lần đầu tiên gặp những người bạn mới.' },
+    'lazy': { s: 'Don\'t be ______! You should finish your homework before watching TV.', h: 'Đừng ______ nữa! Em nên làm xong bài tập về nhà trước khi xem TV.' },
+    'boring': { s: 'This film is so ______ that almost everyone fell asleep.', h: 'Bộ phim này ______ đến nỗi hầu hết mọi người đều ngủ gật.' },
+    'tidy': { s: 'Nam always puts his books on the shelf to keep his desk ______.', h: 'Nam luôn xếp sách lên kệ để giữ bàn học của mình ______.' },
+    'neighbourhood': { s: 'Everyone in my ______ is very friendly and always helps each other.', h: 'Mọi người trong ______ của tôi đều rất thân thiện và luôn giúp đỡ lẫn nhau.' },
+    'neighborhood': { s: 'Everyone in my ______ is very friendly and always helps each other.', h: 'Mọi người trong ______ của tôi đều rất thân thiện và luôn giúp đỡ lẫn nhau.' },
+    'bright': { s: 'Our classroom has big windows, so it is always warm and ______.', h: 'Lớp học của chúng tôi có cửa sổ lớn nên luôn ấm áp và ______.' },
+    'quiet': { s: 'Everyone reads books silently in the library, so it is very ______.', h: 'Mọi người đọc sách im lặng trong thư viện nên ở đó rất ______.' },
     // Grade 6 Unit 1 & core school vocabulary
     'compass': { s: 'We use a ______ to find directions when we are lost in the forest.', h: 'Chúng ta dùng một chiếc ______ để tìm phương hướng khi bị lạc trong rừng.' },
     'uniform': { s: 'Students at my school wear a white shirt and dark blue trousers as their ______.', h: 'Học sinh trường tôi mặc áo sơ mi trắng và quần xanh đậm làm ______ của mình.' },
@@ -210,33 +257,76 @@
     return 'concept';
   }
 
-  // 1 Word = 1 Natural Pedagogical Context-Clue Sentence (NO generic filler, NO repeats!)
+  // POS-matched natural fallback pools (strictly aligned with grammar slot, ZERO filler!)
+  var POS_FALLBACK_POOL = {
+    'adj': [
+      { s: 'Everyone likes Mai because she is always ______ to other people.', h: 'Mọi người đều quý Mai vì bạn ấy luôn ______ với người khác ({vi}).' },
+      { s: 'The teacher praised him for being so ______ in class.', h: 'Thầy giáo khen ngợi bạn ấy vì đã rất ______ trong lớp ({vi}).' },
+      { s: 'My classmates think this story is really ______.', h: 'Các bạn cùng lớp nghĩ rằng câu chuyện này thật sự ______ ({vi}).' },
+      { s: 'Try to stay ______ when working in a group project.', h: 'Hãy cố gắng giữ sự ______ khi làm việc nhóm nhé ({vi}).' }
+    ],
+    'v': [
+      { s: 'Students should learn how to ______ properly in real-life situations.', h: 'Học sinh nên học cách ______ đúng đắn trong tình huống thực tế ({vi}).' },
+      { s: 'Good habits help teenagers ______ better every single day.', h: 'Thói quen tốt giúp tuổi teen ______ tốt hơn mỗi ngày ({vi}).' },
+      { s: 'Our teacher showed us how to ______ carefully during the lesson.', h: 'Cô giáo hướng dẫn chúng tôi cách ______ cẩn thận trong giờ học ({vi}).' }
+    ],
+    'phr.v': [
+      { s: 'Our team decided to ______ that plan before the weekend.', h: 'Nhóm chúng tôi quyết định ______ kế hoạch đó trước cuối tuần ({vi}).' },
+      { s: 'Good learners know when to ______ while doing group work.', h: 'Học sinh giỏi biết khi nào cần ______ lúc làm việc nhóm ({vi}).' }
+    ],
+    'adv': [
+      { s: 'She answered every question in the speaking test very ______.', h: 'Bạn ấy trả lời mọi câu hỏi phần thi nói rất ______ ({vi}).' },
+      { s: 'Please listen ______ so you understand all the instructions.', h: 'Hãy lắng nghe ______ để hiểu rõ tất cả hướng dẫn nhé ({vi}).' }
+    ],
+    'n': [
+      { s: 'We learned about the importance of a good ______ in today\'s lesson.', h: 'Chúng tôi học về tầm quan trọng của một ______ tốt trong bài hôm nay ({vi}).' },
+      { s: 'Our class wrote a short paragraph about this ______ this morning.', h: 'Lớp tôi đã viết một đoạn văn ngắn về ______ này sáng nay ({vi}).' },
+      { s: 'The teacher showed a clear picture of a ______ on the screen.', h: 'Cô giáo chiếu hình ảnh rõ nét về một ______ trên màn hình ({vi}).' }
+    ]
+  };
+
+  // 1 Word = 1 Natural Pedagogical Context-Clue Sentence (Layer 1 embedded -> Bank -> Moderated API -> POS Fallback)
   function buildContextCloze(words) {
+    var usedCounters = {};
     return words.map(function(wd) {
       var lk = String(wd.w || '').toLowerCase().trim();
-      // 1. Exact textbook context-clue bank
+      var posKey = String(wd.pos || guessPos(wd.w, wd.vi) || 'n').toLowerCase().replace(/\.$/, '');
+      if (posKey === 'phr') posKey = 'n';
+      // 1. Embedded unit-specific textbook example (already contains ______) — verify school safety!
+      if (wd.ex && wd.ex.indexOf('______') !== -1 && !BANNED_SENSITIVE_RX.test(wd.ex)) {
+        return {
+          sent: wd.ex,
+          hintVi: wd.hintVi || ('Gợi ý: Câu nói về "' + wd.vi + '" (' + fullPosLabel(posKey) + ').'),
+          ans: wd.w, vi: wd.vi
+        };
+      }
+      // 2. Exact textbook context-clue bank
       if (CONTEXT_CLUES_DB[lk]) {
         return { sent: CONTEXT_CLUES_DB[lk].s, hintVi: CONTEXT_CLUES_DB[lk].h, ans: wd.w, vi: wd.vi };
       }
-      // 2. Validated dictionary example sentence (6–16 words, full sentence)
+      // 3. Validated, moderated external dictionary example sentence (6–16 words, safe, full sentence)
       if (wd.ex && isValidTextbookSentence(wd.ex)) {
         var masked = maskWordInSentence(wd.ex, wd.w);
         if (masked && masked !== wd.ex) {
-          return { sent: masked, hintVi: 'Gợi ý: Câu nói về "' + wd.vi + '" (' + fullPosLabel(wd.pos) + ').', ans: wd.w, vi: wd.vi };
+          return { sent: masked, hintVi: wd.hintVi || ('Gợi ý: Câu nói về "' + wd.vi + '" (' + fullPosLabel(posKey) + ').'), ans: wd.w, vi: wd.vi };
         }
       }
-      // 3. Natural semantic-group textbook fallback (zero filler phrases!)
-      var grp = detectSemanticGroup(wd.w, wd.vi, (wd.pos || 'n').toLowerCase().replace(/\.$/, ''));
-      var byGrp = {
-        'job':    { s: 'After graduating from university, she plans to work as a ______.', h: 'Sau khi tốt nghiệp đại học, cô ấy dự định làm nghề ______ (' + wd.vi + ').' },
-        'place':  { s: 'We arranged to meet our classmates at the local ______ after school.', h: 'Chúng tôi hẹn gặp các bạn cùng lớp tại ______ (' + wd.vi + ') sau giờ học.' },
-        'object': { s: 'Before leaving home, Mai put her new ______ neatly inside her bag.', h: 'Trước khi ra khỏi nhà, Mai cất gọn ______ (' + wd.vi + ') vào trong túi.' },
-        'trait':  { s: 'Everyone in class likes working with Minh because he is really ______.', h: 'Mọi người trong lớp đều thích làm nhóm với Minh vì bạn ấy rất ______ (' + wd.vi + ').' },
-        'action': { s: 'Our class is learning how to ______ safely and effectively every day.', h: 'Lớp chúng tôi đang học cách ______ (' + wd.vi + ') an toàn và hiệu quả mỗi ngày.' },
-        'concept':{ s: 'Nowadays, ______ has become a very familiar part of students\' daily lives.', h: 'Ngày nay, ______ (' + wd.vi + ') đã trở thành một phần rất quen thuộc trong đời sống học sinh.' }
-      };
-      var chosen = byGrp[grp] || byGrp['concept'];
-      return { sent: chosen.s, hintVi: chosen.h, ans: wd.w, vi: wd.vi };
+      // 4. Semantic override ONLY for clear job/place/object nouns; else POS-matched grammatical fallback
+      var grp = detectSemanticGroup(wd.w, wd.vi, posKey);
+      if (grp === 'job') {
+        return { sent: 'After graduating from university, she plans to work as a ______.', hintVi: 'Sau khi tốt nghiệp đại học, cô ấy dự định làm nghề ______ (' + wd.vi + ').', ans: wd.w, vi: wd.vi };
+      }
+      if (grp === 'place') {
+        return { sent: 'We arranged to meet our classmates at the local ______ after school.', hintVi: 'Chúng tôi hẹn gặp các bạn cùng lớp tại ______ (' + wd.vi + ') sau giờ học.', ans: wd.w, vi: wd.vi };
+      }
+      if (grp === 'object') {
+        return { sent: 'Before leaving home, Mai put her new ______ neatly inside her bag.', hintVi: 'Trước khi ra khỏi nhà, Mai cất gọn ______ (' + wd.vi + ') vào trong túi.', ans: wd.w, vi: wd.vi };
+      }
+      var pool = POS_FALLBACK_POOL[posKey] || POS_FALLBACK_POOL['n'];
+      var cIdx = (usedCounters[posKey] || 0);
+      usedCounters[posKey] = cIdx + 1;
+      var chosen = pool[cIdx % pool.length];
+      return { sent: chosen.s, hintVi: chosen.h.replace('{vi}', wd.vi), ans: wd.w, vi: wd.vi };
     });
   }
 
@@ -261,15 +351,25 @@
 
   function findInSgkPools(w) {
     var nk = stripNonAlnum(w);
+    var lk = String(w || '').toLowerCase().trim();
     var pools = [window.G6_UNITS_12, window.G7_UNITS_12, window.G8_UNITS_12, window.G9_UNITS_12, window.G10_TRACK_15];
     for (var p = 0; p < pools.length; p++) {
       var arr = pools[p];
       if (!Array.isArray(arr)) continue;
       for (var i = 0; i < arr.length; i++) {
         var vc = arr[i].vocab || [];
+        var exMap = arr[i].vocab_examples || {};
         for (var j = 0; j < vc.length; j++) {
           if (stripNonAlnum(vc[j][0]) === nk) {
-            return { w: vc[j][0], pos: guessPos(vc[j][0], vc[j][2]), ipa: vc[j][1], vi: vc[j][2] };
+            var foundEx = exMap[lk] || exMap[String(vc[j][0] || '').toLowerCase().trim()] || null;
+            return {
+              w: vc[j][0],
+              pos: guessPos(vc[j][0], vc[j][2]),
+              ipa: vc[j][1],
+              vi: vc[j][2],
+              ex: foundEx ? (foundEx.example || '') : '',
+              hintVi: foundEx ? (foundEx.hint || '') : ''
+            };
           }
         }
       }
@@ -291,42 +391,117 @@
     });
   }
 
-  // Auto-enrich ONE pure English word/phrase via Built-in -> SGK -> Free APIs
+  // Auto-enrich ONE pure English word/phrase via Built-in -> SGK -> 3-Layer Moderated APIs (dictionaryapi.dev + datamuse.com + MyMemory)
+  function pickBestMeaningAndSafeExample(entries, word, preferPos) {
+    var preferredOrder = preferPos ? [preferPos, 'adjective', 'verb', 'noun', 'adverb'] : ['adjective', 'verb', 'noun', 'adverb'];
+    var bestPos = '', bestSafeEx = '';
+    var candidates = [];
+    for (var ei = 0; ei < entries.length; ei++) {
+      var ms = (entries[ei] && Array.isArray(entries[ei].meanings)) ? entries[ei].meanings : [];
+      for (var mi = 0; mi < ms.length; mi++) {
+        if (ms[mi]) candidates.push(ms[mi]);
+      }
+    }
+    // Sort meanings so preferred POS (e.g. adjective for 'kind') comes first!
+    candidates.sort(function(a, b) {
+      var pa = String(a.partOfSpeech || '').toLowerCase();
+      var pb = String(b.partOfSpeech || '').toLowerCase();
+      var ia = preferredOrder.indexOf(pa); if (ia === -1) ia = 99;
+      var ib = preferredOrder.indexOf(pb); if (ib === -1) ib = 99;
+      return ia - ib;
+    });
+    if (candidates.length) {
+      bestPos = mapPosFromApi(candidates[0].partOfSpeech);
+      for (var ci = 0; ci < candidates.length; ci++) {
+        var defs = Array.isArray(candidates[ci].definitions) ? candidates[ci].definitions : [];
+        for (var di = 0; di < defs.length; di++) {
+          var rawEx = defs[di] && defs[di].example ? String(defs[di].example).trim() : '';
+          if (rawEx && isValidTextbookSentence(rawEx) && maskWordInSentence(rawEx, word)) {
+            bestSafeEx = rawEx;
+            // Also keep the matched POS if we didn't have a preferred one
+            if (!preferPos && ci > 0 && !bestSafeEx) bestPos = mapPosFromApi(candidates[ci].partOfSpeech);
+            return { pos: bestPos, ex: bestSafeEx };
+          }
+        }
+      }
+    }
+    return { pos: bestPos, ex: '' };
+  }
+
+  // British-to-American spelling fallback for dictionaryapi.dev lookups (e.g. neighbourhood -> neighborhood)
+  function toUsSpelling(w) {
+    return String(w || '').toLowerCase()
+      .replace(/our(hood|ite|s|ful|ing)?$/, 'or$1')
+      .replace(/neighbourhood/, 'neighborhood')
+      .replace(/neighbour/, 'neighbor')
+      .replace(/colour/, 'color')
+      .replace(/favourite/, 'favorite')
+      .replace(/centre$/, 'center')
+      .replace(/theatre$/, 'theater')
+      .replace(/programme$/, 'program')
+      .replace(/travelling/, 'traveling');
+  }
+
   function enrichEnglishWord(rawLine) {
     var w = extractCleanEnglishWord(rawLine);
     if (!w) return Promise.resolve(null);
     var lk = w.toLowerCase();
 
-    // 1. Built-in high-precision dictionary
+    // 1. Built-in high-precision dictionary (prioritizes student meanings like kind = adj 'tốt bụng')
     if (BUILTIN_DICT[lk]) {
       var d = BUILTIN_DICT[lk];
-      return Promise.resolve({ w: w, pos: d.pos, ipa: d.ipa, vi: d.vi, ex: d.ex });
+      return Promise.resolve({ w: w, pos: d.pos, ipa: d.ipa, vi: d.vi, ex: d.ex, hintVi: d.hintVi || '' });
     }
-    // 2. SGK pools (Grades 6–10)
+    // 2. SGK pools (Grades 6–10) with embedded textbook examples
     var sgk = findInSgkPools(w);
     if (sgk) {
-      sgk.ex = makeNaturalExampleSent(sgk);
       return Promise.resolve(sgk);
     }
 
-    // 3. Free public dictionary + Vietnamese translation API (with safe offline fallback)
-    var res = { w: w, pos: guessPos(w, ''), ipa: '/' + lk + '/', vi: '', ex: '' };
+    // 3. Free public dictionary (dictionaryapi.dev, with UK->US spelling retry) + POS helper (datamuse.com) + Vietnamese translation (MyMemory)
+    var guessedPos = guessPos(w, '');
+    var preferFullPos = COMMON_ADJ_MAP[lk] ? 'adjective' : (guessedPos === 'adj' ? 'adjective' : (guessedPos === 'v' ? 'verb' : ''));
+    var res = { w: w, pos: guessedPos, ipa: '/' + lk + '/', vi: '', ex: '', hintVi: '' };
+
+    function applyDictJson(json) {
+      if (Array.isArray(json) && json[0]) {
+        var e = json[0];
+        if (e.phonetic) res.ipa = e.phonetic;
+        else if (Array.isArray(e.phonetics)) {
+          for (var i = 0; i < e.phonetics.length; i++) {
+            if (e.phonetics[i] && e.phonetics[i].text) { res.ipa = e.phonetics[i].text; break; }
+          }
+        }
+        var picked = pickBestMeaningAndSafeExample(json, w, preferFullPos);
+        if (picked.pos && !COMMON_ADJ_MAP[lk]) res.pos = picked.pos;
+        if (picked.ex) res.ex = picked.ex;
+        return true;
+      }
+      return false;
+    }
+
     var pDict = (w.indexOf(' ') === -1)
-      ? fetchWithTimeout('https://api.dictionaryapi.dev/api/v2/entries/en/' + encodeURIComponent(lk), 3200).then(function(json) {
-          if (Array.isArray(json) && json[0]) {
-            var e = json[0];
-            if (e.phonetic) res.ipa = e.phonetic;
-            else if (Array.isArray(e.phonetics)) {
-              for (var i = 0; i < e.phonetics.length; i++) {
-                if (e.phonetics[i] && e.phonetics[i].text) { res.ipa = e.phonetics[i].text; break; }
-              }
+      ? fetchWithTimeout('https://api.dictionaryapi.dev/api/v2/entries/en/' + encodeURIComponent(lk), 3200)
+          .then(applyDictJson)
+          .catch(function() {
+            var us = toUsSpelling(lk);
+            if (us && us !== lk) {
+              return fetchWithTimeout('https://api.dictionaryapi.dev/api/v2/entries/en/' + encodeURIComponent(us), 3000)
+                .then(applyDictJson)
+                .catch(function() {});
             }
-            if (Array.isArray(e.meanings) && e.meanings[0]) {
-              res.pos = mapPosFromApi(e.meanings[0].partOfSpeech);
-              var defs = e.meanings[0].definitions || [];
-              for (var k = 0; k < defs.length; k++) {
-                if (defs[k] && defs[k].example) { res.ex = defs[k].example; break; }
-              }
+          })
+      : Promise.resolve();
+
+    // Datamuse POS check (useful when dictionaryapi.dev lacks entry or POS)
+    var pDm = (w.indexOf(' ') === -1 && !COMMON_ADJ_MAP[lk])
+      ? fetchWithTimeout('https://api.datamuse.com/words?sp=' + encodeURIComponent(lk) + '&md=p&max=1', 2800).then(function(dm) {
+          if (Array.isArray(dm) && dm[0] && Array.isArray(dm[0].tags) && dm[0].tags.length) {
+            var tag = String(dm[0].tags[0]).toLowerCase();
+            if (!res.pos || res.pos === 'n') {
+              if (tag === 'adj') res.pos = 'adj';
+              else if (tag === 'v') res.pos = 'v';
+              else if (tag === 'adv') res.pos = 'adv';
             }
           }
         }).catch(function() {})
@@ -337,10 +512,11 @@
       if (tr && tr.toLowerCase() !== lk) res.vi = tr.replace(/\.$/, '');
     }).catch(function() {});
 
-    return Promise.all([pDict, pVi]).then(function() {
-      // Never emit placeholder "(nghĩa tiếng Việt)"!
+    return Promise.all([pDict, pDm, pVi]).then(function() {
+      if (COMMON_ADJ_MAP[lk]) res.pos = 'adj';
       if (!res.vi) res.vi = w + ' (từ vựng chủ đề)';
-      if (!res.ex) res.ex = makeNaturalExampleSent(res);
+      // Final safety check on any external example before returning
+      if (res.ex && (BANNED_SENSITIVE_RX.test(res.ex) || !isValidTextbookSentence(res.ex))) res.ex = '';
       return res;
     });
   }
@@ -422,10 +598,12 @@
     var units = tvGetGradeUnits(g);
     var u = units[uIdx];
     if (!u || !Array.isArray(u.vocab)) { box.innerHTML = '<i>Chưa có từ vựng</i>'; return; }
+    var exMap = u.vocab_examples || {};
     box.innerHTML = u.vocab.map(function(v) {
       var pos = guessPos(v[0], v[2]);
+      var exObj = exMap[String(v[0] || '').toLowerCase().trim()] || {};
       return '<label style="display:flex;align-items:center;gap:5px;padding:5px 7px;background:#f8fafc;border:1px solid #cbd5e1;border-radius:7px;font-size:12px;font-weight:700;cursor:pointer;">' +
-        '<input type="checkbox" class="tv-src-wchk" data-w="' + esc(v[0]) + '" data-pos="' + pos + '" data-ipa="' + esc(v[1]) + '" data-vi="' + esc(v[2]) + '" checked/> ' +
+        '<input type="checkbox" class="tv-src-wchk" data-w="' + esc(v[0]) + '" data-pos="' + pos + '" data-ipa="' + esc(v[1]) + '" data-vi="' + esc(v[2]) + '" data-ex="' + esc(exObj.example || '') + '" data-hint="' + esc(exObj.hint || '') + '" checked/> ' +
         '<span><b>' + esc(v[0]) + '</b> <small style="color:#64748b;">(' + esc(v[2]) + ')</small></span></label>';
     }).join('');
   };
@@ -441,8 +619,14 @@
     }
     var list = [];
     document.querySelectorAll('.tv-src-wchk:checked').forEach(function(c) {
-      var it = { w: c.dataset.w, pos: c.dataset.pos, ipa: c.dataset.ipa, vi: c.dataset.vi };
-      it.ex = makeNaturalExampleSent(it);
+      var it = {
+        w: c.dataset.w,
+        pos: c.dataset.pos,
+        ipa: c.dataset.ipa,
+        vi: c.dataset.vi,
+        ex: c.dataset.ex || '',
+        hintVi: c.dataset.hint || ''
+      };
       list.push(it);
     });
     return Promise.resolve(list.slice(0, 20));
