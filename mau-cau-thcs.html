@@ -385,7 +385,7 @@ window.addEventListener('DOMContentLoaded', function(){
   <div class="ad" id="adsense-pat-bottom"></div>
     </div>
 
-    <footer><strong>Kho Học Liệu &amp; Trò Chơi Giáo Dục Miễn Phí (tienganhthcs.vn)</strong></footer>
+    <footer><strong>LuyenTiengAnh365.com — Hotline / Zalo: <a href="tel:0961792848">0961.79.28.48</a></strong></footer>
 
     <script>
 const PAT_DB = {
@@ -1202,9 +1202,9 @@ function nextOrdQ() {
   ordLast = ordTarget.en;
 
   const raw = ordTarget.en.trim();
-  ordPunct = raw.endsWith('?') ? '?' : '.';
-  const clean = raw.replace(/[.?!]+$/, '');
-  const origWords = clean.split(' ');
+  ordPunct = raw.endsWith('!') ? '!' : (raw.endsWith('?') ? '?' : '.');
+  const clean = raw.replace(/[.?!]+$/, '').trim();
+  const origWords = clean.split(/\s+/).filter(w => w && !/^[.?!,;:"']+$/.test(w));
   ordWords = shuf(origWords);
   if (ordWords.join(' ') === origWords.join(' ') && ordWords.length > 1) ordWords.reverse();
   ordPicked = [];

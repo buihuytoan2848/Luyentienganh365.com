@@ -13,8 +13,7 @@
     projectId: "tienganhthcs365",
     storageBucket: "tienganhthcs365.firebasestorage.app",
     messagingSenderId: "1040452208705",
-    appId: "1:1040452208705:web:b944300ceb2a27924edec0",
-    measurementId: "G-NE9KFJQYTR"
+    appId: "1:1040452208705:web:b944300ceb2a27924edec0"
   };
 
   window.FIREBASE_CONFIG = FIREBASE_CONFIG;

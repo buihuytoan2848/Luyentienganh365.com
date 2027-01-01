@@ -21,6 +21,12 @@
 <link rel="icon" type="image/png" sizes="192x192" href="/favicon.png">
 <link rel="shortcut icon" href="/favicon.png">
 <link rel="apple-touch-icon" sizes="180x180" href="/apple-touch-icon.png">
+<link rel="manifest" href="/manifest.json">
+<meta name="theme-color" content="#0284c7">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="LuyenTiengAnh365">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <script>(function(){try{if(localStorage.getItem('edtech_dark_mode')==='1')document.documentElement.classList.add('edtech-dark');}catch(e){}})();</script>
 <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -56,7 +62,6 @@
       "url": "https://luyentienganh365.com/",
       "description": "Nền tảng học và luyện đề tiếng Anh chuẩn chương trình GDPT 2018 từ Lớp 6, 7, 8, 9 đến Ôn thi Tuyển sinh Vào 10. Tích hợp Luyện nói AI chấm phát âm từng từ, Mini-game 3D, Góc Giáo Viên ra đề và Bảng vàng đua top.",
       "telephone": "+84961792848",
-      "email": "tienganhthcs365@gmail.com",
       "areaServed": "VN",
       "contactPoint": [
         {
@@ -481,7 +486,7 @@ window.addEventListener('DOMContentLoaded', function(){
     localStorage.setItem('tath365_score', totalScore);
     document.querySelectorAll('.tot-sc, #tot-sc, #tot-sc-ord').forEach(e => e.textContent = totalScore);
   }else{
-    setTimeout(() => openRegModal(true), 600);
+    /* Legacy #reg-modal auto-open suppressed in favor of Firebase Cloud Auth */
   }
   renderProfileBar();
 });
@@ -548,7 +553,7 @@ window.addEventListener('DOMContentLoaded', function(){
     <div id="prev-winners-box" style="display:none;background:#f0fdf4;border:2px solid #16a34a;border-radius:14px;padding:12px;margin:14px 0;">
       <h3 style="margin:0 0 8px;color:#15803d;" id="prev-cycle-title">🎖️ Vinh Danh Top 3 Kỳ Trước</h3>
       <div id="prev-winners-list" style="font-weight:bold;color:#0f172a;font-size:15px;"></div>
-      <div style="margin-top:8px;font-size:13.5px;color:#1e3a8a;">🎉 Chúc mừng 3 học sinh xuất sắc nhất! Phụ huynh vui lòng chủ động liên hệ qua Gmail: <b><a href="mailto:tienganhthcs365@gmail.com" style="color:#dc2626;">tienganhthcs365@gmail.com</a></b> để nhận quà từ BQT nhé!</div>
+      <div style="margin-top:8px;font-size:13.5px;color:#1e3a8a;">🎉 Chúc mừng 3 học sinh xuất sắc nhất! Phụ huynh vui lòng liên hệ Hotline / Zalo: <b><a href="tel:0961792848" style="color:#0284c7;">0961.79.28.48</a></b> để nhận quà từ BQT nhé!</div>
         </div>
     <div class="badge-grid" id="badge-list"></div>
     <div style="background:#f0fdf4;border:2px dashed #16a34a;padding:16px;border-radius:14px;margin-top:14px;">
@@ -2164,5 +2169,6 @@ document.addEventListener('click', function(ev){
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-database-compat.js"></script>
 <script src="firebase_cloud_sync.js?v=82"></script>
+<script src="retention_pwa_v83.js?v=83"></script>
 </body>
 </html>

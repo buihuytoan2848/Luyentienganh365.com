@@ -1,0 +1,466 @@
+/**
+ * retention_pwa_v83.js
+ * Smart 4-Group Navigation + Legacy Cleanup + Daily Quests & Reward Chest
+ * + Real-Time Monthly Countdown & Live Top 3 + PWA Install Banner (Android & iOS Safari)
+ * Brand: LuyenTiengAnh365.com
+ */
+(function() {
+  'use strict';
+
+  /* BETA_BADGE_FLAG */
+  window.LTA365_IS_BETA = false;
+
+  var QUEST_PREFIX = 'lta365_dq_';
+  var PWA_DISMISS_KEY = 'lta365_pwa_dismissed';
+  var deferredInstallPrompt = null;
+  var cdTimerId = null;
+
+  function todayKey() {
+    var d = new Date();
+    return d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0') + '-' + String(d.getDate()).padStart(2, '0');
+  }
+
+  function esc(s) {
+    return String(s == null ? '' : s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
+  }
+
+  function loadQuests() {
+    var k = QUEST_PREFIX + todayKey();
+    try {
+      var raw = JSON.parse(localStorage.getItem(k) || 'null');
+      if (raw && typeof raw === 'object') return raw;
+    } catch (e) {}
+    return { q1: false, q2: false, q3Count: 0, q3: false, chestClaimed: false };
+  }
+  function saveQuests(st) {
+    try { localStorage.setItem(QUEST_PREFIX + todayKey(), JSON.stringify(st)); } catch (e) {}
+  }
+
+  function awardQuiet(pts, reason) {
+    if (typeof window.awardThcsPoints === 'function' && !window.FB_SESSION_LOCKED) {
+      window.awardThcsPoints(pts, reason);
+    }
+  }
+
+  window.ltaMarkQuest = function(type, val) {
+    var st = loadQuests();
+    var changed = false;
+    if (type === 'exam' && Number(val) >= 7.0 && !st.q1) {
+      st.q1 = true; changed = true; awardQuiet(25, 'Nhiệm vụ ngày: Đề đạt ≥7.0đ');
+    } else if (type === 'speak' && Number(val) >= 85 && !st.q2) {
+      st.q2 = true; changed = true; awardQuiet(15, 'Nhiệm vụ ngày: Luyện nói AI ≥85%');
+    } else if (type === 'mistake' && !st.q3) {
+      st.q3Count = Math.min(5, (st.q3Count || 0) + (Number(val) || 1));
+      changed = true;
+      if (st.q3Count >= 5) { st.q3 = true; awardQuiet(10, 'Nhiệm vụ ngày: Ôn 5 câu Lỗi Sai'); }
+    }
+    if (changed) { saveQuests(st); renderDailyQuests(); }
+  };
+
+  window.ltaClaimChest = function() {
+    var st = loadQuests();
+    if (!(st.q1 && st.q2 && st.q3) || st.chestClaimed) return;
+    st.chestClaimed = true;
+    saveQuests(st);
+    awardQuiet(30, 'Rương Quà Hoàn Thành 3 Nhiệm Vụ Ngày');
+    renderDailyQuests();
+  };
+
+  // ==================== COUNTDOWN (21:00 ngày 27 hàng tháng - UTC+7) ====================
+  function getCountdownVN() {
+    var now = new Date();
+    var vn = new Date(now.getTime() + 7 * 3600 * 1000);
+    var y = vn.getUTCFullYear(), m = vn.getUTCMonth();
+    // 21:00 VN = 14:00 UTC
+    var targetUtc = Date.UTC(y, m, 27, 14, 0, 0);
+    if (now.getTime() >= targetUtc) {
+      targetUtc = Date.UTC(y, m + 1, 27, 14, 0, 0);
+    }
+    var diff = Math.max(0, targetUtc - now.getTime());
+    var dd = Math.floor(diff / 86400000);
+    var hh = Math.floor((diff % 86400000) / 3600000);
+    var mm = Math.floor((diff % 3600000) / 60000);
+    var ss = Math.floor((diff % 60000) / 1000);
+    return dd + ' ngày ' + String(hh).padStart(2, '0') + ':' + String(mm).padStart(2, '0') + ':' + String(ss).padStart(2, '0');
+  }
+
+  function updateCountdownDisplay() {
+    var txt = getCountdownVN();
+    var el = document.getElementById('lta-cd-val');
+    if (el) el.textContent = txt;
+    var old = document.getElementById('cd-timer');
+    if (old) old.textContent = txt;
+  }
+
+  // ==================== ELECTRONIC CERTIFICATE (LuyenTiengAnh365.com) ====================
+  window.ltaOpenCertModal = function() {
+    var name = 'Học Sinh Xuất Sắc';
+    var cls = '';
+    var xp = 0;
+    try {
+      var prof = JSON.parse(localStorage.getItem('fb_cur_profile_cache') || 'null');
+      if (prof && prof.displayName) { name = prof.displayName; cls = prof.className || ''; }
+      xp = parseInt(localStorage.getItem('tath365_score') || localStorage.getItem('thcs_points') || '0', 10) || 0;
+    } catch (e) {}
+    var html =
+      '<div style="border:6px double #eab308;background:linear-gradient(180deg,#fffef5,#fefce8);border-radius:16px;padding:24px 18px;text-align:center;">' +
+        '<div style="font-size:13px;font-weight:900;color:#0284c7;letter-spacing:1px;">LUYENTIENGANH365.COM</div>' +
+        '<h2 style="margin:6px 0;font-size:24px;color:#1e3a8a;">🏆 BẰNG KHEN ĐIỆN TỬ</h2>' +
+        '<p style="margin:4px 0;font-size:13.5px;color:#475569;font-weight:700;">Chúc mừng em:</p>' +
+        '<div style="font-size:26px;font-weight:900;color:#dc2626;margin:6px 0;">' + esc(name.toUpperCase()) + (cls ? (' • ' + esc(cls)) : '') + '</div>' +
+        '<p style="margin:6px 0;font-size:14.5px;font-weight:800;color:#15803d;">Đã tích lũy xuất sắc <b>' + xp.toLocaleString('vi-VN') + ' điểm XP</b> trên hệ thống!</p>' +
+        '<div style="font-size:12px;color:#64748b;margin-top:10px;">Ngày cấp: ' + new Date().toLocaleDateString('vi-VN') + ' • Hotline / Zalo: 0961.79.28.48</div>' +
+      '</div>';
+    if (typeof window.openG6PdfReport === 'function') {
+      window.openG6PdfReport('teacher_exam', html, '🎓 BẰNG KHEN THÀNH TÍCH HỌC TẬP');
+    }
+  };
+
+  // ==================== TOP 3 LIVE PREVIEW FROM FIREBASE ====================
+  function subscribeTop3Preview() {
+    var box = document.getElementById('lta-top3-list');
+    if (!box) return;
+    var activeDb = window.FB_CUSTOM_DB || window.FB_DB || null;
+    if (!activeDb) {
+      box.innerHTML = '<span style="color:#64748b;">Chưa có kết nối Firebase — bấm Bảng Vàng để xem chi tiết.</span>';
+      return;
+    }
+    try {
+      activeDb.ref('users').once('value').then(function(snap) {
+        var val = (snap && snap.val) ? (snap.val() || {}) : {};
+        var arr = Object.keys(val).map(function(k) { return val[k]; }).filter(function(u) { return u && typeof u === 'object'; });
+        arr.sort(function(a, b) { return Number(b.xp || 0) - Number(a.xp || 0); });
+        var top3 = arr.slice(0, 3);
+        if (!top3.length) {
+          box.innerHTML = '<span style="color:#64748b;font-weight:700;">Đang chờ học sinh đầu tiên ghi điểm trên Bảng Vàng!</span>';
+          return;
+        }
+        var medals = ['🥇', '🥈', '🥉'];
+        box.innerHTML = top3.map(function(u, i) {
+          return '<span class="lta-t3-chip">' + medals[i] + ' <b>' + esc(u.displayName || u.username) + '</b> <small>(' + Number(u.xp || 0) + ' XP)</small></span>';
+        }).join('');
+      }).catch(function() {});
+    } catch (e) {}
+  }
+
+  // ==================== STYLES ====================
+  function injectStyles() {
+    if (document.getElementById('lta-v83-css')) return;
+    var st = document.createElement('style');
+    st.id = 'lta-v83-css';
+    st.textContent = [
+      /* Beta approval ribbon */
+      '#lta365-beta-badge { display:flex; align-items:center; justify-content:center; gap:6px; background:linear-gradient(90deg,#fef08a,#fde047,#fef08a); color:#713f12; font-size:11.5px; font-weight:900; padding:5px 10px; border-bottom:2px solid #eab308; text-align:center; letter-spacing:0.2px; }',
+      /* Fix sticky header scroll-off bug observed on live site */
+      'html body #edtech-sticky-hdr { position:fixed !important; top:0 !important; left:0 !important; right:0 !important; width:100% !important; z-index:9990 !important; }',
+      'html body { padding-top:60px !important; }',
+      'html body #lta365-beta-badge { position:relative; z-index:9980; }',
+      /* Force hide legacy overlapping sections cleanly */
+      'html body #thcs-main-header, html body .top-nav, html body #book-bar, html body #step1-grade-label, html body #grade-bar, html body #exam-hierarchy-ui, html body #mode-bar, html body #top-event-banner, html body #prof-bar, html body #thcs-v3-nav, html body #reg-modal { display:none !important; }',
+      'html body #sec-exam { display:none !important; }',
+      /* Smart 4-Group Navigation */
+      '#lta-smart-nav { max-width:980px; margin:8px auto 0; padding:0 10px; position:relative; z-index:990; }',
+      '.lta-nav-grid { display:grid; grid-template-columns:repeat(4,minmax(0,1fr)); gap:7px; }',
+      '.lta-ng { position:relative; }',
+      '.lta-ng-btn { width:100%; display:flex; align-items:center; justify-content:center; gap:5px; padding:9px 8px; min-height:42px; border-radius:12px; border:2px solid #cbd5e1; border-bottom:4px solid #94a3b8; background:#fff; color:#0f172a; font-weight:800; font-size:12.5px; cursor:pointer; font-family:"Be Vietnam Pro","Nunito",sans-serif; transition:transform .08s; }',
+      '.lta-ng-btn:active { transform:translateY(2px); border-bottom-width:2px; }',
+      '.lta-ng-btn.c1 { background:#e0f2fe; border-color:#7dd3fc; border-bottom-color:#0284c7; color:#0369a1; }',
+      '.lta-ng-btn.c2 { background:#f3e8ff; border-color:#d8b4fe; border-bottom-color:#7c3aed; color:#6d28d9; }',
+      '.lta-ng-btn.c3 { background:#fef3c7; border-color:#fcd34d; border-bottom-color:#d97706; color:#92400e; }',
+      '.lta-ng-btn.c4 { background:#dcfce7; border-color:#86efac; border-bottom-color:#16a34a; color:#15803d; }',
+      '.lta-ng-menu { display:none; position:absolute; top:calc(100% + 5px); left:0; right:0; min-width:210px; background:#fff; border:2px solid #cbd5e1; border-bottom:4px solid #94a3b8; border-radius:13px; padding:6px; box-shadow:0 12px 26px rgba(15,23,42,0.16); z-index:10002; }',
+      '.lta-ng.is-open .lta-ng-menu { display:block; }',
+      '.lta-ng:last-child .lta-ng-menu { left:auto; right:0; }',
+      '.lta-nm-item { display:flex; align-items:center; gap:7px; width:100%; text-align:left; padding:8px 10px; border-radius:9px; border:none; background:transparent; color:#0f172a; font-size:12.5px; font-weight:800; text-decoration:none; cursor:pointer; box-sizing:border-box; }',
+      '.lta-nm-item:hover { background:#e0f2fe; color:#0369a1; }',
+      'body.edtech-dark .lta-ng-menu { background:#1e293b; border-color:#475569; }',
+      'body.edtech-dark .lta-nm-item { color:#f1f5f9; }',
+      'body.edtech-dark .lta-nm-item:hover { background:#334155; }',
+      /* Daily Quests + Countdown + Top 3 */
+      '#lta-retention-grid { display:grid; grid-template-columns:1.35fr 1fr; gap:10px; margin-top:10px; }',
+      '.lta-card { background:#fff; border:2px solid #e2e8f0; border-bottom:4px solid #cbd5e1; border-radius:15px; padding:11px 13px; }',
+      'body.edtech-dark .lta-card { background:#1e293b; border-color:#334155; color:#f1f5f9; }',
+      '.lta-q-row { display:flex; justify-content:space-between; align-items:center; gap:6px; font-size:12.5px; font-weight:700; padding:6px 8px; border-radius:9px; background:#f8fafc; border:1px solid #e2e8f0; margin-top:5px; }',
+      '.lta-q-row.is-done { background:#dcfce7; border-color:#86efac; color:#15803d; }',
+      'body.edtech-dark .lta-q-row { background:#0f172a; border-color:#334155; color:#e2e8f0; }',
+      'body.edtech-dark .lta-q-row.is-done { background:rgba(34,197,94,0.2); border-color:#22c55e; color:#86efac; }',
+      '.lta-t3-chip { display:inline-flex; align-items:center; gap:4px; background:#fefce8; border:1.5px solid #fde047; color:#713f12; padding:4px 9px; border-radius:99px; font-size:12px; font-weight:800; }',
+      'body.edtech-dark .lta-t3-chip { background:rgba(234,179,8,0.18); color:#fef08a; border-color:#ca8a04; }',
+      /* PWA Smart Install Banner */
+      '#lta-pwa-banner { display:none; position:fixed; bottom:12px; left:12px; right:12px; max-width:520px; margin:0 auto; z-index:100040; background:linear-gradient(135deg,#0c4a6e,#0284c7); color:#fff; border:2px solid #7dd3fc; border-bottom:5px solid #0369a1; border-radius:16px; padding:12px 14px; box-shadow:0 16px 36px rgba(2,132,199,0.38); font-family:"Be Vietnam Pro","Nunito",sans-serif; }',
+      /* Responsive */
+      '@media (max-width:768px) { .lta-nav-grid { grid-template-columns:repeat(2,minmax(0,1fr)); gap:6px; } #lta-retention-grid { grid-template-columns:1fr; } }',
+      '@media (max-width:480px) { #lta-smart-nav { padding:0 6px; } .lta-ng-btn { font-size:11.5px; padding:8px 5px; } }'
+    ].join('\n');
+    document.head.appendChild(st);
+  }
+
+  // ==================== BUILD SMART 4-GROUP NAV ====================
+  function mountSmartNav() {
+    if (document.getElementById('lta-smart-nav')) return;
+    var anchor = document.getElementById('edtech-hero-wrap') || document.getElementById('g6-roadmap-box') || document.body.firstChild;
+    if (!anchor || !anchor.parentNode) return;
+    var nav = document.createElement('nav');
+    nav.id = 'lta-smart-nav';
+    nav.setAttribute('aria-label', 'Điều hướng thông minh LuyenTiengAnh365');
+    nav.innerHTML =
+      '<div class="lta-nav-grid">' +
+        '<div class="lta-ng" id="lta-ng-1">' +
+          '<button type="button" class="lta-ng-btn c1" onclick="window.ltaToggleNavGroup(\'lta-ng-1\')">🧭 Lộ Trình &amp; Đề Thi ▾</button>' +
+          '<div class="lta-ng-menu">' +
+            '<button type="button" class="lta-nm-item" onclick="window.ltaCloseNav();if(typeof window.edtechSelectGradeCard===\'function\')window.edtechSelectGradeCard(\'6\');">📘 Lộ Trình Lớp 6–9</button>' +
+            '<button type="button" class="lta-nm-item" onclick="window.ltaCloseNav();if(typeof window.edtechSelectGradeCard===\'function\')window.edtechSelectGradeCard(\'10\');">🎓 Ôn Thi Vào 10 (15 Chặng)</button>' +
+            '<a class="lta-nm-item" href="doc-hieu-2026.html">📖 Đọc Hiểu &amp; Biển Báo 2026</a>' +
+            '<a class="lta-nm-item" href="meo-thi-10.html">⚡ Mẹo Giải Nhanh Vào 10</a>' +
+          '</div>' +
+        '</div>' +
+        '<div class="lta-ng" id="lta-ng-2">' +
+          '<button type="button" class="lta-ng-btn c2" onclick="window.ltaToggleNavGroup(\'lta-ng-2\')">🎙️ Nói &amp; Viết AI ▾</button>' +
+          '<div class="lta-ng-menu">' +
+            '<a class="lta-nm-item" href="luyen-noi-thcs.html">🎤 Luyện Nói AI Chuyên Sâu</a>' +
+            '<a class="lta-nm-item" href="luyen-viet-thcs.html">✍️ Luyện Viết AI Chấm Thang 10</a>' +
+            '<a class="lta-nm-item" href="luyen-nghe-thcs.html">🎧 Luyện Nghe 7 Dạng Bài</a>' +
+            '<a class="lta-nm-item" href="nghe-chep-truyen.html">📚 Nghe Chép Truyện Song Ngữ</a>' +
+          '</div>' +
+        '</div>' +
+        '<div class="lta-ng" id="lta-ng-3">' +
+          '<button type="button" class="lta-ng-btn c3" onclick="window.ltaToggleNavGroup(\'lta-ng-3\')">🎮 Trò Chơi &amp; Từ Vựng ▾</button>' +
+          '<div class="lta-ng-menu">' +
+            '<a class="lta-nm-item" href="tu-vung-thcs.html">📚 Kho Từ Vựng SGK</a>' +
+            '<a class="lta-nm-item" href="tu-vung-nang-cao.html">🚀 Từ Vựng Nâng Cao</a>' +
+            '<a class="lta-nm-item" href="grammar-in-use.html">📘 Grammar in Use</a>' +
+            '<a class="lta-nm-item" href="trong-am-thcs.html">🎯 Luyện Trọng Âm</a>' +
+            '<a class="lta-nm-item" href="mau-cau-thcs.html#ord">🧩 Trò Chơi Xếp Câu &amp; Mẫu Câu</a>' +
+            '<a class="lta-nm-item" href="bai-hat-tieng-anh.html">🎵 Bài Hát Karaoke</a>' +
+          '</div>' +
+        '</div>' +
+        '<div class="lta-ng" id="lta-ng-4">' +
+          '<button type="button" class="lta-ng-btn c4" onclick="window.ltaToggleNavGroup(\'lta-ng-4\')">🏆 Bảng Vàng &amp; GV ▾</button>' +
+          '<div class="lta-ng-menu">' +
+            '<button type="button" class="lta-nm-item" onclick="window.ltaCloseNav();if(typeof window.openFbLeaderboardModal===\'function\')window.openFbLeaderboardModal(\'all\');">🏆 Bảng Vàng Top 20 Thật</button>' +
+            '<button type="button" class="lta-nm-item" onclick="window.ltaCloseNav();window.ltaOpenCertModal();">🎓 Xuất Bằng Khen Điện Tử</button>' +
+            '<button type="button" class="lta-nm-item" onclick="window.ltaCloseNav();if(typeof window.openG6TeacherUnitModal===\'function\')window.openG6TeacherUnitModal();">👩‍🏫 Góc Giáo Viên (Ra Đề)</button>' +
+            '<button type="button" class="lta-nm-item" onclick="window.ltaCloseNav();if(typeof window.openG6TeacherUnitModal===\'function\'){window.openG6TeacherUnitModal();setTimeout(function(){if(typeof window.tcSwitchMainTab===\'function\')window.tcSwitchMainTab(2);},100);}">📚 Giao Từ Mới &amp; Cụm Từ</button>' +
+          '</div>' +
+        '</div>' +
+      '</div>';
+    anchor.parentNode.insertBefore(nav, anchor);
+  }
+
+  window.ltaCloseNav = function() {
+    document.querySelectorAll('.lta-ng.is-open').forEach(function(el) { el.classList.remove('is-open'); });
+  };
+  window.ltaToggleNavGroup = function(id) {
+    var el = document.getElementById(id);
+    if (!el) return;
+    var wasOpen = el.classList.contains('is-open');
+    window.ltaCloseNav();
+    if (!wasOpen) el.classList.add('is-open');
+  };
+  document.addEventListener('click', function(ev) {
+    if (!ev.target || !ev.target.closest || !ev.target.closest('#lta-smart-nav')) {
+      window.ltaCloseNav();
+    }
+  });
+
+  // ==================== MOUNT DAILY QUESTS + COUNTDOWN + TOP 3 ====================
+  function renderDailyQuests() {
+    var wrap = document.getElementById('lta-quests-body');
+    if (!wrap) return;
+    var st = loadQuests();
+    var doneCnt = (st.q1 ? 1 : 0) + (st.q2 ? 1 : 0) + (st.q3 ? 1 : 0);
+    var pct = Math.round((doneCnt / 3) * 100);
+    wrap.innerHTML =
+      '<div style="display:flex;justify-content:space-between;align-items:center;font-size:13px;font-weight:900;">' +
+        '<span>🎯 Nhiệm Vụ Hàng Ngày</span>' +
+        '<span style="color:#0284c7;">' + doneCnt + '/3 (' + pct + '%)</span>' +
+      '</div>' +
+      '<div style="height:8px;background:#e2e8f0;border-radius:99px;overflow:hidden;margin:6px 0 4px;"><div style="height:100%;width:' + pct + '%;background:linear-gradient(90deg,#38bdf8,#22c55e);transition:width .3s;"></div></div>' +
+      '<div class="lta-q-row ' + (st.q1 ? 'is-done' : '') + '"><span>' + (st.q1 ? '✅' : '⬜') + ' 1. Đạt ≥7.0đ 1 đề Unit/Chuyên đề</span><b>+25 XP</b></div>' +
+      '<div class="lta-q-row ' + (st.q2 ? 'is-done' : '') + '"><span>' + (st.q2 ? '✅' : '⬜') + ' 2. Luyện nói AI đạt ≥85%</span><b>+15 XP</b></div>' +
+      '<div class="lta-q-row ' + (st.q3 ? 'is-done' : '') + '"><span>' + (st.q3 ? '✅' : '⬜') + ' 3. Ôn 5 câu Kho Lỗi Sai (' + (st.q3Count || 0) + '/5)</span><b>+10 XP</b></div>' +
+      '<div style="margin-top:8px;display:flex;justify-content:space-between;align-items:center;gap:6px;flex-wrap:wrap;">' +
+        '<span style="font-size:11.5px;color:#64748b;font-weight:700;">Hoàn thành đủ 3 nhiệm vụ để mở rương quà!</span>' +
+        '<button type="button" id="lta-chest-btn" onclick="window.ltaClaimChest()" ' + ((doneCnt === 3 && !st.chestClaimed) ? '' : 'disabled') +
+          ' style="padding:5px 11px;border-radius:99px;border:none;font-weight:900;font-size:12px;cursor:' + ((doneCnt === 3 && !st.chestClaimed) ? 'pointer' : 'not-allowed') + ';background:' + (st.chestClaimed ? '#94a3b8' : (doneCnt === 3 ? 'linear-gradient(180deg,#fde047,#eab308)' : '#e2e8f0')) + ';color:' + (doneCnt === 3 && !st.chestClaimed ? '#713f12' : '#475569') + ';">' +
+          (st.chestClaimed ? '🎉 Đã Nhận +30 XP' : (doneCnt === 3 ? '🎁 Mở Rương (+30 XP)' : '🔒 Rương Quà (+30 XP)')) +
+        '</button>' +
+      '</div>';
+  }
+
+  function mountRetentionPanel() {
+    if (document.getElementById('lta-retention-grid')) return;
+    var hero = document.getElementById('edtech-hero-wrap');
+    if (!hero) return;
+    var grid = document.createElement('div');
+    grid.id = 'lta-retention-grid';
+    grid.innerHTML =
+      '<div class="lta-card" id="lta-quests-body"></div>' +
+      '<div class="lta-card" style="display:flex;flex-direction:column;justify-content:space-between;gap:8px;">' +
+        '<div>' +
+          '<div style="font-size:13px;font-weight:900;color:#b45309;">⏰ Chốt Giải Đua Top (21:00 ngày 27)</div>' +
+          '<div id="lta-cd-val" style="font-size:21px;font-weight:900;color:#dc2626;letter-spacing:0.5px;margin:4px 0;">--:--:--</div>' +
+          '<div style="font-size:11.5px;font-weight:800;color:#475569;margin-bottom:4px;">🏆 Top 3 Bảng Vàng Firebase:</div>' +
+          '<div id="lta-top3-list" style="display:flex;flex-wrap:wrap;gap:5px;font-size:12px;">⏳ Đang tải Top 3...</div>' +
+        '</div>' +
+        '<div style="display:flex;flex-wrap:wrap;gap:6px;">' +
+          '<button type="button" onclick="if(typeof window.openFbLeaderboardModal===\'function\')window.openFbLeaderboardModal(\'all\')" style="flex:1;min-width:110px;padding:7px 10px;border-radius:10px;border:none;border-bottom:3px solid #ca8a04;background:#facc15;color:#713f12;font-weight:900;font-size:12px;cursor:pointer;">🏆 Bảng Vàng</button>' +
+          '<button type="button" onclick="window.ltaOpenCertModal()" style="flex:1;min-width:110px;padding:7px 10px;border-radius:10px;border:none;border-bottom:3px solid #0369a1;background:#0ea5e9;color:#fff;font-weight:900;font-size:12px;cursor:pointer;">🎓 Bằng Khen PDF</button>' +
+        '</div>' +
+      '</div>';
+    hero.appendChild(grid);
+    renderDailyQuests();
+    updateCountdownDisplay();
+    if (cdTimerId) clearInterval(cdTimerId);
+    cdTimerId = setInterval(updateCountdownDisplay, 1000);
+    setTimeout(subscribeTop3Preview, 1200);
+    setTimeout(subscribeTop3Preview, 3500);
+  }
+
+  // ==================== HOOK EXAMS, SPEAKING, MISTAKES FOR DAILY QUESTS ====================
+  function installQuestHooks() {
+    if (typeof window.gradeG6Node === 'function' && !window._ltaWrappedGrade) {
+      var origG = window.gradeG6Node;
+      window.gradeG6Node = function() {
+        var r = origG.apply(this, arguments);
+        try {
+          if (window.curG6LastReport && Number(window.curG6LastReport.sc10) >= 7.0) {
+            window.ltaMarkQuest('exam', window.curG6LastReport.sc10);
+          }
+        } catch (e) {}
+        return r;
+      };
+      window._ltaWrappedGrade = true;
+    }
+    if (typeof window.g6EvaluateSpeech === 'function' && !window._ltaWrappedSpk) {
+      var origS = window.g6EvaluateSpeech;
+      window.g6EvaluateSpeech = function() {
+        var r = origS.apply(this, arguments);
+        try {
+          if (r && Number(r.pct) >= 85) window.ltaMarkQuest('speak', r.pct);
+        } catch (e) {}
+        return r;
+      };
+      window._ltaWrappedSpk = true;
+    }
+    if (typeof window.openMistakeBankModal === 'function' && !window._ltaWrappedMb) {
+      var origMb = window.openMistakeBankModal;
+      window.openMistakeBankModal = function() {
+        window.ltaMarkQuest('mistake', 1);
+        return origMb.apply(this, arguments);
+      };
+      window._ltaWrappedMb = true;
+    }
+  }
+
+  // ==================== BETA BADGE ====================
+  function mountBetaBadge() {
+    if (!window.LTA365_IS_BETA) return;
+    if (document.getElementById('lta365-beta-badge')) return;
+    var b = document.createElement('div');
+    b.id = 'lta365-beta-badge';
+    b.innerHTML = '🧪 <b>[BẢN THỬ NGHIỆM BETA - ĐANG DUYỆT]</b> • Kiểm tra giao diện trước khi xuất bản chính thức lên LuyenTiengAnh365.com';
+    var hdr = document.getElementById('edtech-sticky-hdr');
+    if (hdr && hdr.parentNode) hdr.parentNode.insertBefore(b, hdr.nextSibling);
+    else document.body.insertBefore(b, document.body.firstChild);
+  }
+
+  // ==================== PWA SERVICE WORKER & SMART INSTALL BANNER ====================
+  function isStandaloneMode() {
+    return (window.matchMedia && window.matchMedia('(display-mode: standalone)').matches) || window.navigator.standalone === true;
+  }
+  function isIOSDevice() {
+    var ua = navigator.userAgent || '';
+    return /iPhone|iPad|iPod/i.test(ua) && !window.MSStream;
+  }
+  function isSafariBrowser() {
+    var ua = navigator.userAgent || '';
+    return /Safari/i.test(ua) && !/CriOS|FxiOS|EdgiOS|Android/i.test(ua);
+  }
+
+  window.ltaDismissPwaBanner = function() {
+    try { localStorage.setItem(PWA_DISMISS_KEY, '1'); } catch (e) {}
+    var b = document.getElementById('lta-pwa-banner');
+    if (b) b.style.display = 'none';
+  };
+
+  window.ltaTriggerInstall = function() {
+    if (deferredInstallPrompt) {
+      deferredInstallPrompt.prompt();
+      deferredInstallPrompt.userChoice.then(function() {
+        deferredInstallPrompt = null;
+        window.ltaDismissPwaBanner();
+      }).catch(function() {});
+    }
+  };
+
+  function showPwaBanner(mode) {
+    if (isStandaloneMode()) return;
+    try { if (localStorage.getItem(PWA_DISMISS_KEY) === '1') return; } catch (e) {}
+    var b = document.getElementById('lta-pwa-banner');
+    if (!b) {
+      b = document.createElement('div');
+      b.id = 'lta-pwa-banner';
+      document.body.appendChild(b);
+    }
+    if (mode === 'ios') {
+      b.innerHTML =
+        '<div style="display:flex;align-items:flex-start;gap:10px;">' +
+          '<img src="/apple-touch-icon.png" alt="App" style="width:46px;height:46px;border-radius:11px;flex:0 0 auto;border:1.5px solid #fff;"/>' +
+          '<div style="flex:1;min-width:0;">' +
+            '<div style="font-size:13.5px;font-weight:900;margin-bottom:3px;">📲 Cài App LuyenTiengAnh365 Ra Màn Hình Chính</div>' +
+            '<div style="font-size:12px;line-height:1.45;opacity:0.95;">Bấm biểu tượng <b>Chia sẻ (⍐)</b> ở thanh dưới → chọn <b>Thêm vào Màn hình chính (Add to Home Screen)</b> để tạo App luyện thi mỗi ngày!</div>' +
+          '</div>' +
+          '<button type="button" onclick="window.ltaDismissPwaBanner()" style="background:rgba(255,255,255,0.2);color:#fff;border:none;border-radius:8px;padding:4px 9px;font-size:11.5px;font-weight:800;cursor:pointer;white-space:nowrap;">Để sau</button>' +
+        '</div>';
+    } else {
+      b.innerHTML =
+        '<div style="display:flex;align-items:center;gap:10px;flex-wrap:wrap;">' +
+          '<img src="/icon-192.png" alt="App" style="width:44px;height:44px;border-radius:10px;flex:0 0 auto;border:1.5px solid #fff;"/>' +
+          '<div style="flex:1;min-width:150px;">' +
+            '<div style="font-size:13.5px;font-weight:900;">📲 Cài App LuyenTiengAnh365</div>' +
+            '<div style="font-size:11.5px;opacity:0.92;">Mở toàn màn hình siêu nhanh ngay trên điện thoại!</div>' +
+          '</div>' +
+          '<div style="display:flex;gap:6px;">' +
+            '<button type="button" id="lta-pwa-install-btn" onclick="window.ltaTriggerInstall()" style="background:#facc15;color:#713f12;border:none;border-bottom:3px solid #ca8a04;border-radius:10px;padding:7px 12px;font-size:12px;font-weight:900;cursor:pointer;">📲 Cài Đặt App Ngay (1 Chạm)</button>' +
+            '<button type="button" onclick="window.ltaDismissPwaBanner()" style="background:rgba(255,255,255,0.2);color:#fff;border:none;border-radius:8px;padding:6px 9px;font-size:11.5px;font-weight:800;cursor:pointer;">Để sau</button>' +
+          '</div>' +
+        '</div>';
+    }
+    b.style.display = 'block';
+  }
+  window.ltaShowPwaBanner = showPwaBanner; // Exposed for QA verification
+
+  window.addEventListener('beforeinstallprompt', function(ev) {
+    ev.preventDefault();
+    deferredInstallPrompt = ev;
+    showPwaBanner('android');
+  });
+
+  function registerSW() {
+    if ('serviceWorker' in navigator && (location.protocol === 'https:' || location.hostname === '127.0.0.1' || location.hostname === 'localhost')) {
+      navigator.serviceWorker.register('/sw.js').catch(function() {});
+    }
+  }
+
+  function boot() {
+    injectStyles();
+    mountBetaBadge();
+    mountSmartNav();
+    mountRetentionPanel();
+    installQuestHooks();
+    registerSW();
+    if (isIOSDevice() && isSafariBrowser() && !isStandaloneMode()) {
+      setTimeout(function() { showPwaBanner('ios'); }, 1500);
+    }
+  }
+
+  if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', function() { setTimeout(boot, 260); });
+  else setTimeout(boot, 260);
+  setTimeout(function() {
+    mountBetaBadge();
+    mountSmartNav();
+    mountRetentionPanel();
+    installQuestHooks();
+  }, 1100);
+})();
