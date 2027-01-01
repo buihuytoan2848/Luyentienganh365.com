@@ -1,5 +1,5 @@
-/* Service Worker for LuyenTiengAnh365.com (v85) */
-const CACHE_NAME = 'lta365-pwa-v85';
+/* Service Worker for LuyenTiengAnh365.com (v86) */
+const CACHE_NAME = 'lta365-pwa-v86';
 const CORE_ASSETS = [
   '/',
   '/index.html',
@@ -9,7 +9,8 @@ const CORE_ASSETS = [
   '/icon-512.png',
   '/apple-touch-icon.png',
   '/mobile_polish_thcs_v3.css',
-  '/pdf_zalo_1tap.js'
+  '/pdf_zalo_1tap.js',
+  '/lta365_glass3d_v84.css'
 ];
 
 self.addEventListener('install', (event) => {

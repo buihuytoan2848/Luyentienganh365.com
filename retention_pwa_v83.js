@@ -406,7 +406,7 @@
     var btn = document.createElement('button');
     btn.type = 'button';
     btn.id = 'lta-btn-pwa';
-    btn.textContent = '📲 Cài App';
+    btn.innerHTML = '📲 <span class="et-hide-sm">Cài App</span>';
     btn.title = 'Cài ứng dụng LuyenTiengAnh365 ra màn hình chính';
     btn.addEventListener('click', function() { window.ltaTriggerInstall(); });
 

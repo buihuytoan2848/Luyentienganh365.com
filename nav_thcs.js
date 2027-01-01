@@ -48,6 +48,12 @@
     "}"
   ].join("\n");
   var st = document.createElement("style"); st.textContent = css; document.head.appendChild(st);
+  if (!document.querySelector('link[href*="lta365_glass3d_v84.css"]')) {
+    var gl = document.createElement("link");
+    gl.rel = "stylesheet";
+    gl.href = "lta365_glass3d_v84.css?v=84";
+    document.head.appendChild(gl);
+  }
 
   var r1 = [
     ["index.html", "🏠 Trang Chủ"],
