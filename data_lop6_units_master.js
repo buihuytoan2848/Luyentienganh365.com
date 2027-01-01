@@ -2293,34 +2293,235 @@ window._makeG6Ms = function(id, lbl, uIds, isFY, gOpt) {
     }
   };
 
-  // --- Teacher Corner Modal: Grades 6-9 Unit Selector + Link Zalo + PDF A4 + Word (.doc) ---
-  function tcBuildExamPayload(g, uIds) {
+  // --- Teacher Corner Modal v87: 50/50 Matrix + Infinite Anti-Duplicate Codes + National A4 Exam Form ---
+  window._tcExamCode = window._tcExamCode || 101;
+  window._tcBalanced5050 = !!window._tcBalanced5050;
+  window._tcCurrentPayload = null;
+
+  function tcStripHtml(s) {
+    return String(s == null ? '' : s).replace(/<[^>]+>/g, '').trim();
+  }
+  function tcStripOptLabel(s) {
+    return String(s == null ? '' : s).replace(/^\s*[A-Da-d][\.\)]\s*/, '').trim();
+  }
+  function tcQid(q) {
+    return tcStripHtml(q.q || '').toLowerCase().replace(/\s+/g, ' ').slice(0, 90);
+  }
+  function tcGetUsedQids(g) {
+    try { return JSON.parse(sessionStorage.getItem('tc_used_qids_g' + g) || '[]'); } catch (e) { return []; }
+  }
+  function tcSaveUsedQids(g, list) {
+    try { sessionStorage.setItem('tc_used_qids_g' + g, JSON.stringify(list.slice(-300))); } catch (e) {}
+  }
+  function tcSeededRand(seed) {
+    var s = Number(seed) || 101;
+    return function() {
+      s = (s * 1664525 + 1013904223) % 4294967296;
+      return s / 4294967296;
+    };
+  }
+  function tcShuffle(arr, rng) {
+    var a = arr.slice();
+    for (var i = a.length - 1; i > 0; i--) {
+      var j = Math.floor(rng() * (i + 1));
+      var tmp = a[i]; a[i] = a[j]; a[j] = tmp;
+    }
+    return a;
+  }
+  function tcShuffleOptions(q, rng) {
+    if (!Array.isArray(q.opts) || q.opts.length !== 4) return Object.assign({}, q);
+    var cleaned = q.opts.map(function(o, i) { return { txt: tcStripOptLabel(o), isAns: (i === q.ans) }; });
+    var sh = tcShuffle(cleaned, rng);
+    var newAns = sh.findIndex(function(x) { return x.isAns; });
+    return Object.assign({}, q, { opts: sh.map(function(x) { return x.txt; }), ans: newAns < 0 ? 0 : newAns });
+  }
+  function tcPickAntiDup(pool, count, usedSet, rng) {
+    var unused = pool.filter(function(q) { return !usedSet[tcQid(q)]; });
+    var used = pool.filter(function(q) { return !!usedSet[tcQid(q)]; });
+    var ordered = tcShuffle(unused, rng).concat(tcShuffle(used, rng));
+    return ordered.slice(0, count);
+  }
+  function tcFormatOptionsTable(opts) {
+    var items = (opts || []).slice(0, 4).map(function(o) { return tcStripOptLabel(o); });
+    var maxLen = 0;
+    items.forEach(function(it) { var l = tcStripHtml(it).length; if (l > maxLen) maxLen = l; });
+    var L = ['A', 'B', 'C', 'D'];
+    if (maxLen < 18) {
+      // 1 row x 4 equal columns (25% each)
+      return '<table width="100%" border="0" cellpadding="4" cellspacing="0" class="tc-opt-tbl" style="width:100%;border:none !important;border-collapse:collapse;margin:2px 0 6px;font-size:11.5pt;">' +
+        '<tr>' + items.map(function(it, i) {
+          return '<td width="25%" valign="top" style="width:25%;border:none !important;padding:2px 6px 2px 0;font-family:\'Times New Roman\',serif;font-size:11.5pt;"><b>' + L[i] + '.</b> ' + it + '</td>';
+        }).join('') + '</tr></table>';
+    }
+    if (maxLen <= 42) {
+      // 2 rows x 2 equal columns (50% each)
+      return '<table width="100%" border="0" cellpadding="4" cellspacing="0" class="tc-opt-tbl" style="width:100%;border:none !important;border-collapse:collapse;margin:2px 0 6px;font-size:11.5pt;">' +
+        '<tr>' +
+          '<td width="50%" valign="top" style="width:50%;border:none !important;padding:2px 8px 2px 0;font-family:\'Times New Roman\',serif;font-size:11.5pt;"><b>A.</b> ' + (items[0] || '') + '</td>' +
+          '<td width="50%" valign="top" style="width:50%;border:none !important;padding:2px 0;font-family:\'Times New Roman\',serif;font-size:11.5pt;"><b>B.</b> ' + (items[1] || '') + '</td>' +
+        '</tr>' +
+        '<tr>' +
+          '<td width="50%" valign="top" style="width:50%;border:none !important;padding:2px 8px 2px 0;font-family:\'Times New Roman\',serif;font-size:11.5pt;"><b>C.</b> ' + (items[2] || '') + '</td>' +
+          '<td width="50%" valign="top" style="width:50%;border:none !important;padding:2px 0;font-family:\'Times New Roman\',serif;font-size:11.5pt;"><b>D.</b> ' + (items[3] || '') + '</td>' +
+        '</tr>' +
+      '</table>';
+    }
+    // > 42 chars: 4 vertical indented lines
+    return '<div style="margin:3px 0 6px;">' + items.map(function(it, i) {
+      return '<p style="margin:2px 0 2px 18px;line-height:1.5;font-family:\'Times New Roman\',serif;font-size:11.5pt;"><b>' + L[i] + '.</b> ' + it + '</p>';
+    }).join('') + '</div>';
+  }
+
+  function tcGatherUnitPool(units) {
+    var pool = [];
+    units.forEach(function(u) {
+      if (u.listening && Array.isArray(u.listening.questions)) {
+        u.listening.questions.forEach(function(q) {
+          pool.push(Object.assign({}, q, { sec: 'listening', unit: u.short || u.name, audioScript: u.listening.script || '' }));
+        });
+      }
+      if (Array.isArray(u.questions)) {
+        u.questions.forEach(function(q) {
+          pool.push(Object.assign({}, q, { unit: q.unit || u.short || u.name }));
+        });
+      }
+    });
+    return pool;
+  }
+
+  function tcPickStratified(p1, p2, quotas, usedSet, rng) {
+    var secKeys = ['listening', 'phonetics', 'vocab_grammar', 'communication', 'reading', 'writing'];
+    var res = [];
+    var toggle = false;
+    secKeys.forEach(function(sec) {
+      var need = quotas[sec] || 0;
+      if (!need) return;
+      var s1 = p1.filter(function(q) { return q.sec === sec; });
+      var s2 = p2.filter(function(q) { return q.sec === sec; });
+      // For phonetics guarantee underlined <u> options are prioritized first!
+      if (sec === 'phonetics') {
+        s1 = s1.filter(function(q) { return /<u>/i.test((q.opts || []).join(' ') + (q.q || '')); }).concat(s1.filter(function(q) { return !/<u>/i.test((q.opts || []).join(' ') + (q.q || '')); }));
+        s2 = s2.filter(function(q) { return /<u>/i.test((q.opts || []).join(' ') + (q.q || '')); }).concat(s2.filter(function(q) { return !/<u>/i.test((q.opts || []).join(' ') + (q.q || '')); }));
+      }
+      if (s1.length && s2.length) {
+        var n1 = Math.floor(need / 2), n2 = need - n1;
+        if (need % 2 === 1 && toggle) { n1 = need - Math.floor(need / 2); n2 = need - n1; }
+        if (need % 2 === 1) toggle = !toggle;
+        res = res.concat(tcPickAntiDup(s1, n1, usedSet, rng), tcPickAntiDup(s2, n2, usedSet, rng));
+      } else {
+        res = res.concat(tcPickAntiDup(s1.concat(s2), need, usedSet, rng));
+      }
+    });
+    return res;
+  }
+
+  function tcBuildExamPayload(g, uIds, forceCode) {
+    var code = forceCode || window._tcExamCode || 101;
+    var rng = tcSeededRand(code * 7919 + g.charCodeAt(0) * 31);
+    var usedArr = tcGetUsedQids(g);
+    var usedSet = {};
+    usedArr.forEach(function(id) { usedSet[id] = 1; });
+
+    var balanced = !!window._tcBalanced5050;
+    var qs = [];
+    var targetTotal = 25;
+    var examTermTitle = 'TỔNG HỢP';
+
     if (g === '10' && Array.isArray(window.G10_TRACK_15)) {
       var g10Sel = window.G10_TRACK_15.filter(function(s) { return uIds.indexOf(s.id) !== -1; });
-      var g10Qs = [];
-      g10Sel.forEach(function(s) {
-        if (s.isMock) {
-          g10Qs = g10Qs.concat(s.questions.slice(0, 40));
+      var t1Pool = tcGatherUnitPool(g10Sel.filter(function(s) { return !s.isMock; }));
+      var t2Pool = tcGatherUnitPool(g10Sel.filter(function(s) { return !!s.isMock; }));
+      targetTotal = (g10Sel.length > 1 || g10Sel.some(function(s){return s.isMock;})) ? 40 : 20;
+      if (balanced && t1Pool.length && t2Pool.length) {
+        var q10 = { listening: 8, phonetics: 4, vocab_grammar: 10, communication: 2, reading: 10, writing: 6 };
+        qs = tcPickStratified(t1Pool, t2Pool, q10, usedSet, rng);
+        examTermTitle = 'CẢ NĂM (50% CHUYÊN ĐỀ + 50% ĐỀ THI THỬ)';
+      } else {
+        qs = tcPickAntiDup(t1Pool.concat(t2Pool), targetTotal, usedSet, rng);
+        examTermTitle = 'ÔN THI VÀO 10';
+      }
+    } else {
+      var units = window._gGetUnits(g).filter(function(u) { return uIds.indexOf(u.id) !== -1; });
+      if (units.length === 1) {
+        targetTotal = 20;
+        var rawU = tcGatherUnitPool(units);
+        qs = tcPickStratified(rawU, [], { listening: 4, phonetics: 3, vocab_grammar: 6, communication: 2, reading: 3, writing: 2 }, usedSet, rng);
+        examTermTitle = (units[0].short || units[0].name).toUpperCase();
+      } else if (units.length > 1) {
+        targetTotal = 25;
+        var hk1U = units.filter(function(u) { return String(u.term) === '1'; });
+        var hk2U = units.filter(function(u) { return String(u.term) === '2'; });
+        var q25 = { listening: 4, phonetics: 3, vocab_grammar: 8, communication: 2, reading: 5, writing: 3 };
+        if ((balanced || (hk1U.length > 0 && hk2U.length > 0 && units.length >= 10)) && hk1U.length && hk2U.length) {
+          balanced = true;
+          qs = tcPickStratified(tcGatherUnitPool(hk1U), tcGatherUnitPool(hk2U), q25, usedSet, rng);
+          examTermTitle = 'CẢ NĂM (50% HK1 + 50% HK2)';
         } else {
-          if (s.listening && s.listening.questions) {
-            s.listening.questions.forEach(function(q) { g10Qs.push(Object.assign({}, q, { sec: 'listening', unit: s.short, audioScript: s.listening.script })); });
-          }
-          g10Qs = g10Qs.concat(s.questions);
+          qs = tcPickStratified(tcGatherUnitPool(units), [], q25, usedSet, rng);
+          examTermTitle = (hk1U.length && !hk2U.length) ? 'HỌC KỲ 1' : ((hk2U.length && !hk1U.length) ? 'HỌC KỲ 2' : 'TỔNG HỢP');
         }
-      });
-      return { grade: '10', label: 'Ôn Thi Vào 10 (' + uIds.map(function(x){return x.toUpperCase();}).join(', ') + ')', uIds: uIds, questions: g10Qs.slice(0, 40) };
+      }
     }
-    var units = window._gGetUnits(g).filter(function(u) { return uIds.indexOf(u.id) !== -1; });
-    var qs = [];
-    if (units.length === 1) {
-      qs = window.buildUnitMatrixExam(window._gGetUnits(g).indexOf(units[0]), g);
-    } else if (units.length > 1) {
-      var counts = { listening: 4, phonetics: 4, vocab_grammar: 7, communication: 2, reading: 4, writing: 4 };
-      qs = window._g6OrderBySection(window._pickBalancedG6Questions(units, counts));
-    }
-    var lbl = 'Lớp ' + g + ' (' + uIds.map(function(x) { return x.toUpperCase(); }).join(', ') + ')';
-    return { grade: g, label: lbl, uIds: uIds, questions: qs };
+
+    // Order by 6 sections & shuffle options A-B-C-D
+    if (typeof window._g6OrderBySection === 'function') qs = window._g6OrderBySection(qs);
+    qs = qs.map(function(q) { return tcShuffleOptions(q, rng); });
+
+    // Record newly used QIDs into sessionStorage
+    var newlyUsed = qs.map(tcQid);
+    tcSaveUsedQids(g, usedArr.concat(newlyUsed));
+
+    var durationMin = (uIds.length === 1 && g !== '10') ? 15 : ((g === '10' && qs.length >= 35) ? 60 : 45);
+    var lbl = (g === '10' ? 'Ôn Thi Vào 10' : ('Lớp ' + g)) + ' (' + uIds.map(function(x){return x.toUpperCase();}).join(', ') + ')';
+    var payload = {
+      grade: g,
+      code: code,
+      balanced: balanced,
+      examTermTitle: examTermTitle,
+      durationMin: durationMin,
+      label: lbl,
+      uIds: uIds,
+      questions: qs
+    };
+    window._tcCurrentPayload = payload;
+    return payload;
   }
+
+  function tcUpdateCodeBanner() {
+    var el = document.getElementById('tc-code-status');
+    if (!el) return;
+    var g = window._tcSelectedGrade || '6';
+    var p = Array.from(document.querySelectorAll('.g6-u-chk:checked')).map(function(c) { return c.value; });
+    var qEst = (g === '10' && p.length > 1) ? 40 : ((p.length === 1 && g !== '10') ? 20 : 25);
+    var balTag = window._tcBalanced5050 ? ' <span style="background:#fef3c7;color:#92400e;border:1px solid #f59e0b;padding:1px 7px;border-radius:99px;font-size:11px;">⚖️ 50% HK1 + 50% HK2</span>' : '';
+    el.innerHTML = '🎲 <b>Mã đề: #' + (window._tcExamCode || 101) + '</b> • ' + (p.length ? (qEst + ' câu chuẩn 6 phần') : 'Chưa chọn Unit') + balTag;
+  }
+
+  window.tcRegenExamCode = function() {
+    window._tcExamCode = (window._tcExamCode || 101) + 1;
+    var g = window._tcSelectedGrade || '6';
+    var p = Array.from(document.querySelectorAll('.g6-u-chk:checked')).map(function(c) { return c.value; });
+    tcUpdateCodeBanner();
+    var msg = document.getElementById('g6-lmsg');
+    if (p.length) {
+      var pl = tcBuildExamPayload(g, p, window._tcExamCode);
+      if (msg) {
+        msg.style.color = '#0369a1';
+        msg.textContent = '🔄 Đã trộn Mã đề #' + pl.code + ' (' + pl.questions.length + ' câu, ưu tiên câu chưa dùng trong phiên này' + (pl.balanced ? ' • Cân bằng 50/50' : '') + ')!';
+      }
+    }
+  };
+
+  window.tcPickAllYear5050 = function() {
+    document.querySelectorAll('.g6-u-chk').forEach(function(c) { c.checked = true; });
+    window._tcBalanced5050 = true;
+    tcUpdateCodeBanner();
+    var msg = document.getElementById('g6-lmsg');
+    if (msg) {
+      msg.style.color = '#92400e';
+      msg.textContent = '👑 Đã chọn toàn bộ năm học & bật ma trận cân bằng 50% HK1 + 50% HK2!';
+    }
+  };
 
   function tcBuildPrintableExamHtml(payload) {
     var secNames = {
@@ -2331,54 +2532,98 @@ window._makeG6Ms = function(id, lbl, uIds, isFY, gOpt) {
       reading: 'PART V. READING COMPREHENSION',
       writing: 'PART VI. WRITING'
     };
-    var html = '<div style="margin-bottom:10px;font-size:13px;">' +
-      '<p style="margin:2px 0;text-align:center;font-size:16px;font-weight:bold;">ĐỀ KIỂM TRA TIẾNG ANH ' + payload.label.toUpperCase() + '</p>' +
-      '<p style="margin:2px 0;text-align:center;font-size:12px;"><i>Chương trình GDPT 2018 (Global Success) • Tổng số câu: ' + payload.questions.length + ' câu • Thời gian: ' + (payload.uIds.length > 1 ? '45' : '15') + ' phút</i></p>' +
-      '<p style="margin:6px 0;border-bottom:1px dashed #64748b;padding-bottom:6px;"><b>Họ và tên:</b> .............................................. &nbsp;&nbsp; <b>Lớp:</b> ......... &nbsp;&nbsp; <b>Điểm:</b> ......... / 10</p>' +
-      '</div>';
+    var gradeTitle = payload.grade === '10' ? 'ÔN THI TUYỂN SINH VÀO 10' : ('TIẾNG ANH LỚP ' + payload.grade);
+
+    // National Standard 2-Column Administrative Header (Times New Roman 12pt)
+    var html =
+      '<div style="font-family:\'Times New Roman\',Times,serif;font-size:12pt;color:#000;line-height:1.45;">' +
+      '<table width="100%" border="0" cellpadding="4" cellspacing="0" style="width:100%;border:none !important;border-collapse:collapse;margin-bottom:8px;">' +
+        '<tr>' +
+          '<td width="42%" align="center" valign="top" style="width:42%;border:none !important;text-align:center;font-family:\'Times New Roman\',serif;font-size:11.5pt;">' +
+            '<div>PHÒNG GD&amp;ĐT ..........................</div>' +
+            '<div><b>TRƯỜNG THCS ..........................</b></div>' +
+            '<div style="margin:3px 0;"><b><u>ĐỀ CHÍNH THỨC</u></b></div>' +
+            '<div style="display:inline-block;border:1.5px solid #000;padding:2px 10px;font-weight:bold;margin-top:3px;">Mã đề: #' + payload.code + '</div>' +
+          '</td>' +
+          '<td width="58%" align="center" valign="top" style="width:58%;border:none !important;text-align:center;font-family:\'Times New Roman\',serif;font-size:11.5pt;">' +
+            '<div style="font-weight:bold;font-size:12.5pt;">ĐỀ KIỂM TRA ' + g6Esc(payload.examTermTitle) + '</div>' +
+            '<div style="font-weight:bold;font-size:12pt;">MÔN: ' + gradeTitle + '</div>' +
+            '<div>Năm học: 2026 – 2027</div>' +
+            '<div><i>Thời gian làm bài: ' + payload.durationMin + ' phút (không kể thời gian phát đề)</i></div>' +
+          '</td>' +
+        '</tr>' +
+      '</table>' +
+      // Bordered Candidate Info & Grading Table
+      '<table width="100%" border="1" cellpadding="6" cellspacing="0" style="width:100%;border-collapse:collapse;border:1.5px solid #000;margin-bottom:10px;font-family:\'Times New Roman\',serif;font-size:11.5pt;">' +
+        '<tr><td colspan="2" style="border:1px solid #000;padding:6px 8px;">' +
+          '<b>Họ và tên thí sinh:</b> .................................................................. &nbsp;&nbsp; <b>Lớp:</b> .............. &nbsp;&nbsp; <b>SBD:</b> ..............' +
+        '</td></tr>' +
+        '<tr>' +
+          '<td width="35%" align="center" valign="top" style="width:35%;border:1px solid #000;padding:6px;height:44px;"><b>Điểm (Bằng số / Bằng chữ)</b></td>' +
+          '<td width="65%" align="center" valign="top" style="width:65%;border:1px solid #000;padding:6px;height:44px;"><b>Lời phê của giáo viên</b></td>' +
+        '</tr>' +
+      '</table>';
 
     var lastSec = '', lastPassage = '', lastAudio = '';
     var scripts = [];
     payload.questions.forEach(function(q, idx) {
       if (q.sec !== lastSec) {
-        html += '<h4 style="margin:11px 0 5px;color:#1e3a8a;font-size:13px;border-bottom:1px solid #cbd5e1;padding-bottom:2px;">' + (secNames[q.sec] || q.sec.toUpperCase()) + '</h4>';
+        html += '<h4 style="margin:12px 0 4px;color:#000;font-family:\'Times New Roman\',serif;font-size:12pt;font-weight:bold;border-bottom:1px solid #000;padding-bottom:2px;">' + (secNames[q.sec] || String(q.sec || '').toUpperCase()) + '</h4>';
         lastSec = q.sec;
       }
       if (q.audioScript && q.audioScript !== lastAudio) {
         scripts.push({ unit: q.unit || '', script: q.audioScript });
-        html += '<p style="background:#f0f9ff;padding:6px 8px;border-left:3px solid #0284c7;font-size:11.5px;margin:4px 0;"><i>[Audio Track ' + scripts.length + ' — ' + g6Esc(q.unit || '') + ': Giáo viên đọc / mở file nghe tại luyentienganh365.com]</i></p>';
+        html += '<p style="background:#f8fafc;padding:5px 8px;border:1px dashed #334155;font-size:11pt;margin:4px 0;"><i>[Audio Track ' + scripts.length + ' — ' + g6Esc(q.unit || '') + ': Giáo viên đọc / mở file nghe tại luyentienganh365.com]</i></p>';
         lastAudio = q.audioScript;
       }
       if (q.passage && q.passage !== lastPassage) {
-        html += '<div style="background:#fffbeb;padding:7px 9px;border:1px solid #fde68a;font-size:12px;margin:4px 0 6px;line-height:1.5;"><b>Reading Passage:</b> ' + g6Esc(q.passage) + '</div>';
+        html += '<div style="border:1px solid #334155;padding:7px 9px;font-size:11.5pt;margin:4px 0 6px;line-height:1.45;"><b>Reading Passage:</b> ' + g6Esc(q.passage) + '</div>';
         lastPassage = q.passage;
       }
-      html += '<div style="margin-bottom:6px;font-size:12.5px;line-height:1.45;"><b>Question ' + (idx + 1) + ':</b> ' + window.formatG6QStem(q.q) +
-        '<div style="margin-left:12px;margin-top:2px;">' + q.opts.map(function(o) { return '<span style="display:inline-block;margin-right:16px;">' + o + '</span>'; }).join('') + '</div></div>';
+      html += '<div style="margin-bottom:5px;font-size:11.5pt;line-height:1.45;page-break-inside:avoid;"><b>Question ' + (idx + 1) + ':</b> ' + window.formatG6QStem(q.q) +
+        tcFormatOptionsTable(q.opts) + '</div>';
     });
 
-    html += '<hr style="margin:14px 0 8px;border:none;border-top:2px solid #0f172a;"/>';
+    // Separate page for Teacher Tapescript & Answer Key
+    html += '<br clear="all" style="page-break-before:always;break-before:page;"/>';
+    html += '<div style="page-break-before:always;break-before:page;padding-top:8px;border-top:2px solid #000;">';
+    html += '<p style="text-align:center;font-size:13pt;font-weight:bold;margin:4px 0 8px;">ĐÁP ÁN &amp; HƯỚNG DẪN CHẤM — MÃ ĐỀ #' + payload.code + ' (' + gradeTitle + ')</p>';
     if (scripts.length) {
-      html += '<h4 style="margin:6px 0 4px;font-size:12.5px;color:#0369a1;">🎧 TAPESCRIPT (DÀNH CHO GIÁO VIÊN)</h4>';
+      html += '<h4 style="margin:6px 0 4px;font-size:12pt;font-weight:bold;">🎧 TAPESCRIPT (DÀNH CHO GIÁO VIÊN)</h4>';
       scripts.forEach(function(sc, i) {
-        html += '<p style="font-size:11.5px;margin:3px 0;line-height:1.45;"><b>Track ' + (i + 1) + ' (' + g6Esc(sc.unit) + '):</b> ' + g6Esc(sc.script) + '</p>';
+        html += '<p style="font-size:11pt;margin:3px 0;line-height:1.45;"><b>Track ' + (i + 1) + ' (' + g6Esc(sc.unit) + '):</b> ' + g6Esc(sc.script) + '</p>';
       });
     }
-    html += '<h4 style="margin:8px 0 4px;font-size:12.5px;color:#15803d;">✅ ĐÁP ÁN &amp; HƯỚNG DẪN CHẤM</h4>' +
-      '<table border="1" cellspacing="0" cellpadding="4" style="width:100%;border-collapse:collapse;font-size:11.5px;"><tr><th style="width:40px;">Câu</th><th style="width:50px;">Đáp án</th><th>Giải thích</th></tr>' +
+    html += '<h4 style="margin:10px 0 4px;font-size:12pt;font-weight:bold;">✅ BẢNG ĐÁP ÁN &amp; GIẢI THÍCH</h4>' +
+      '<table width="100%" border="1" cellspacing="0" cellpadding="4" style="width:100%;border-collapse:collapse;border:1px solid #000;font-size:11pt;">' +
+      '<tr><th style="width:45px;border:1px solid #000;">Câu</th><th style="width:60px;border:1px solid #000;">Đáp án</th><th style="border:1px solid #000;">Giải thích</th></tr>' +
       payload.questions.map(function(q, i) {
         var letter = ['A', 'B', 'C', 'D'][q.ans] || '';
-        return '<tr><td align="center"><b>' + (i + 1) + '</b></td><td align="center"><b>' + letter + '</b></td><td>' + g6Esc(q.exp || '') + '</td></tr>';
-      }).join('') + '</table>';
+        return '<tr><td align="center" style="border:1px solid #000;"><b>' + (i + 1) + '</b></td><td align="center" style="border:1px solid #000;"><b>' + letter + '</b></td><td style="border:1px solid #000;">' + g6Esc(q.exp || '') + '</td></tr>';
+      }).join('') + '</table></div></div>';
     return html;
   }
 
   window.tcSelectGrade = function(g) {
     g = String(g || '6');
     window._tcSelectedGrade = g;
+    window._tcBalanced5050 = false;
     document.querySelectorAll('.g6-tc-gbtn').forEach(function(b) {
       b.classList.toggle('is-active', b.getAttribute('data-g') === g);
     });
+    // Adapt quick term button labels for Grade 6–9 vs Ôn Thi Vào 10
+    var b1 = document.getElementById('tc-btn-hk1');
+    var b2 = document.getElementById('tc-btn-hk2');
+    var bAll = document.getElementById('tc-btn-5050');
+    if (g === '10') {
+      if (b1) b1.textContent = 'Chỉ Chuyên đề (1–10)';
+      if (b2) b2.textContent = 'Chỉ Đề thi thử (1–5)';
+      if (bAll) bAll.textContent = '👑 Cả Năm (50/50)';
+    } else {
+      if (b1) b1.textContent = 'Chỉ HK1 (U1–6)';
+      if (b2) b2.textContent = 'Chỉ HK2 (U7–12)';
+      if (bAll) bAll.textContent = '👑 Cả Năm (50/50)';
+    }
     var listBox = document.getElementById('g6-tc-unit-list');
     if (!listBox) return;
     if (!window._gIsDataReady(g)) {
@@ -2389,11 +2634,13 @@ window._makeG6Ms = function(id, lbl, uIds, isFY, gOpt) {
     var units = (g === '10' && Array.isArray(window.G10_TRACK_15)) ? window.G10_TRACK_15 : window._gGetUnits(g);
     listBox.innerHTML = units.map(function(u, idx) {
       var tm = (g === '10') ? (u.isMock ? '2' : '1') : u.term;
-      return '<label class="g6-tc-chk-lbl"><input type="checkbox" class="g6-u-chk" data-term="' + tm + '" value="' + u.id + '"' + (idx < 3 || g !== '10' ? ' checked' : '') + '/> ' + u.name + '</label>';
+      return '<label class="g6-tc-chk-lbl"><input type="checkbox" class="g6-u-chk" data-term="' + tm + '" value="' + u.id + '"' + (idx < 3 || g !== '10' ? ' checked' : '') + ' onchange="window._tcBalanced5050=false;window.tcUpdateCodeBannerPublic();" /> ' + u.name + '</label>';
     }).join('');
+    tcUpdateCodeBanner();
     var msg = document.getElementById('g6-lmsg');
     if (msg) msg.textContent = '';
   };
+  window.tcUpdateCodeBannerPublic = tcUpdateCodeBanner;
 
   window.tcExportSelected = function(mode) {
     var g = window._tcSelectedGrade || '6';
@@ -2403,32 +2650,34 @@ window._makeG6Ms = function(id, lbl, uIds, isFY, gOpt) {
       if (msg) { msg.style.color = '#dc2626'; msg.textContent = '⚠️ Vui lòng tích chọn ít nhất 1 Unit!'; }
       return;
     }
-    try { if (typeof window.gtag === 'function') window.gtag('event', 'teacher_assignment_created', { type: 'exam', grade: String(g), export_mode: String(mode || '') }); } catch (e) {}
+    var code = window._tcExamCode || 101;
+    var shufPerStudent = !!(document.getElementById('tc-shuffle-per-student') && document.getElementById('tc-shuffle-per-student').checked);
+    try { if (typeof window.gtag === 'function') window.gtag('event', 'teacher_assignment_created', { type: 'exam', grade: String(g), export_mode: String(mode || ''), code: code }); } catch (e) {}
     if (mode === 'zalo') {
       var base = (location.protocol === 'file:' ? location.href.split('?')[0] : location.origin + location.pathname);
-      var url = base + '?g=' + g + '&gunits=' + p.join(',');
+      var url = base + '?g=' + g + '&gunits=' + p.join(',') + '&seed=' + code + (shufPerStudent ? '&shuffle=1' : '') + (window._tcBalanced5050 ? '&mix=5050' : '');
       if (navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(url).catch(function() {});
-      if (msg) { msg.style.color = '#15803d'; msg.textContent = '✅ Đã tạo & copy link gửi Zalo (Lớp ' + g + '): ' + url; }
+      if (msg) { msg.style.color = '#15803d'; msg.textContent = '✅ Đã tạo & copy link gửi Zalo (Mã #' + code + (shufPerStudent ? ' • Xáo riêng từng HS' : '') + '): ' + url; }
       return;
     }
-    var payload = tcBuildExamPayload(g, p);
+    var payload = tcBuildExamPayload(g, p, code);
     var bodyHtml = tcBuildPrintableExamHtml(payload);
     if (mode === 'pdf') {
-      window.openG6PdfReport('teacher_exam', bodyHtml, '📄 ĐỀ KIỂM TRA TIẾNG ANH LỚP ' + g);
-      if (msg) { msg.style.color = '#0369a1'; msg.textContent = '✅ Đã mở bản xem trước PDF A4 (' + payload.questions.length + ' câu). Bấm "In / Lưu File PDF (A4)" để tải!'; }
+      window.openG6PdfReport('teacher_exam', bodyHtml, '📄 ĐỀ KIỂM TRA TIẾNG ANH LỚP ' + g + ' — MÃ ĐỀ #' + payload.code);
+      if (msg) { msg.style.color = '#0369a1'; msg.textContent = '✅ Đã mở bản xem trước PDF A4 (Mã #' + payload.code + ' • ' + payload.questions.length + ' câu).'; }
       return;
     }
     if (mode === 'word') {
-      var wordDoc = '<!DOCTYPE html><html><head><meta charset="utf-8"><title>De Tieng Anh Lop ' + g + '</title><style>body{font-family:Arial,sans-serif;font-size:12pt;} table{border-collapse:collapse;} u{text-decoration:underline;}</style></head><body>' + bodyHtml + '</body></html>';
+      var wordDoc = '<!DOCTYPE html><html xmlns:o="urn:schemas-microsoft-com:office:office" xmlns:w="urn:schemas-microsoft-com:office:word"><head><meta charset="utf-8"><title>De Tieng Anh Lop ' + g + ' Ma ' + payload.code + '</title><style>@page{size:A4;margin:1.8cm 1.8cm 1.8cm 1.8cm;} body{font-family:"Times New Roman",Times,serif;font-size:12pt;color:#000;} table{border-collapse:collapse;} .tc-opt-tbl td{border:none !important;} u{text-decoration:underline;}</style></head><body>' + bodyHtml + '</body></html>';
       try {
         var blob = new Blob(['\ufeff', wordDoc], { type: 'application/msword' });
         var a = document.createElement('a');
         a.href = URL.createObjectURL(blob);
-        a.download = 'De_TiengAnh_Lop' + g + '_' + p.join('_') + '.doc';
+        a.download = 'De_TiengAnh_Lop' + g + '_Ma' + payload.code + '.doc';
         document.body.appendChild(a);
         a.click();
         setTimeout(function() { URL.revokeObjectURL(a.href); a.remove(); }, 500);
-        if (msg) { msg.style.color = '#1d4ed8'; msg.textContent = '✅ Đã tải file Word: ' + a.download + ' (' + payload.questions.length + ' câu)!'; }
+        if (msg) { msg.style.color = '#1d4ed8'; msg.textContent = '✅ Đã tải file Word chuẩn A4: ' + a.download + ' (' + payload.questions.length + ' câu)!'; }
       } catch (e) {
         if (msg) { msg.style.color = '#dc2626'; msg.textContent = '⚠️ Trình duyệt chặn tải file tự động.'; }
       }
@@ -2442,7 +2691,7 @@ window._makeG6Ms = function(id, lbl, uIds, isFY, gOpt) {
       m.id = 'g6-tc-modal';
       m.style.cssText = 'position:fixed;inset:0;background:rgba(15,23,42,0.65);z-index:100050;display:flex;align-items:center;justify-content:center;padding:12px;';
       m.innerHTML =
-        '<div style="background:#fff;max-width:620px;width:100%;max-height:92vh;overflow-y:auto;border-radius:15px;padding:16px;box-shadow:0 12px 30px rgba(0,0,0,0.3);">' +
+        '<div style="background:#fff;max-width:650px;width:100%;max-height:92vh;overflow-y:auto;border-radius:15px;padding:16px;box-shadow:0 12px 30px rgba(0,0,0,0.3);">' +
         '<div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:10px;">' +
           '<strong style="color:#0369a1;font-size:15.5px;">👩‍🏫 Ra Đề Theo Unit (Lớp 6–9 &amp; Ôn Thi Vào 10)</strong>' +
           '<button type="button" onclick="document.getElementById(\'g6-tc-modal\').style.display=\'none\'" style="background:#e2e8f0;border:none;border-radius:8px;padding:4px 10px;font-weight:800;cursor:pointer;">✕</button>' +
@@ -2455,12 +2704,18 @@ window._makeG6Ms = function(id, lbl, uIds, isFY, gOpt) {
           }).join('') +
         '</div>' +
         '<div style="display:flex;gap:5px;flex-wrap:wrap;margin-bottom:8px;">' +
-          '<button type="button" onclick="document.querySelectorAll(\'.g6-u-chk\').forEach(function(c){c.checked=true;})" style="padding:4px 9px;border-radius:7px;border:1px solid #cbd5e1;background:#f1f5f9;font-size:12px;font-weight:700;cursor:pointer;">Chọn tất cả</button>' +
-          '<button type="button" onclick="document.querySelectorAll(\'.g6-u-chk\').forEach(function(c){c.checked=(c.dataset.term===\'1\');})" style="padding:4px 9px;border-radius:7px;border:1px solid #93c5fd;background:#eff6ff;color:#1d4ed8;font-size:12px;font-weight:700;cursor:pointer;">Chỉ HK1 (U1–6)</button>' +
-          '<button type="button" onclick="document.querySelectorAll(\'.g6-u-chk\').forEach(function(c){c.checked=(c.dataset.term===\'2\');})" style="padding:4px 9px;border-radius:7px;border:1px solid #f9a8d4;background:#fdf2f8;color:#be185d;font-size:12px;font-weight:700;cursor:pointer;">Chỉ HK2 (U7–12)</button>' +
-          '<button type="button" onclick="document.querySelectorAll(\'.g6-u-chk\').forEach(function(c){c.checked=false;})" style="padding:4px 9px;border-radius:7px;border:1px solid #cbd5e1;background:#fff;font-size:12px;font-weight:700;cursor:pointer;">Bỏ chọn</button>' +
+          '<button type="button" onclick="document.querySelectorAll(\'.g6-u-chk\').forEach(function(c){c.checked=true;});window._tcBalanced5050=false;window.tcUpdateCodeBannerPublic();" style="padding:5px 9px;border-radius:8px;border:1.5px solid #cbd5e1;background:#f1f5f9;font-size:12px;font-weight:800;cursor:pointer;">Chọn tất cả</button>' +
+          '<button type="button" id="tc-btn-hk1" onclick="document.querySelectorAll(\'.g6-u-chk\').forEach(function(c){c.checked=(c.dataset.term===\'1\');});window._tcBalanced5050=false;window.tcUpdateCodeBannerPublic();" style="padding:5px 9px;border-radius:8px;border:1.5px solid #93c5fd;background:#eff6ff;color:#1d4ed8;font-size:12px;font-weight:800;cursor:pointer;">Chỉ HK1 (U1–6)</button>' +
+          '<button type="button" id="tc-btn-hk2" onclick="document.querySelectorAll(\'.g6-u-chk\').forEach(function(c){c.checked=(c.dataset.term===\'2\');});window._tcBalanced5050=false;window.tcUpdateCodeBannerPublic();" style="padding:5px 9px;border-radius:8px;border:1.5px solid #f9a8d4;background:#fdf2f8;color:#be185d;font-size:12px;font-weight:800;cursor:pointer;">Chỉ HK2 (U7–12)</button>' +
+          '<button type="button" id="tc-btn-5050" onclick="window.tcPickAllYear5050()" style="padding:5px 11px;border-radius:8px;border:1.5px solid #f59e0b;border-bottom:3px solid #d97706;background:linear-gradient(180deg,#fef3c7,#fde68a);color:#92400e;font-size:12px;font-weight:900;cursor:pointer;">👑 Cả Năm (50/50)</button>' +
+          '<button type="button" onclick="document.querySelectorAll(\'.g6-u-chk\').forEach(function(c){c.checked=false;});window._tcBalanced5050=false;window.tcUpdateCodeBannerPublic();" style="padding:5px 9px;border-radius:8px;border:1.5px solid #cbd5e1;background:#fff;font-size:12px;font-weight:800;cursor:pointer;">Bỏ chọn</button>' +
         '</div>' +
-        '<div id="g6-tc-unit-list" style="display:grid;grid-template-columns:repeat(auto-fit,minmax(230px,1fr));gap:6px;margin-bottom:12px;"></div>' +
+        '<div id="g6-tc-unit-list" style="display:grid;grid-template-columns:repeat(auto-fit,minmax(230px,1fr));gap:6px;margin-bottom:10px;"></div>' +
+        '<div style="background:#f0f9ff;border:1.5px solid #7dd3fc;border-radius:10px;padding:8px 10px;margin-bottom:10px;display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:8px;">' +
+          '<span id="tc-code-status" style="font-size:12.5px;font-weight:800;color:#0369a1;">🎲 <b>Mã đề: #101</b></span>' +
+          '<button type="button" id="tc-regen-code-btn" onclick="window.tcRegenExamCode()" style="background:linear-gradient(180deg,#38bdf8,#0284c7);color:#fff;border:none;border-bottom:3px solid #0369a1;padding:6px 12px;border-radius:8px;font-weight:800;font-size:12px;cursor:pointer;">🔄 Trộn Mã Đề Mới</button>' +
+          '<label style="width:100%;display:flex;align-items:center;gap:6px;font-size:12px;font-weight:700;color:#334155;cursor:pointer;"><input type="checkbox" id="tc-shuffle-per-student" /> Mỗi học sinh nhận một mã đề xáo trộn riêng</label>' +
+        '</div>' +
         '<div style="display:flex;flex-wrap:wrap;gap:8px;">' +
           '<button type="button" id="g6-copy-unit-link" onclick="window.tcExportSelected(\'zalo\')" style="background:#22c55e;color:#fff;border:none;border-bottom:4px solid #15803d;padding:9px 13px;border-radius:10px;font-weight:800;font-size:12.5px;cursor:pointer;">🔗 Link Zalo</button>' +
           '<button type="button" id="g6-export-unit-pdf" onclick="window.tcExportSelected(\'pdf\')" style="background:#ef4444;color:#fff;border:none;border-bottom:4px solid #b91c1c;padding:9px 13px;border-radius:10px;font-weight:800;font-size:12.5px;cursor:pointer;">📕 Xuất File PDF A4</button>' +
@@ -2474,6 +2729,7 @@ window._makeG6Ms = function(id, lbl, uIds, isFY, gOpt) {
   };
 
   window.syncG6Visibility = function() {
+    if (document.body && document.body.classList.contains('tv-focus-active')) return;
     var aG = document.querySelector('#grade-bar .btn.active, .edtech-gcard.is-active');
     var gN = aG ? (aG.getAttribute('data-g') || (aG.textContent.match(/10|[6-9]/) || ['6'])[0]) : ((typeof curGrade !== 'undefined') ? String(curGrade) : '6');
     var rawHash = (window.location.hash || '#exam').replace('#', '').split('&')[0].split('?')[0];
