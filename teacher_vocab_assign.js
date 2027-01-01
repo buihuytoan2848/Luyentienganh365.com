@@ -140,85 +140,104 @@
     return 'Many young people are interested in ' + w + ' nowadays.';
   }
 
-  // Diverse, non-repetitive, natural context cloze generator (8 distinct contexts!)
-  function build8DiverseCloze(words) {
-    var out = [];
-    var usedSents = {};
-    var bankByPos = {
-      'n': [
-        function(w){ return 'Our teacher shared an interesting article about ______ in class this morning.'; },
-        function(w){ return 'Experts say ______ plays a noticeable role in shaping modern youth culture.'; },
-        function(w){ return 'During the career talk, students asked many questions about ______.'; },
-        function(w){ return 'She chose ______ as the main topic for her English presentation.'; },
-        function(w){ return 'You can see examples of ______ in almost every big city today.'; },
-        function(w){ return 'A good notebook helps learners remember details about ______ much longer.'; },
-        function(w){ return 'Parents discussed the benefits of ______ at the weekend school meeting.'; },
-        function(w){ return 'This museum exhibition highlights the beauty and value of ______ across history.'; }
-      ],
-      'v': [
-        function(w){ return 'Heavy floods can suddenly ______ bridges and farmland along the river.'; },
-        function(w){ return 'We need to act early so we do not ______ our local wildlife habitats.'; },
-        function(w){ return 'Good teamwork helps members ______ the problem much faster than working alone.'; },
-        function(w){ return 'Scientists are studying better ways to ______ resources safely.'; },
-        function(w){ return 'Please read the safety guide carefully before you try to ______ any device.'; },
-        function(w){ return 'Careless habits can quickly ______ months of hard preparation.'; },
-        function(w){ return 'Our club wants to remind teens how to ______ energy wisely at home.'; },
-        function(w){ return 'The speaker explained why communities must work together to ______ this challenge.'; }
-      ],
-      'phr.v': [
-        function(w){ return 'Do not ______ today\'s assignment until the evening before the deadline.'; },
-        function(w){ return 'The science club plans to ______ a clean-up survey next Saturday.'; },
-        function(w){ return 'Always remember to ______ unfamiliar words when reading English news.'; },
-        function(w){ return 'Even when the exercise felt hard, Minh refused to ______ halfway.'; },
-        function(w){ return 'Every family should try to ______ unnecessary plastic waste.'; },
-        function(w){ return 'Let\'s check the website to ______ the exact opening hours.'; },
-        function(w){ return 'My grandparents taught me how to ______ plants on the balcony.'; },
-        function(w){ return 'We had to ______ the outdoor match because of heavy rain.'; }
-      ],
-      'adj': [
-        function(w){ return 'It feels remarkably ______ to review vocabulary for ten minutes each morning.'; },
-        function(w){ return 'The jury praised her poster for being both clear and ______.'; },
-        function(w){ return 'Solar buses are becoming a more ______ option for city commuters.'; },
-        function(w){ return 'Our new English lab provides a bright and ______ space for students.'; },
-        function(w){ return 'Local dishes remain deeply ______ during the Lunar New Year festival.'; },
-        function(w){ return 'He gave a calm and ______ answer during the speaking interview.'; },
-        function(w){ return 'That mobile app offers a very ______ way to practise pronunciation.'; },
-        function(w){ return 'Healthy habits make teenagers feel far more ______ before exams.'; }
-      ],
-      'adv': [
-        function(w){ return 'She handled the final listening section ______ and got full marks.'; },
-        function(w){ return 'Technology develops very ______, changing jobs every few years.'; },
-        function(w){ return 'Please explain your steps ______ so everyone can follow easily.'; },
-        function(w){ return 'He checked every answer ______ before submitting his exam sheet.'; },
-        function(w){ return 'Students who practise daily usually speak much more ______.'; },
-        function(w){ return 'The team worked ______ to finish their science model on time.'; },
-        function(w){ return 'Drive ______ whenever the roads are wet after rain.'; },
-        function(w){ return 'We should use digital devices ______ to protect our eyesight.'; }
-      ]
-    };
+  // Strict textbook-quality validator for dictionaryapi.dev examples (6–16 words, full sentence)
+  function isValidTextbookSentence(sent) {
+    var s = String(sent || '').trim();
+    if (!/^[A-Z]/.test(s) || !/[.!?]$/.test(s)) return false;
+    if (/\.\.\.|[;\/\(\)]/.test(s)) return false;
+    var wc = s.split(/\s+/).filter(Boolean).length;
+    return wc >= 6 && wc <= 16;
+  }
 
-    for (var i = 0; i < 8; i++) {
-      var wd = words[i % words.length];
-      var pos = (wd.pos || 'n').toLowerCase().replace(/\.$/, '');
-      if (pos === 'phr') pos = 'n';
-      var sent = '';
-      // Prefer real masked dictionary sentence on first appearance!
-      if (wd.ex && i < words.length) {
-        var masked = maskWordInSentence(wd.ex, wd.w);
-        if (masked && !usedSents[masked]) sent = masked;
+  // Pedagogical Context-Clue Bank (1 Word = 1 Natural Textbook Sentence + Vietnamese hint!)
+  var CONTEXT_CLUES_DB = {
+    // Grade 6 Unit 1 & core school vocabulary
+    'compass': { s: 'We use a ______ to find directions when we are lost in the forest.', h: 'Chúng ta dùng một chiếc ______ để tìm phương hướng khi bị lạc trong rừng.' },
+    'uniform': { s: 'Students at my school wear a white shirt and dark blue trousers as their ______.', h: 'Học sinh trường tôi mặc áo sơ mi trắng và quần xanh đậm làm ______ của mình.' },
+    'canteen': { s: 'At break time, we often go to the school ______ to buy snacks and drinks.', h: 'Vào giờ ra chơi, chúng tôi thường xuống ______ trường để mua đồ ăn nhẹ và nước uống.' },
+    'creative': { s: 'Lan is very ______; she loves drawing pictures and making handmade gifts.', h: 'Lan rất ______; bạn ấy thích vẽ tranh và tự làm những món quà thủ công.' },
+    'clever': { s: 'Nam is a ______ student who can solve difficult math problems very quickly.', h: 'Nam là một học sinh ______ có thể giải các bài toán khó rất nhanh.' },
+    'calculator': { s: 'I need a ______ to check these large numbers during the math test.', h: 'Tôi cần một chiếc ______ để kiểm tra các con số lớn trong bài kiểm tra Toán.' },
+    'subject': { s: 'English is my favourite ______ because I enjoy listening to songs and speaking.', h: 'Tiếng Anh là ______ yêu thích của tôi vì tôi thích nghe nhạc và luyện nói.' },
+    'classmate': { s: 'Hung is my new ______ who sits next to me in room 6A1.', h: 'Hùng là ______ mới ngồi ngay cạnh tôi ở phòng học lớp 6A1.' },
+    'boarding school': { s: 'Students at a ______ study, eat, and sleep on campus from Monday to Friday.', h: 'Học sinh ở một ______ học tập, ăn và ở ngay trong trường từ thứ Hai đến thứ Sáu.' },
+    'library': { s: 'We keep quiet and borrow storybooks from the school ______ every Friday.', h: 'Chúng tôi giữ yên lặng và mượn truyện tại ______ trường vào mỗi thứ Sáu.' },
+    'playground': { s: 'After lunch, children run and play badminton together in the sunny ______.', h: 'Sau bữa trưa, các em chạy nhảy và đánh cầu lông cùng nhau trên ______ đầy nắng.' },
+    'notebook': { s: 'Please open your ______ and write down the new grammar rules neatly.', h: 'Các em hãy mở ______ và ghi chép lại các quy tắc ngữ pháp mới thật sạch sẽ.' },
+    'surround': { s: 'Tall green trees and colourful flower beds ______ our peaceful village school.', h: 'Những hàng cây xanh cao và bồn hoa rực rỡ ______ ngôi trường làng yên bình.' },
+    'pencil sharpener': { s: 'My pencil tip broke, so I borrowed a ______ from my deskmate.', h: 'Đầu bút chì bị gãy nên tôi mượn bạn cùng bàn một chiếc ______.' },
+    'rubber': { s: 'Use your ______ to erase the wrong spelling before rewriting the sentence.', h: 'Hãy dùng chiếc ______ để tẩy lỗi chính tả sai trước khi viết lại câu.' },
+    'school bag': { s: 'Mai packs her textbooks, pencil case, and water bottle inside her heavy ______.', h: 'Mai xếp sách giáo khoa, hộp bút và bình nước vào trong chiếc ______ nặng.' },
+    'bicycle': { s: 'My house is close to school, so I ride my ______ there every morning.', h: 'Nhà tôi gần trường nên mỗi sáng tôi đều đi ______ đến lớp.' },
+    // Custom popular vocabulary
+    'trend': { s: 'Wearing oversized T-shirts is a popular fashion ______ among teenagers this year.', h: 'Mặc áo phông dáng rộng là một ______ thời trang phổ biến ở giới trẻ năm nay.' },
+    'accessory': { s: 'A silver watch or small bracelet is a nice ______ to match your outfit.', h: 'Chiếc đồng hồ bạc hay vòng tay nhỏ là một ______ đẹp để phối với trang phục.' },
+    'software engineer': { s: 'My cousin works as a ______ who builds useful mobile apps for hospitals.', h: 'Anh họ tôi làm nghề ______ chuyên xây dựng ứng dụng di động hữu ích cho bệnh viện.' },
+    'fashion designer': { s: 'She wants to become a ______ and create modern dresses for international shows.', h: 'Cô ấy muốn trở thành một ______ và sáng tạo những mẫu váy hiện đại cho sàn diễn quốc tế.' },
+    'destroy': { s: 'Heavy storms and strong winds can ______ weak wooden houses near the sea.', h: 'Những cơn bão lớn và gió mạnh có thể ______ những ngôi nhà gỗ yếu ven biển.' },
+    'artisan': { s: 'The skilled ______ carefully paints traditional flowers onto each ceramic bowl.', h: 'Người ______ khéo léo vẽ tỉ mỉ hoa văn truyền thống lên từng chiếc bát gốm.' },
+    'community helper': { s: 'A firefighter is a brave ______ who rescues people during emergencies.', h: 'Lính cứu hỏa là một ______ dũng cảm luôn cứu người trong tình huống khẩn cấp.' },
+    'heritage': { s: 'Tourists visit Hue Imperial City to admire Viet Nam\'s rich cultural ______.', h: 'Du khách thăm Cố đô Huế để chiêm ngưỡng ______ văn hóa phong phú của Việt Nam.' },
+    'preserve': { s: 'Local people work together to ______ ancient temples and traditional festivals.', h: 'Người dân địa phương chung tay ______ các ngôi đền cổ và lễ hội truyền thống.' },
+    'pottery': { s: 'Visitors to Bat Trang village can try shaping clay into beautiful ______.', h: 'Khách đến làng Bát Tràng có thể thử nặn đất sét thành đồ ______ đẹp mắt.' },
+    'volunteer': { s: 'Every Sunday, she works as a ______ teaching English to younger children.', h: 'Chủ nhật hàng tuần, bạn ấy làm ______ dạy tiếng Anh cho các em nhỏ.' },
+    'environment': { s: 'Planting more trees and saving electricity help protect our living ______.', h: 'Trồng thêm cây xanh và tiết kiệm điện giúp bảo vệ ______ sống của chúng ta.' },
+    'pollution': { s: 'Too many cars and factories cause serious air ______ in crowded cities.', h: 'Quá nhiều xe cộ và nhà máy gây ra tình trạng ______ không khí nghiêm trọng.' },
+    'sustainable': { s: 'Solar and wind power are ______ energy sources that do not harm nature.', h: 'Năng lượng mặt trời và gió là nguồn năng lượng ______ không gây hại cho thiên nhiên.' },
+    'scholarship': { s: 'Thanks to her top grades, Linh received a full ______ to study in Singapore.', h: 'Nhờ thành tích học tập xuất sắc, Linh nhận được ______ toàn phần du học tại Singapore.' },
+    'fluent': { s: 'Practising speaking every day helps students become ______ in English.', h: 'Luyện nói mỗi ngày giúp học sinh trở nên ______ khi giao tiếp tiếng Anh.' },
+    'confidence': { s: 'Presenting in front of the class regularly helps build your ______.', h: 'Thường xuyên thuyết trình trước lớp giúp rèn luyện sự ______ của em.' },
+    'technology': { s: 'Smartphones and laptops are examples of modern ______ used in online classes.', h: 'Điện thoại thông minh và laptop là ví dụ của ______ hiện đại trong lớp học trực tuyến.' },
+    'recycle': { s: 'We should sort and ______ plastic bottles, cans, and old newspapers at home.', h: 'Chúng ta nên phân loại và ______ chai nhựa, vỏ lon và báo cũ ở nhà.' },
+    'protect': { s: 'Always wear a helmet and seatbelt to ______ yourself while travelling.', h: 'Luôn đội mũ bảo hiểm và thắt dây an toàn để ______ bản thân khi di chuyển.' },
+    'improve': { s: 'Reading ten pages every night will quickly ______ your English vocabulary.', h: 'Đọc mười trang sách mỗi tối sẽ giúp ______ vốn từ vựng tiếng Anh rất nhanh.' },
+    'put off': { s: 'Never ______ your homework until midnight or you will feel exhausted.', h: 'Đừng bao giờ ______ bài tập về nhà đến tận nửa đêm kẻo bị mệt mỏi.' },
+    'look up': { s: 'If you forget a word\'s meaning, just ______ it in an English dictionary.', h: 'Nếu quên nghĩa một từ, em hãy ______ từ đó trong từ điển tiếng Anh.' },
+    'carry out': { s: 'Our class will ______ a clean-up campaign along the canal this weekend.', h: 'Lớp chúng ta sẽ ______ chiến dịch dọn vệ sinh dọc con kênh vào cuối tuần này.' },
+    'take care of': { s: 'Minh stays home to ______ his baby sister while his parents are working.', h: 'Minh ở nhà để ______ em gái nhỏ trong lúc bố mẹ đi làm.' },
+    'give up': { s: 'Keep trying after mistakes and never ______ on your learning goals.', h: 'Hãy tiếp tục cố gắng sau lỗi sai và đừng bao giờ ______ mục tiêu học tập.' },
+    'cut down on': { s: 'Doctors advise teenagers to ______ sugary drinks and fast food.', h: 'Bác sĩ khuyên tuổi teen nên ______ nước ngọt có đường và đồ ăn nhanh.' },
+    'find out': { s: 'Read the notice carefully to ______ when the school festival begins.', h: 'Hãy đọc kỹ thông báo để ______ khi nào lễ hội trường bắt đầu.' }
+  };
+
+  function detectSemanticGroup(w, vi, pos) {
+    var lw = String(w || '').toLowerCase(), lv = String(vi || '').toLowerCase();
+    if (/(engineer|designer|teacher|doctor|helper|worker|manager|artisan|volunteer|nurse|pilot|chef|driver|artist|scientist)/.test(lw) || /(người|nghệ nhân|kỹ sư|bác sĩ|giáo viên|nhà thiết kế|công nhân|tình nguyện viên)/.test(lv)) return 'job';
+    if (/(school|library|canteen|playground|park|museum|hospital|station|shop|market|village|city|room|hall|office)/.test(lw) || /(trường|thư viện|căng tin|sân chơi|công viên|bảo tàng|bệnh viện|làng|phòng|chợ)/.test(lv)) return 'place';
+    if (/(compass|calculator|notebook|bag|pen|pencil|watch|phone|camera|bicycle|shirt|hat|accessory|rubber|sharpener|pottery|uniform)/.test(lw) || /(chiếc|cái|quần|áo|đồng phục|máy tính|bút|sách|vở|phụ kiện|đồ gốm|xe đạp)/.test(lv)) return 'object';
+    if (pos === 'adj' || pos === 'adv') return 'trait';
+    if (pos === 'v' || pos === 'phr.v') return 'action';
+    return 'concept';
+  }
+
+  // 1 Word = 1 Natural Pedagogical Context-Clue Sentence (NO generic filler, NO repeats!)
+  function buildContextCloze(words) {
+    return words.map(function(wd) {
+      var lk = String(wd.w || '').toLowerCase().trim();
+      // 1. Exact textbook context-clue bank
+      if (CONTEXT_CLUES_DB[lk]) {
+        return { sent: CONTEXT_CLUES_DB[lk].s, hintVi: CONTEXT_CLUES_DB[lk].h, ans: wd.w, vi: wd.vi };
       }
-      if (!sent) {
-        var list = bankByPos[pos] || bankByPos['n'];
-        for (var k = 0; k < list.length; k++) {
-          var cand = list[(i + k) % list.length](wd.w);
-          if (!usedSents[cand]) { sent = cand; break; }
+      // 2. Validated dictionary example sentence (6–16 words, full sentence)
+      if (wd.ex && isValidTextbookSentence(wd.ex)) {
+        var masked = maskWordInSentence(wd.ex, wd.w);
+        if (masked && masked !== wd.ex) {
+          return { sent: masked, hintVi: 'Gợi ý: Câu nói về "' + wd.vi + '" (' + fullPosLabel(wd.pos) + ').', ans: wd.w, vi: wd.vi };
         }
       }
-      if (!sent) sent = 'In today\'s lesson, we learned how to apply ______ in real life (Q' + (i + 1) + ').';
-      usedSents[sent] = 1;
-      out.push({ sent: sent, ans: wd.w, vi: wd.vi });
-    }
-    return out;
+      // 3. Natural semantic-group textbook fallback (zero filler phrases!)
+      var grp = detectSemanticGroup(wd.w, wd.vi, (wd.pos || 'n').toLowerCase().replace(/\.$/, ''));
+      var byGrp = {
+        'job':    { s: 'After graduating from university, she plans to work as a ______.', h: 'Sau khi tốt nghiệp đại học, cô ấy dự định làm nghề ______ (' + wd.vi + ').' },
+        'place':  { s: 'We arranged to meet our classmates at the local ______ after school.', h: 'Chúng tôi hẹn gặp các bạn cùng lớp tại ______ (' + wd.vi + ') sau giờ học.' },
+        'object': { s: 'Before leaving home, Mai put her new ______ neatly inside her bag.', h: 'Trước khi ra khỏi nhà, Mai cất gọn ______ (' + wd.vi + ') vào trong túi.' },
+        'trait':  { s: 'Everyone in class likes working with Minh because he is really ______.', h: 'Mọi người trong lớp đều thích làm nhóm với Minh vì bạn ấy rất ______ (' + wd.vi + ').' },
+        'action': { s: 'Our class is learning how to ______ safely and effectively every day.', h: 'Lớp chúng tôi đang học cách ______ (' + wd.vi + ') an toàn và hiệu quả mỗi ngày.' },
+        'concept':{ s: 'Nowadays, ______ has become a very familiar part of students\' daily lives.', h: 'Ngày nay, ______ (' + wd.vi + ') đã trở thành một phần rất quen thuộc trong đời sống học sinh.' }
+      };
+      var chosen = byGrp[grp] || byGrp['concept'];
+      return { sent: chosen.s, hintVi: chosen.h, ans: wd.w, vi: wd.vi };
+    });
   }
 
   // Base64URL UTF-8 helpers
@@ -433,11 +452,11 @@
     var partTitles = {
       1: 'PHẦN I. NGHE PHÁT ÂM & XẾP CHỮ CÁI',
       2: 'PHẦN II. LUYỆN ĐỌC PHÁT ÂM AI',
-      3: 'PHẦN III. ĐIỀN TỪ MỚI VÀO CHỖ TRỐNG (8 CÂU NGỮ CẢNH)',
+      3: 'PHẦN III. ĐIỀN TỪ MỚI VÀO CHỖ TRỐNG THEO NGỮ CẢNH',
       4: 'PHẦN IV. ĐẶT 1 CÂU TIẾNG ANH ỨNG DỤNG CHO MỖI TỪ',
       5: 'PHẦN V. TRẮC NGHIỆM KIỂM TRA NGHĨA NHANH'
     };
-    var cloze = build8DiverseCloze(cfg.words);
+    var cloze = buildContextCloze(cfg.words);
     var html = '<div style="font-size:13px;">' +
       '<p style="text-align:center;font-size:16px;font-weight:bold;margin:2px 0;">PHIẾU GIAO TỪ MỚI &amp; CỤM TỪ MỚI — ' + esc(cfg.t.toUpperCase()) + '</p>' +
       '<p style="text-align:center;font-size:12px;margin:2px 0;"><i>Khối: ' + (cfg.g === '10' ? 'Ôn Thi Vào 10' : 'Lớp ' + cfg.g) + ' • Số lượng: ' + cfg.words.length + ' từ • Nhiệm vụ: ' + cfg.parts.map(function(p){ return 'Phần ' + ['I','II','III','IV','V'][p-1]; }).join(', ') + '</i></p>' +
@@ -587,7 +606,7 @@
           '<div style="font-weight:800;color:#15803d;margin-bottom:5px;">Tích chọn nhiệm vụ giao cho học sinh (5 Phần):</div>' +
           '<label style="display:flex;gap:6px;margin:3px 0;font-weight:700;"><input type="checkbox" id="tv-part-chk-1" checked/> Phần I. Nghe Phát Âm &amp; Xếp Chữ Cái Nhớ Mặt Từ</label>' +
           '<label style="display:flex;gap:6px;margin:3px 0;font-weight:700;"><input type="checkbox" id="tv-part-chk-2" checked/> Phần II. Luyện Đọc Phát Âm AI &amp; Nghe Lại Giọng Em</label>' +
-          '<label style="display:flex;gap:6px;margin:3px 0;font-weight:700;"><input type="checkbox" id="tv-part-chk-3" checked/> Phần III. Điền Từ Mới Vào Chỗ Trống (8 Câu Ngữ Cảnh)</label>' +
+          '<label style="display:flex;gap:6px;margin:3px 0;font-weight:700;"><input type="checkbox" id="tv-part-chk-3" checked/> Phần III. Điền Từ Mới Vào Chỗ Trống Theo Ngữ Cảnh (1 từ = 1 câu)</label>' +
           '<label style="display:flex;gap:6px;margin:3px 0;font-weight:700;"><input type="checkbox" id="tv-part-chk-4" checked/> Phần IV. Đặt 1 Câu Tiếng Anh Ứng Dụng Cho Mỗi Từ Mới</label>' +
           '<label style="display:flex;gap:6px;margin:3px 0;font-weight:700;"><input type="checkbox" id="tv-part-chk-5" checked/> Phần V. Trắc Nghiệm Kiểm Tra Nghĩa Nhanh</label>' +
         '</div>' +
@@ -929,7 +948,7 @@
         }).join('') + '</tbody></table></div>';
     }
     if (cfg.parts.indexOf(3) !== -1) {
-      html += '<div class="pdf-section-block"><h4 style="margin:10px 0 4px;color:#92400e;">✏️ PHẦN III. ĐIỀN TỪ MỚI VÀO CHỖ TRỐNG — 8 CÂU NGỮ CẢNH (' + clozeOk + '/' + st.cloze.length + ')</h4>' +
+      html += '<div class="pdf-section-block"><h4 style="margin:10px 0 4px;color:#92400e;">✏️ PHẦN III. ĐIỀN TỪ MỚI VÀO CHỖ TRỐNG THEO NGỮ CẢNH (' + clozeOk + '/' + st.cloze.length + ')</h4>' +
         '<table class="g6-pdf-tbl"><thead><tr><th style="width:38px;">Câu</th><th>Câu ngữ cảnh</th><th style="width:105px;">HS chọn</th><th style="width:105px;">Đáp án</th><th style="width:74px;">Kết quả</th></tr></thead><tbody>' +
         st.cloze.map(function(c, i) {
           var picked = (st.clozeAns[i] || '').trim();
@@ -1026,9 +1045,9 @@
       }).join('');
     }
 
-    // Part III: Pure English Word Bank & Select (no Vietnamese or IPA leak!)
+    // Part III: 1 Word = 1 Natural Context-Clue Sentence + Optional Vietnamese Meaning Hint
     if (cfg.parts.indexOf(3) !== -1) {
-      out += '<div class="g6-part-head"><span>✏️ Phần III. Điền Từ Mới Vào Chỗ Trống (8 Câu Ngữ Cảnh)</span><span>8 câu</span></div>';
+      out += '<div class="g6-part-head"><span>✏️ PHẦN III. ĐIỀN TỪ MỚI VÀO CHỖ TRỐNG THEO NGỮ CẢNH</span><span>' + st.cloze.length + ' câu</span></div>';
       out += '<div style="background:#fffbeb;border:1.5px solid #fde68a;border-radius:10px;padding:8px 10px;margin-bottom:8px;display:flex;flex-wrap:wrap;gap:5px;">' +
         '<b style="width:100%;font-size:12px;color:#92400e;">📦 Ngân hàng từ gợi ý:</b>' +
         cfg.words.map(function(wd){ return '<span style="background:#fff;border:1.5px solid #f59e0b;border-radius:7px;padding:2px 8px;font-weight:800;font-size:12.5px;color:#b45309;">' + esc(wd.w) + '</span>'; }).join('') +
@@ -1037,17 +1056,21 @@
         var cur = st.clozeAns[i] || '';
         var ok = st.clozeGraded && cur.toLowerCase() === c.ans.toLowerCase();
         var bad = st.clozeGraded && !ok;
-        return '<div class="tv-cloze-row" style="background:' + (ok?'#dcfce7':(bad?'#fee2e2':'#f8fafc')) + ';border:1.5px solid #cbd5e1;border-radius:10px;padding:9px;margin-bottom:6px;font-size:13.5px;">' +
-          '<b>Câu ' + (i+1) + ':</b> ' + esc(c.sent).replace('______',
-            '<select onchange="window.tvState.clozeAns[' + i + ']=this.value" style="padding:3px 7px;border:2px solid #0ea5e9;border-radius:7px;font-weight:800;">' +
-              '<option value="">-- chọn từ --</option>' +
-              cfg.words.map(function(wd){ return '<option value="' + esc(wd.w) + '"' + (cur===wd.w?' selected':'') + '>' + esc(wd.w) + '</option>'; }).join('') +
-            '</select>'
-          ) +
+        return '<div class="tv-cloze-row" style="background:' + (ok?'#dcfce7':(bad?'#fee2e2':'#f8fafc')) + ';border:1.5px solid #cbd5e1;border-radius:10px;padding:9px;margin-bottom:6px;font-size:13.5px;line-height:1.55;">' +
+          '<div style="display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:6px;">' +
+            '<div style="flex:1;min-width:220px;"><b>Câu ' + (i+1) + ':</b> ' + esc(c.sent).replace('______',
+              '<select onchange="window.tvState.clozeAns[' + i + ']=this.value" style="padding:3px 7px;border:2px solid #0ea5e9;border-radius:7px;font-weight:800;">' +
+                '<option value="">-- chọn từ --</option>' +
+                cfg.words.map(function(wd){ return '<option value="' + esc(wd.w) + '"' + (cur===wd.w?' selected':'') + '>' + esc(wd.w) + '</option>'; }).join('') +
+              '</select>'
+            ) + '</div>' +
+            '<button type="button" class="tv-hint-btn" onclick="var h=document.getElementById(\'tv-chint-' + i + '\');if(h)h.style.display=(h.style.display===\'none\'?\'block\':\'none\');" style="padding:4px 9px;border-radius:8px;border:1.5px solid #fcd34d;background:#fef3c7;color:#92400e;font-size:11.5px;font-weight:800;cursor:pointer;white-space:nowrap;">💡 Gợi ý nghĩa câu</button>' +
+          '</div>' +
+          '<div id="tv-chint-' + i + '" style="display:none;margin-top:5px;padding:5px 8px;background:#fffbeb;border-left:3px solid #f59e0b;border-radius:6px;font-size:12px;color:#78350f;font-weight:700;">💡 ' + esc(c.hintVi || ('Câu gợi ý ngữ cảnh cho từ mang nghĩa: ' + c.vi)) + '</div>' +
           (st.clozeGraded ? ('<div style="font-size:12px;font-weight:700;margin-top:4px;color:' + (ok?'#15803d':'#b91c1c') + ';">' + (ok?'✅ Đúng! ':'❌ Đáp án đúng: <b>' + esc(c.ans) + '</b> • ') + 'Nghĩa từ: ' + esc(c.vi) + '</div>') : '') +
         '</div>';
       }).join('');
-      out += '<button type="button" onclick="window.tvGradeCloze()" style="background:#f59e0b;color:#fff;border:none;border-bottom:3px solid #b45309;padding:7px 14px;border-radius:9px;font-weight:800;cursor:pointer;margin-bottom:10px;">✅ Chấm Phần III' + (st.clozeGraded ? (' (' + st.clozeScore + '/8)') : '') + '</button>';
+      out += '<button type="button" onclick="window.tvGradeCloze()" style="background:#f59e0b;color:#fff;border:none;border-bottom:3px solid #b45309;padding:7px 14px;border-radius:9px;font-weight:800;cursor:pointer;margin-bottom:10px;">✅ Chấm Phần III' + (st.clozeGraded ? (' (' + st.clozeScore + '/' + st.cloze.length + ')') : '') + '</button>';
     }
 
     // Part IV
@@ -1126,7 +1149,7 @@
     });
     var normCfg = { t: cfg.t || 'Bài Tập Từ Mới', g: String(cfg.g || '6'), parts: cfg.parts || [1,2,3,4,5], words: normWords };
     var allMeanings = normWords.map(function(x){ return x.vi; }).concat(EXTRA_MEANING_POOL);
-    var cloze = build8DiverseCloze(normWords);
+    var cloze = buildContextCloze(normWords);
     var mcq = normWords.map(function(wd, qi) {
       var cand = allMeanings.filter(function(m){ return m && m !== wd.vi; });
       // Rotate pool offset per question so distractors vary across questions!
