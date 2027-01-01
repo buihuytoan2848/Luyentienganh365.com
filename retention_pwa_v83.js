@@ -186,11 +186,21 @@
       'body.edtech-dark .lta-q-row.is-done { background:rgba(34,197,94,0.2); border-color:#22c55e; color:#86efac; }',
       '.lta-t3-chip { display:inline-flex; align-items:center; gap:4px; background:#fefce8; border:1.5px solid #fde047; color:#713f12; padding:4px 9px; border-radius:99px; font-size:12px; font-weight:800; }',
       'body.edtech-dark .lta-t3-chip { background:rgba(234,179,8,0.18); color:#fef08a; border-color:#ca8a04; }',
-      /* PWA Smart Install Banner */
-      '#lta-pwa-banner { display:none; position:fixed; bottom:12px; left:12px; right:12px; max-width:520px; margin:0 auto; z-index:100040; background:linear-gradient(135deg,#0c4a6e,#0284c7); color:#fff; border:2px solid #7dd3fc; border-bottom:5px solid #0369a1; border-radius:16px; padding:12px 14px; box-shadow:0 16px 36px rgba(2,132,199,0.38); font-family:"Be Vietnam Pro","Nunito",sans-serif; }',
+      /* Purple 3D PWA Button on Toolbar + Compact On-Demand Sheet (NO auto-banner on load!) */
+      '#lta-btn-pwa { display:inline-flex; align-items:center; justify-content:center; gap:4px; padding:6px 11px; border-radius:11px; border:2px solid #e879f9; border-bottom:4px solid #7e22ce; background:linear-gradient(180deg,#a855f7,#9333ea); color:#ffffff !important; font-size:12.5px; font-weight:900; cursor:pointer; white-space:nowrap; font-family:"Be Vietnam Pro","Nunito",sans-serif; transition:transform .1s; box-shadow:0 3px 8px rgba(147,51,234,0.28); }',
+      '#lta-btn-pwa:active { transform:translateY(2px); border-bottom-width:2px; }',
+      '#lta-pwa-backdrop { display:none; position:fixed; inset:0; background:rgba(15,23,42,0.52); backdrop-filter:blur(2px); z-index:100060; align-items:flex-end; justify-content:center; padding:12px 12px 18px; font-family:"Be Vietnam Pro","Nunito",sans-serif; }',
+      '#lta-pwa-backdrop.show { display:flex; }',
+      '#lta-pwa-backdrop.center-mode { align-items:center; }',
+      '.lta-pwa-sheet { width:100%; max-width:400px; background:linear-gradient(155deg,#ffffff 0%,#f0f9ff 65%,#ecfdf5 100%); border:2.5px solid #0ea5e9; border-bottom:5px solid #0284c7; border-radius:20px; padding:15px 16px; box-shadow:0 18px 42px rgba(15,23,42,0.34); color:#0f172a; animation:ltaSheetUp .24s cubic-bezier(.34,1.56,.64,1); }',
+      '@keyframes ltaSheetUp { 0%{transform:translateY(18px) scale(.96);opacity:0;} 100%{transform:translateY(0) scale(1);opacity:1;} }',
+      '.lta-pwa-step { display:block; background:#fff; border:2px solid #bae6fd; border-radius:11px; padding:8px 11px; font-size:12.5px; font-weight:800; color:#0f172a; line-height:1.45; margin-bottom:7px; }',
+      '.lta-pwa-copy { width:100%; background:linear-gradient(180deg,#9333ea,#7e22ce); color:#fff; border:none; border-bottom:4px solid #581c87; border-radius:13px; padding:11px 14px; font-size:14px; font-weight:900; cursor:pointer; box-shadow:0 5px 14px rgba(147,51,234,0.32); }',
+      '.lta-ios-arrow { display:inline-flex; animation:ltaBounceArrow .9s infinite ease-in-out; }',
+      '@keyframes ltaBounceArrow { 0%,100%{transform:translateY(0);opacity:1;} 50%{transform:translateY(8px);opacity:.45;} }',
       /* Responsive */
       '@media (max-width:768px) { .lta-nav-grid { grid-template-columns:repeat(2,minmax(0,1fr)); gap:6px; } #lta-retention-grid { grid-template-columns:1fr; } }',
-      '@media (max-width:480px) { #lta-smart-nav { padding:0 6px; } .lta-ng-btn { font-size:11.5px; padding:8px 5px; } }'
+      '@media (max-width:480px) { #lta-smart-nav { padding:0 6px; } .lta-ng-btn { font-size:11.5px; padding:8px 5px; } #lta-btn-pwa { padding:5px 8px; font-size:11.5px; } }'
     ].join('\n');
     document.head.appendChild(st);
   }
@@ -365,76 +375,182 @@
     else document.body.insertBefore(b, document.body.firstChild);
   }
 
-  // ==================== PWA SERVICE WORKER & SMART INSTALL BANNER ====================
+  // ==================== PWA SERVICE WORKER & ON-DEMAND 1-TAP / SMART IOS-ZALO INSTALL ====================
   function isStandaloneMode() {
     return (window.matchMedia && window.matchMedia('(display-mode: standalone)').matches) || window.navigator.standalone === true;
   }
   function isIOSDevice() {
     var ua = navigator.userAgent || '';
-    return /iPhone|iPad|iPod/i.test(ua) && !window.MSStream;
+    return (/iPhone|iPad|iPod/i.test(ua) && !window.MSStream) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
   }
-  function isSafariBrowser() {
+  function isInAppBrowser() {
     var ua = navigator.userAgent || '';
-    return /Safari/i.test(ua) && !/CriOS|FxiOS|EdgiOS|Android/i.test(ua);
+    return /Zalo|FBAN|FBAV|FB_IAB|Messenger|Instagram|Line/i.test(ua);
   }
 
-  window.ltaDismissPwaBanner = function() {
-    try { localStorage.setItem(PWA_DISMISS_KEY, '1'); } catch (e) {}
-    var b = document.getElementById('lta-pwa-banner');
-    if (b) b.style.display = 'none';
-  };
-
-  window.ltaTriggerInstall = function() {
-    if (deferredInstallPrompt) {
-      deferredInstallPrompt.prompt();
-      deferredInstallPrompt.userChoice.then(function() {
-        deferredInstallPrompt = null;
-        window.ltaDismissPwaBanner();
-      }).catch(function() {});
+  function copyLinkSafe(txt) {
+    if (navigator.clipboard && navigator.clipboard.writeText) {
+      return navigator.clipboard.writeText(txt).catch(function() {
+        var ta = document.createElement('textarea'); ta.value = txt; ta.style.cssText = 'position:fixed;opacity:0;';
+        document.body.appendChild(ta); ta.select(); try { document.execCommand('copy'); } catch (e) {} ta.remove();
+      });
     }
-  };
+    var ta = document.createElement('textarea'); ta.value = txt; ta.style.cssText = 'position:fixed;opacity:0;';
+    document.body.appendChild(ta); ta.select(); try { document.execCommand('copy'); } catch (e) {} ta.remove();
+    return Promise.resolve();
+  }
 
-  function showPwaBanner(mode) {
+  function mountPwaToolbarBtn() {
     if (isStandaloneMode()) return;
-    try { if (localStorage.getItem(PWA_DISMISS_KEY) === '1') return; } catch (e) {}
-    var b = document.getElementById('lta-pwa-banner');
-    if (!b) {
-      b = document.createElement('div');
-      b.id = 'lta-pwa-banner';
-      document.body.appendChild(b);
+    if (document.getElementById('lta-btn-pwa')) return;
+    var btn = document.createElement('button');
+    btn.type = 'button';
+    btn.id = 'lta-btn-pwa';
+    btn.textContent = '📲 Cài App';
+    btn.title = 'Cài ứng dụng LuyenTiengAnh365 ra màn hình chính';
+    btn.addEventListener('click', function() { window.ltaTriggerInstall(); });
+
+    var hdrRight = document.querySelector('#edtech-sticky-hdr .et-hdr-right');
+    if (hdrRight) {
+      hdrRight.insertBefore(btn, hdrRight.firstChild);
+      return;
     }
-    if (mode === 'ios') {
-      b.innerHTML =
-        '<div style="display:flex;align-items:flex-start;gap:10px;">' +
-          '<img src="/apple-touch-icon.png" alt="App" style="width:46px;height:46px;border-radius:11px;flex:0 0 auto;border:1.5px solid #fff;"/>' +
-          '<div style="flex:1;min-width:0;">' +
-            '<div style="font-size:13.5px;font-weight:900;margin-bottom:3px;">📲 Cài App LuyenTiengAnh365 Ra Màn Hình Chính</div>' +
-            '<div style="font-size:12px;line-height:1.45;opacity:0.95;">Bấm biểu tượng <b>Chia sẻ (⍐)</b> ở thanh dưới → chọn <b>Thêm vào Màn hình chính (Add to Home Screen)</b> để tạo App luyện thi mỗi ngày!</div>' +
+    var nav = document.getElementById('lta-smart-nav');
+    if (nav) {
+      var bar = document.createElement('div');
+      bar.style.cssText = 'display:flex;justify-content:flex-end;margin-bottom:6px;';
+      bar.appendChild(btn);
+      nav.insertBefore(bar, nav.firstChild);
+    }
+  }
+
+  window.ltaClosePwaSheet = function() {
+    var bd = document.getElementById('lta-pwa-backdrop');
+    if (bd) bd.classList.remove('show');
+  };
+  window.ltaDismissPwaBanner = window.ltaClosePwaSheet;
+
+  function showPwaSheet(mode) {
+    var bd = document.getElementById('lta-pwa-backdrop');
+    if (!bd) {
+      bd = document.createElement('div');
+      bd.id = 'lta-pwa-backdrop';
+      bd.setAttribute('role', 'dialog');
+      bd.setAttribute('aria-modal', 'true');
+      bd.addEventListener('click', function(ev) { if (ev.target === bd) window.ltaClosePwaSheet(); });
+      document.body.appendChild(bd);
+    }
+    bd.classList.toggle('center-mode', mode !== 'ios-safari');
+
+    var shareSvg = '<svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="#0284c7" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" style="vertical-align:middle;"><path d="M12 3v12"/><path d="M8 7l4-4 4 4"/><path d="M5 12v7a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2v-7"/></svg>';
+    var addSvg = '<svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="#16a34a" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" style="vertical-align:middle;"><rect x="3" y="3" width="18" height="18" rx="4"/><path d="M12 8v8M8 12h8"/></svg>';
+    var arrowSvg = '<svg viewBox="0 0 36 36" width="34" height="34" fill="none"><path d="M18 4v22M9 19l9 10 9-10" stroke="#0284c7" stroke-width="4.2" stroke-linecap="round" stroke-linejoin="round"/></svg>';
+    var iconSrc = (mode === 'ios-safari' || mode === 'ios-inapp') ? '/apple-touch-icon.png' : '/icon-192.png';
+
+    if (mode === 'ios-inapp') {
+      bd.innerHTML =
+        '<div class="lta-pwa-sheet" data-pwa-sheet="ios-inapp">' +
+          '<div style="display:flex;align-items:center;gap:10px;margin-bottom:9px;">' +
+            '<img src="' + iconSrc + '" alt="App" style="width:46px;height:46px;border-radius:12px;border:2px solid #fff;box-shadow:0 3px 8px rgba(2,132,199,.3);"/>' +
+            '<div style="font-size:14.5px;font-weight:900;color:#0369a1;flex:1;">📲 Mở Bằng Safari Để Cài App</div>' +
+            '<button type="button" onclick="window.ltaClosePwaSheet()" style="background:#e2e8f0;color:#334155;border:none;border-radius:9px;width:28px;height:28px;font-weight:900;cursor:pointer;">✕</button>' +
           '</div>' +
-          '<button type="button" onclick="window.ltaDismissPwaBanner()" style="background:rgba(255,255,255,0.2);color:#fff;border:none;border-radius:8px;padding:4px 9px;font-size:11.5px;font-weight:800;cursor:pointer;white-space:nowrap;">Để sau</button>' +
+          '<div style="font-size:12.5px;font-weight:700;color:#334155;line-height:1.45;margin-bottom:9px;">Bạn đang mở trong trình duyệt mini của <b>Zalo / Facebook</b>. Hãy thực hiện nhanh:</div>' +
+          '<div class="lta-pwa-step">1️⃣ Bấm dấu <b>•••</b> góc trên phải → chọn <b>Mở bằng trình duyệt Safari</b></div>' +
+          '<div class="lta-pwa-step">2️⃣ Hoặc copy link bên dưới rồi dán vào Safari:</div>' +
+          '<button type="button" class="lta-pwa-copy" id="lta-pwa-copy-btn">📋 Copy Link Mở Safari</button>' +
+        '</div>';
+    } else if (mode === 'ios-safari') {
+      bd.innerHTML =
+        '<div class="lta-pwa-sheet" data-pwa-sheet="ios-safari">' +
+          '<div style="display:flex;align-items:center;gap:10px;margin-bottom:9px;">' +
+            '<img src="' + iconSrc + '" alt="App" style="width:46px;height:46px;border-radius:12px;border:2px solid #fff;box-shadow:0 3px 8px rgba(2,132,199,.3);"/>' +
+            '<div style="font-size:14.5px;font-weight:900;color:#0369a1;flex:1;">📲 Cài App Trong 2 Giây (Safari)</div>' +
+            '<button type="button" onclick="window.ltaClosePwaSheet()" style="background:#e2e8f0;color:#334155;border:none;border-radius:9px;width:28px;height:28px;font-weight:900;cursor:pointer;">✕</button>' +
+          '</div>' +
+          '<div class="lta-pwa-step">1️⃣ Bấm biểu tượng <b>Chia sẻ</b> ' + shareSvg + ' ở thanh dưới màn hình</div>' +
+          '<div class="lta-pwa-step">2️⃣ Chọn <b>Thêm vào Màn hình chính</b> ' + addSvg + ' → bấm <b>Thêm</b></div>' +
+          '<div style="display:flex;flex-direction:column;align-items:center;margin-top:6px;color:#0284c7;font-size:12px;font-weight:900;">' +
+            '<span>Bấm biểu tượng Chia sẻ ' + shareSvg + ' ngay bên dưới</span>' +
+            '<span class="lta-ios-arrow" id="lta-ios-bounce-arrow">' + arrowSvg + '</span>' +
+          '</div>' +
+        '</div>';
+    } else if (mode === 'android-inapp') {
+      bd.innerHTML =
+        '<div class="lta-pwa-sheet" data-pwa-sheet="android-inapp">' +
+          '<div style="display:flex;align-items:center;gap:10px;margin-bottom:9px;">' +
+            '<img src="' + iconSrc + '" alt="App" style="width:46px;height:46px;border-radius:12px;border:2px solid #fff;"/>' +
+            '<div style="font-size:14.5px;font-weight:900;color:#0369a1;flex:1;">📲 Mở Bằng Chrome Để Cài App</div>' +
+            '<button type="button" onclick="window.ltaClosePwaSheet()" style="background:#e2e8f0;color:#334155;border:none;border-radius:9px;width:28px;height:28px;font-weight:900;cursor:pointer;">✕</button>' +
+          '</div>' +
+          '<div style="font-size:12.5px;font-weight:700;color:#334155;line-height:1.45;margin-bottom:10px;">Bạn đang mở trong <b>Zalo / Facebook</b>. Bấm dấu <b>⋮ / •••</b> góc trên → chọn <b>Mở bằng Chrome</b> để cài App 1 chạm!</div>' +
+          '<button type="button" class="lta-pwa-copy" id="lta-pwa-copy-btn">📋 Copy Link Mở Chrome</button>' +
         '</div>';
     } else {
-      b.innerHTML =
-        '<div style="display:flex;align-items:center;gap:10px;flex-wrap:wrap;">' +
-          '<img src="/icon-192.png" alt="App" style="width:44px;height:44px;border-radius:10px;flex:0 0 auto;border:1.5px solid #fff;"/>' +
-          '<div style="flex:1;min-width:150px;">' +
-            '<div style="font-size:13.5px;font-weight:900;">📲 Cài App LuyenTiengAnh365</div>' +
-            '<div style="font-size:11.5px;opacity:0.92;">Mở toàn màn hình siêu nhanh ngay trên điện thoại!</div>' +
+      bd.innerHTML =
+        '<div class="lta-pwa-sheet" data-pwa-sheet="fallback">' +
+          '<div style="display:flex;align-items:center;gap:10px;margin-bottom:9px;">' +
+            '<img src="' + iconSrc + '" alt="App" style="width:46px;height:46px;border-radius:12px;border:2px solid #fff;"/>' +
+            '<div style="font-size:14.5px;font-weight:900;color:#0369a1;flex:1;">📲 Cài App LuyenTiengAnh365</div>' +
+            '<button type="button" onclick="window.ltaClosePwaSheet()" style="background:#e2e8f0;color:#334155;border:none;border-radius:9px;width:28px;height:28px;font-weight:900;cursor:pointer;">✕</button>' +
           '</div>' +
-          '<div style="display:flex;gap:6px;">' +
-            '<button type="button" id="lta-pwa-install-btn" onclick="window.ltaTriggerInstall()" style="background:#facc15;color:#713f12;border:none;border-bottom:3px solid #ca8a04;border-radius:10px;padding:7px 12px;font-size:12px;font-weight:900;cursor:pointer;">📲 Cài Đặt App Ngay (1 Chạm)</button>' +
-            '<button type="button" onclick="window.ltaDismissPwaBanner()" style="background:rgba(255,255,255,0.2);color:#fff;border:none;border-radius:8px;padding:6px 9px;font-size:11.5px;font-weight:800;cursor:pointer;">Để sau</button>' +
-          '</div>' +
+          '<div style="font-size:12.5px;font-weight:700;color:#334155;line-height:1.45;">Bấm biểu tượng <b>Cài đặt (⊕)</b> trên thanh địa chỉ hoặc menu <b>⋮</b> góc trên phải → chọn <b>Cài đặt ứng dụng / Thêm vào Màn hình chính</b>!</div>' +
         '</div>';
     }
-    b.style.display = 'block';
+    bd.classList.add('show');
+    var cpBtn = document.getElementById('lta-pwa-copy-btn');
+    if (cpBtn) {
+      cpBtn.addEventListener('click', function() {
+        copyLinkSafe(window.location.href).then(function() {
+          cpBtn.textContent = '✅ Đã Copy Link! Hãy dán vào trình duyệt';
+          cpBtn.style.background = 'linear-gradient(180deg,#58cc02,#46a302)';
+          cpBtn.style.borderBottomColor = '#3c9400';
+        });
+      });
+    }
   }
-  window.ltaShowPwaBanner = showPwaBanner; // Exposed for QA verification
+  window.ltaShowPwaBanner = showPwaSheet;
 
+  window.ltaTriggerInstall = function() {
+    if (isStandaloneMode()) return;
+    // 1. Android Chrome/Edge & PC: TRUE 1-TAP NATIVE INSTALL DIALOG!
+    if (deferredInstallPrompt) {
+      try {
+        deferredInstallPrompt.prompt();
+        deferredInstallPrompt.userChoice.then(function(choice) {
+          if (choice && choice.outcome === 'accepted') {
+            var b = document.getElementById('lta-btn-pwa');
+            if (b) b.style.display = 'none';
+          }
+          deferredInstallPrompt = null;
+        }).catch(function() {});
+        return;
+      } catch (e) {}
+    }
+    // 2. iOS: Zalo/Facebook in-app vs Safari animated arrow guide
+    if (isIOSDevice()) {
+      showPwaSheet(isInAppBrowser() ? 'ios-inapp' : 'ios-safari');
+      return;
+    }
+    // 3. Android in-app vs fallback
+    if (isInAppBrowser()) {
+      showPwaSheet('android-inapp');
+      return;
+    }
+    showPwaSheet('fallback');
+  };
+
+  // Capture beforeinstallprompt silently (NO big banner on page load!)
   window.addEventListener('beforeinstallprompt', function(ev) {
     ev.preventDefault();
     deferredInstallPrompt = ev;
-    showPwaBanner('android');
+  });
+
+  window.addEventListener('appinstalled', function() {
+    deferredInstallPrompt = null;
+    window.ltaClosePwaSheet();
+    var b = document.getElementById('lta-btn-pwa');
+    if (b) b.style.display = 'none';
   });
 
   function registerSW() {
@@ -447,12 +563,10 @@
     injectStyles();
     mountBetaBadge();
     mountSmartNav();
+    mountPwaToolbarBtn();
     mountRetentionPanel();
     installQuestHooks();
     registerSW();
-    if (isIOSDevice() && isSafariBrowser() && !isStandaloneMode()) {
-      setTimeout(function() { showPwaBanner('ios'); }, 1500);
-    }
   }
 
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', function() { setTimeout(boot, 260); });
@@ -460,6 +574,7 @@
   setTimeout(function() {
     mountBetaBadge();
     mountSmartNav();
+    mountPwaToolbarBtn();
     mountRetentionPanel();
     installQuestHooks();
   }, 1100);
