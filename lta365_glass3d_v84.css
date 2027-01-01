@@ -380,7 +380,57 @@ html body .filter-btn.active {
   html body #lta-cd-val { animation: none !important; }
   html body *::after { animation: none !important; }
 }
+/* Ensure borderless A-B-C-D option tables stay clean inside A4 PDF preview */
+#g6-pdf-sheet .tc-opt-tbl,
+#g6-pdf-sheet .tc-opt-tbl td { border: none !important; padding: 2px 6px 2px 0 !important; background: transparent !important; }
 @media print {
   html body #g6-pdf-sheet { border: 1px solid #94a3b8 !important; box-shadow: none !important; }
   html body *::after, html body *::before { display: none !important; animation: none !important; }
+}
+
+/* ==================== 8. EDTECH TYPOGRAPHY SYSTEM (v95) ==================== */
+/* Headings, Logo, Nav, Grade Cards & Buttons -> Plus Jakarta Sans */
+html body h1, html body h2, html body h3, html body h4,
+html body #edtech-sticky-hdr,
+html body #edtech-sticky-hdr *,
+html body .et-logo,
+html body #lta-smart-nav,
+html body #lta-smart-nav .lta-ng-btn,
+html body .edtech-gcard,
+html body .edtech-gcard *,
+html body .g6-node-btn,
+html body .g6-tab-btn,
+html body .g6-tab-btn *,
+html body button,
+html body .et-btn-3d {
+  font-family: "Plus Jakarta Sans", "Lexend", system-ui, -apple-system, sans-serif !important;
+}
+
+/* Exam Body, Reading Passages, Vocabulary & Explanations -> Lexend */
+html body,
+html body #g6-stage-body,
+html body .g6-q-card,
+html body .g6-q-txt,
+html body .g6-opt-btn,
+html body .g6-passage-box,
+html body .g6-exp-box,
+html body .g6-vocab-card,
+html body .g6-vocab-card b,
+html body .g6-voc-vi,
+html body .g6-focus-sec,
+html body #tv-student-room,
+html body #tv-student-room .tv-cloze-row,
+html body #tv-student-room .tv-sent-row,
+html body #tv-student-room .tv-mcq-row,
+html body #seo-guide-box p {
+  font-family: "Lexend", "Plus Jakarta Sans", system-ui, -apple-system, sans-serif;
+}
+html body #g6-stage-body .g6-opt-btn {
+  font-family: "Lexend", "Plus Jakarta Sans", sans-serif !important;
+  font-weight: 500;
+}
+html body #g6-stage-body .g6-passage-box,
+html body #g6-stage-body .g6-exp-box {
+  font-family: "Lexend", "Plus Jakarta Sans", sans-serif !important;
+  line-height: 1.65;
 }
