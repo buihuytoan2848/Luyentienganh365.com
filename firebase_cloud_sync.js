@@ -1,13 +1,7 @@
 /**
- * firebase_cloud_sync.js (v77)
+ * firebase_cloud_sync.js (v82)
  * Firebase Realtime Database Cloud Sync + Anti-Cheat Session Lock + Real-Time Top-20 Leaderboard
- * Project: tienganhthcs365
- *
- * LƯU Ý CẤU HÌNH:
- * Nếu Firebase Console cung cấp URL có subdomain riêng (VD:
- *   "https://tienganhthcs365-default-rtdb.asia-southeast1.firebasedatabase.app" hoặc
- *   "https://tienganhthcs365-default-rtdb.firebaseio.com"),
- * chỉ cần thay giá trị databaseURL ngay bên dưới là toàn bộ đồng bộ đám mây tự chạy real-time!
+ * Project: tienganhthcs365 (Singapore - asia-southeast1)
  */
 (function() {
   'use strict';
@@ -15,7 +9,7 @@
   var FIREBASE_CONFIG = {
     apiKey: "AIzaSyCpskvFfOIFpPu69aXj4qiAPNu6ElmTJdg",
     authDomain: "tienganhthcs365.firebaseapp.com",
-    databaseURL: "https://firebasedatabase.app",
+    databaseURL: "https://tienganhthcs365-default-rtdb.asia-southeast1.firebasedatabase.app",
     projectId: "tienganhthcs365",
     storageBucket: "tienganhthcs365.firebasestorage.app",
     messagingSenderId: "1040452208705",
