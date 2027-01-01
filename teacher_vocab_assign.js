@@ -628,7 +628,7 @@
       st.cfg.words.forEach(function(wd, wi) {
         var inp = document.getElementById('tv-sent-inp-' + wi);
         if (inp) {
-          var val = inp.value.trim(), target = wd.w.toLowerCase();
+          var val = (inp.value || '').trim() || (st.sents[wi] && st.sents[wi].text) || '', target = wd.w.toLowerCase();
           var hasW = val.toLowerCase().indexOf(target) !== -1, cp = /^[A-Z]/.test(val) && /[.!?]$/.test(val), wc = val.split(/\s+/).filter(Boolean).length;
           st.sents[wi] = { text: val, hasWord: hasW, capAndPunct: cp, lenOk: wc >= 5, wordCnt: wc, ok: hasW && cp && wc >= 5, checked: true };
         }
@@ -658,27 +658,149 @@
   window.tvExportPdfReport = function() {
     var st = window.tvState;
     var cfg = st.cfg;
-    var sc1 = cfg.words.filter(function(_, i){ return st.scramble[i]?.done; }).length;
-    var p2Rows = cfg.words.map(function(wd, i) {
+    var gLbl = cfg.g === '10' ? 'Ôn Thi Vào 10' : ('Lớp ' + cfg.g);
+
+    // Auto-pull student name & class from logged-in Firebase profile or legacy profile
+    var defName = '', defCls = cfg.g === '10' ? '9A' : (cfg.g + 'A');
+    try {
+      var fbProf = JSON.parse(localStorage.getItem('fb_cur_profile_cache') || 'null');
+      if (fbProf && fbProf.displayName) defName = fbProf.displayName;
+      if (fbProf && fbProf.className) defCls = fbProf.className;
+    } catch (e) {}
+    try {
+      if (!defName && typeof window.getActiveUser === 'function') {
+        var u = window.getActiveUser();
+        if (u && u.name) defName = u.name;
+      }
+      if (!defName) defName = localStorage.getItem('g' + cfg.g + '_student_name') || localStorage.getItem('tv_student_name') || '';
+      if (!fbProf || !fbProf.className) defCls = localStorage.getItem('g' + cfg.g + '_student_class') || localStorage.getItem('tv_student_class') || defCls;
+    } catch (e) {}
+
+    // Score calculations across ONLY assigned parts (Thang 10)
+    var partScores = [];
+    var xpEarned = st.completed ? 25 : 0;
+    var sc1 = cfg.words.filter(function(_, i){ return st.scramble[i] && st.scramble[i].done; }).length;
+    if (cfg.parts.indexOf(1) !== -1) partScores.push((sc1 / Math.max(1, cfg.words.length)) * 10);
+
+    var p2Sum = 0, p2ReadCnt = 0;
+    cfg.words.forEach(function(_, i) {
       var pr = st.pron[i];
-      return '<tr><td><b>' + esc(wd.w) + '</b></td><td align="center">' + (pr ? pr.pct + '%' : 'Chưa đọc') + '</td><td>' + (pr ? esc(pr.wrongWords.length ? 'Cần sửa: ' + pr.wrongWords.join(', ') : 'Đọc chuẩn') : '—') + '</td></tr>';
-    }).join('');
-    var p4Rows = cfg.words.map(function(wd, i) {
-      var sn = st.sents[i] || { text: '' };
-      return '<tr><td><b>' + esc(wd.w) + '</b></td><td>' + esc(sn.text || '(Chưa đặt câu)') + '</td><td align="center">' + (sn.ok ? '✅ Đạt 3/3' : (sn.text ? '⚠️ Cần chỉnh' : '—')) + '</td></tr>';
-    }).join('');
+      if (pr && typeof pr.pct === 'number') { p2Sum += pr.pct; p2ReadCnt++; }
+    });
+    if (cfg.parts.indexOf(2) !== -1) partScores.push(p2ReadCnt ? (p2Sum / cfg.words.length) / 10 : 0);
+
+    var clozeOk = st.cloze.filter(function(c, i) {
+      return (st.clozeAns[i] || '').trim().toLowerCase() === c.ans.toLowerCase();
+    }).length;
+    if (cfg.parts.indexOf(3) !== -1) partScores.push((clozeOk / Math.max(1, st.cloze.length)) * 10);
+
+    var sentOk = cfg.words.filter(function(_, i){ return st.sents[i] && st.sents[i].ok; }).length;
+    if (cfg.parts.indexOf(4) !== -1) partScores.push((sentOk / Math.max(1, cfg.words.length)) * 10);
+
+    var mcqOk = st.mcq.filter(function(q, i){ return st.mcqAns[i] === q.ans; }).length;
+    if (cfg.parts.indexOf(5) !== -1) partScores.push((mcqOk / Math.max(1, st.mcq.length)) * 10);
+
+    var avg10 = partScores.length
+      ? (partScores.reduce(function(a, b){ return a + b; }, 0) / partScores.length).toFixed(1)
+      : '0.0';
+    var totalXpNow = 0;
+    try { totalXpNow = parseInt(localStorage.getItem('tath365_score') || localStorage.getItem('thcs_points') || '0', 10) || 0; } catch (e) {}
+
+    // Header student meta & summary score box
     var html =
-      '<div class="g6-pdf-meta"><b>📘 Bài giao:</b> ' + esc(cfg.t) + ' • <b>Khối:</b> ' + (cfg.g === '10' ? 'Ôn Thi Vào 10' : 'Lớp ' + cfg.g) + ' • <b>Thời gian:</b> ' + new Date().toLocaleString('vi-VN') + '</div>' +
-      '<div style="display:flex;flex-wrap:wrap;gap:8px;margin-bottom:10px;font-weight:800;font-size:12.5px;">' +
-        (cfg.parts.indexOf(1)!==-1 ? '<span style="background:#e0f2fe;padding:4px 9px;border-radius:8px;">Phần I: ' + sc1 + '/' + cfg.words.length + '</span>' : '') +
-        (cfg.parts.indexOf(3)!==-1 ? '<span style="background:#fef3c7;padding:4px 9px;border-radius:8px;">Phần III: ' + (st.clozeScore||0) + '/8</span>' : '') +
-        (cfg.parts.indexOf(4)!==-1 ? '<span style="background:#dcfce7;padding:4px 9px;border-radius:8px;">Phần IV: ' + cfg.words.filter(function(_,i){return st.sents[i]?.ok;}).length + '/' + cfg.words.length + '</span>' : '') +
-        (cfg.parts.indexOf(5)!==-1 ? '<span style="background:#f3e8ff;padding:4px 9px;border-radius:8px;">Phần V: ' + (st.mcqScore||0) + '/' + st.mcq.length + '</span>' : '') +
+      '<div class="g6-pdf-meta pdf-summary-box">' +
+        '<div><b>👤 Học sinh:</b> <span id="g6-pdf-name-val">' + esc(defName || ('Học sinh ' + gLbl)) + '</span> &nbsp;|&nbsp; <b>🏫 Lớp:</b> <span id="g6-pdf-class-val">' + esc(defCls) + '</span></div>' +
+        '<div><b>📘 Bài giao:</b> ' + esc(cfg.t) + ' &nbsp;|&nbsp; <b>Khối:</b> ' + gLbl + ' &nbsp;|&nbsp; <b>Thời gian:</b> ' + new Date().toLocaleString('vi-VN') + '</div>' +
+        '<div style="margin-top:6px;padding:8px 10px;background:linear-gradient(90deg,#f0f9ff,#fefce8);border:2px solid #0ea5e9;border-radius:9px;display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:8px;">' +
+          '<span style="font-size:14px;font-weight:900;color:#0369a1;">🏆 TỔNG KẾT ĐIỂM TRUNG BÌNH: <span style="color:#dc2626;font-size:18px;">' + avg10 + ' / 10</span></span>' +
+          '<span style="font-size:12.5px;font-weight:800;color:#15803d;">⭐ Điểm Đua Top XP: ' + (xpEarned ? ('+' + xpEarned + ' XP • ') : '') + 'Tổng ' + totalXpNow + ' XP</span>' +
+        '</div>' +
       '</div>' +
-      (cfg.parts.indexOf(2)!==-1 ? '<h4 style="margin:8px 0 4px;color:#5b21b6;">🎤 KẾT QUẢ LUYỆN ĐỌC PHÁT ÂM AI (PHẦN II)</h4><table class="g6-pdf-tbl"><thead><tr><th>Từ mới</th><th style="width:90px;">Điểm (%)</th><th>Ghi chú lỗi</th></tr></thead><tbody>' + p2Rows + '</tbody></table>' : '') +
-      (cfg.parts.indexOf(4)!==-1 ? '<h4 style="margin:10px 0 4px;color:#15803d;">✍️ CÁC CÂU TIẾNG ANH HỌC SINH TỰ ĐẶT (PHẦN IV)</h4><table class="g6-pdf-tbl"><thead><tr><th style="width:130px;">Từ mới</th><th>Câu học sinh viết</th><th style="width:95px;">Đánh giá</th></tr></thead><tbody>' + p4Rows + '</tbody></table>' : '');
+      '<div style="display:flex;flex-wrap:wrap;gap:6px;margin-bottom:10px;font-weight:800;font-size:12px;">' +
+        (cfg.parts.indexOf(1)!==-1 ? '<span style="background:#e0f2fe;border:1px solid #7dd3fc;padding:4px 9px;border-radius:8px;color:#0369a1;">Phần I: ' + sc1 + '/' + cfg.words.length + '</span>' : '') +
+        (cfg.parts.indexOf(2)!==-1 ? '<span style="background:#f3e8ff;border:1px solid #c4b5fd;padding:4px 9px;border-radius:8px;color:#6d28d9;">Phần II: ' + p2ReadCnt + '/' + cfg.words.length + ' từ đọc</span>' : '') +
+        (cfg.parts.indexOf(3)!==-1 ? '<span style="background:#fef3c7;border:1px solid #fcd34d;padding:4px 9px;border-radius:8px;color:#92400e;">Phần III: ' + clozeOk + '/' + st.cloze.length + '</span>' : '') +
+        (cfg.parts.indexOf(4)!==-1 ? '<span style="background:#dcfce7;border:1px solid #86efac;padding:4px 9px;border-radius:8px;color:#15803d;">Phần IV: ' + sentOk + '/' + cfg.words.length + '</span>' : '') +
+        (cfg.parts.indexOf(5)!==-1 ? '<span style="background:#fce7f3;border:1px solid #f9a8d4;padding:4px 9px;border-radius:8px;color:#9d174d;">Phần V: ' + mcqOk + '/' + st.mcq.length + '</span>' : '') +
+      '</div>';
+
+    // Part I detailed table
+    if (cfg.parts.indexOf(1) !== -1) {
+      var p1Rows = cfg.words.map(function(wd, i) {
+        var done = !!(st.scramble[i] && st.scramble[i].done);
+        return '<tr style="background:' + (done ? '#f0fdf4' : '#fef2f2') + ';">' +
+          '<td align="center" style="font-weight:800;">' + (i + 1) + '</td>' +
+          '<td><b>' + esc(wd.w) + '</b> <small style="color:#64748b;">' + esc(wd.ipa || '') + '</small></td>' +
+          '<td>' + esc(wd.vi) + '</td>' +
+          '<td align="center" style="font-weight:800;color:' + (done ? '#15803d' : '#dc2626') + ';">' + (done ? '✅ Đã xếp đúng' : '❌ Chưa hoàn thành') + '</td></tr>';
+      }).join('');
+      html += '<div class="pdf-section-block"><h4 style="margin:10px 0 4px;color:#0369a1;">🎧 PHẦN I. NGHE PHÁT ÂM &amp; XẾP CHỮ CÁI NHỚ MẶT TỪ (' + sc1 + '/' + cfg.words.length + ')</h4>' +
+        '<table class="g6-pdf-tbl"><thead><tr><th style="width:42px;">STT</th><th>Từ / Cụm từ</th><th>Nghĩa tiếng Việt</th><th style="width:140px;">Trạng thái</th></tr></thead><tbody>' + p1Rows + '</tbody></table></div>';
+    }
+
+    // Part II detailed table
+    if (cfg.parts.indexOf(2) !== -1) {
+      var p2Rows = cfg.words.map(function(wd, i) {
+        var pr = st.pron[i];
+        var ok = pr && pr.pct >= 70;
+        return '<tr style="background:' + (!pr ? '#f8fafc' : (ok ? '#f0fdf4' : '#fef2f2')) + ';">' +
+          '<td><b>' + esc(wd.w) + '</b></td>' +
+          '<td align="center" style="font-weight:800;">' + (pr ? pr.pct + '%' : 'Chưa đọc') + '</td>' +
+          '<td>' + (pr ? esc(pr.wrongWords && pr.wrongWords.length ? 'Cần sửa: ' + pr.wrongWords.join(', ') : 'Đọc chuẩn') : '—') + '</td></tr>';
+      }).join('');
+      html += '<div class="pdf-section-block"><h4 style="margin:10px 0 4px;color:#5b21b6;">🎤 PHẦN II. KẾT QUẢ LUYỆN ĐỌC PHÁT ÂM AI (' + p2ReadCnt + '/' + cfg.words.length + ' từ)</h4>' +
+        '<table class="g6-pdf-tbl"><thead><tr><th>Từ mới</th><th style="width:95px;">Điểm (%)</th><th>Ghi chú lỗi</th></tr></thead><tbody>' + p2Rows + '</tbody></table></div>';
+    }
+
+    // Part III detailed table (all 8 context cloze sentences)
+    if (cfg.parts.indexOf(3) !== -1) {
+      var p3Rows = st.cloze.map(function(c, i) {
+        var picked = (st.clozeAns[i] || '').trim();
+        var ok = picked && picked.toLowerCase() === c.ans.toLowerCase();
+        return '<tr style="background:' + (ok ? '#f0fdf4' : '#fef2f2') + ';">' +
+          '<td align="center" style="font-weight:800;">' + (i + 1) + '</td>' +
+          '<td>' + esc(c.sent) + '</td>' +
+          '<td>' + esc(picked || '(Chưa chọn)') + '</td>' +
+          '<td style="font-weight:700;color:#15803d;">' + esc(c.ans) + '</td>' +
+          '<td align="center" style="font-weight:800;color:' + (ok ? '#15803d' : '#dc2626') + ';">' + (ok ? '✅ Đúng' : '❌ Sai') + '</td></tr>';
+      }).join('');
+      html += '<div class="pdf-section-block"><h4 style="margin:10px 0 4px;color:#92400e;">✏️ PHẦN III. ĐIỀN TỪ MỚI VÀO CHỖ TRỐNG — 8 CÂU NGỮ CẢNH (' + clozeOk + '/' + st.cloze.length + ')</h4>' +
+        '<table class="g6-pdf-tbl"><thead><tr><th style="width:38px;">Câu</th><th>Câu ngữ cảnh</th><th style="width:105px;">HS chọn</th><th style="width:105px;">Đáp án</th><th style="width:74px;">Kết quả</th></tr></thead><tbody>' + p3Rows + '</tbody></table></div>';
+    }
+
+    // Part IV detailed table (verbatim student sentences)
+    if (cfg.parts.indexOf(4) !== -1) {
+      var p4Rows = cfg.words.map(function(wd, i) {
+        var sn = st.sents[i] || { text: '' };
+        return '<tr style="background:' + (sn.ok ? '#f0fdf4' : (sn.text ? '#fefce8' : '#fef2f2')) + ';">' +
+          '<td><b>' + esc(wd.w) + '</b></td>' +
+          '<td>' + esc(sn.text || '(Chưa đặt câu)') + '</td>' +
+          '<td align="center" style="font-weight:800;">' + (sn.ok ? '✅ Đạt 3/3' : (sn.text ? '⚠️ Cần chỉnh' : '❌ Chưa làm')) + '</td></tr>';
+      }).join('');
+      html += '<div class="pdf-section-block"><h4 style="margin:10px 0 4px;color:#15803d;">✍️ PHẦN IV. CÁC CÂU TIẾNG ANH HỌC SINH TỰ ĐẶT (' + sentOk + '/' + cfg.words.length + ')</h4>' +
+        '<table class="g6-pdf-tbl"><thead><tr><th style="width:130px;">Từ mới</th><th>Câu học sinh viết</th><th style="width:105px;">Đánh giá</th></tr></thead><tbody>' + p4Rows + '</tbody></table></div>';
+    }
+
+    // Part V detailed table (quick meaning MCQ)
+    if (cfg.parts.indexOf(5) !== -1) {
+      var p5Rows = st.mcq.map(function(q, i) {
+        var pIdx = st.mcqAns[i];
+        var pickedTxt = (pIdx !== undefined && q.opts[pIdx] !== undefined) ? (['A','B','C','D'][pIdx] + '. ' + q.opts[pIdx]) : '(Chưa chọn)';
+        var correctTxt = ['A','B','C','D'][q.ans] + '. ' + q.opts[q.ans];
+        var ok = (pIdx === q.ans);
+        return '<tr style="background:' + (ok ? '#f0fdf4' : '#fef2f2') + ';">' +
+          '<td align="center" style="font-weight:800;">' + (i + 1) + '</td>' +
+          '<td>Nghĩa của từ <b>"' + esc(q.w) + '"</b></td>' +
+          '<td>' + esc(pickedTxt) + '</td>' +
+          '<td style="font-weight:700;color:#15803d;">' + esc(correctTxt) + '</td>' +
+          '<td align="center" style="font-weight:800;color:' + (ok ? '#15803d' : '#dc2626') + ';">' + (ok ? '✅ Đúng' : '❌ Sai') + '</td></tr>';
+      }).join('');
+      html += '<div class="pdf-section-block"><h4 style="margin:10px 0 4px;color:#9d174d;">⚡ PHẦN V. TRẮC NGHIỆM KIỂM TRA NGHĨA NHANH (' + mcqOk + '/' + st.mcq.length + ')</h4>' +
+        '<table class="g6-pdf-tbl"><thead><tr><th style="width:38px;">Câu</th><th>Nội dung</th><th style="width:125px;">HS chọn</th><th style="width:125px;">Đáp án chuẩn</th><th style="width:74px;">Kết quả</th></tr></thead><tbody>' + p5Rows + '</tbody></table></div>';
+    }
+
     if (typeof window.openG6PdfReport === 'function') {
-      window.openG6PdfReport('teacher_exam', html, '📕 PHIẾU HOÀN THÀNH TỪ MỚI GỬI THẦY CÔ');
+      window.openG6PdfReport('vocab_report', html, '📕 PHIẾU HOÀN THÀNH TỪ MỚI GỬI THẦY CÔ');
     }
   };
 

@@ -1287,9 +1287,11 @@ window._makeG6Ms = function(id, lbl, uIds, isFY, gOpt) {
     var g = (kind === 'exam' && window.curG6LastGrade && window.curG6LastGrade.grade) ? window.curG6LastGrade.grade : (window.curGMasterGrade || '6');
     var defName = '', defCls = g + 'A';
     try {
+      var fbProf = null;
+      try { fbProf = JSON.parse(localStorage.getItem('fb_cur_profile_cache') || 'null'); } catch (e) {}
       var u = (typeof getActiveUser === 'function') ? getActiveUser() : null;
-      defName = (u && u.name) ? u.name : (localStorage.getItem(gPrefix() + 'student_name') || '');
-      defCls = localStorage.getItem(gPrefix() + 'student_class') || (g + 'A');
+      defName = (fbProf && fbProf.displayName) ? fbProf.displayName : ((u && u.name) ? u.name : (localStorage.getItem(gPrefix() + 'student_name') || ''));
+      defCls = (fbProf && fbProf.className) ? fbProf.className : (localStorage.getItem(gPrefix() + 'student_class') || (g + 'A'));
     } catch (e) {}
 
     var modal = document.getElementById('g6-pdf-modal');
@@ -1302,7 +1304,7 @@ window._makeG6Ms = function(id, lbl, uIds, isFY, gOpt) {
 
     var sheetTitle = customTitle || ('🎓 PHIẾU KẾT QUẢ BÀI TẬP TIẾNG ANH LỚP ' + g);
     var bodyHtml = '';
-    if (kind === 'teacher_exam' && customSheetHtml) {
+    if ((kind === 'teacher_exam' || kind === 'vocab_report') && customSheetHtml) {
       bodyHtml = customSheetHtml;
     } else if (kind === 'exam' && window.curG6LastGrade) {
       var lg = window.curG6LastGrade;

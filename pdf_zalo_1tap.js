@@ -193,11 +193,40 @@
 
       var pxPerMm = canvas.width / usableW;
       var pageSlicePx = Math.floor(usableH * pxPerMm);
+
+      // Collect safe horizontal break points (top edges of rows/headings/sections)
+      // so multi-page A4 PDF never slices right through the middle of a line of text!
+      var safeBreaks = [];
+      try {
+        var elRect = el.getBoundingClientRect();
+        var domH = Math.max(el.scrollHeight || elRect.height || 1, 1);
+        var scaleY = canvas.height / domH;
+        el.querySelectorAll("tr, h4, .pdf-section-block, .pdf-summary-box, .g6-pdf-meta").forEach(function (node) {
+          var nr = node.getBoundingClientRect();
+          if (nr.height <= 0 || nr.height > usableH * pxPerMm * 0.85) return;
+          var topPx = Math.round((nr.top - elRect.top) * scaleY);
+          if (topPx > 24 && topPx < canvas.height - 24) safeBreaks.push(topPx);
+        });
+        safeBreaks.sort(function (a, b) { return a - b; });
+      } catch (e) {}
+
       var yOffset = 0;
       var pageIdx = 0;
 
       while (yOffset < canvas.height) {
-        var sliceH = Math.min(pageSlicePx, canvas.height - yOffset);
+        var targetEnd = Math.min(yOffset + pageSlicePx, canvas.height);
+        var cutEnd = targetEnd;
+        if (targetEnd < canvas.height && safeBreaks.length) {
+          var best = -1;
+          for (var bi = 0; bi < safeBreaks.length; bi++) {
+            var bp = safeBreaks[bi];
+            if (bp > yOffset + Math.floor(pageSlicePx * 0.35) && bp <= targetEnd - 6) {
+              best = bp;
+            }
+          }
+          if (best !== -1) cutEnd = best;
+        }
+        var sliceH = Math.max(1, cutEnd - yOffset);
         var pageCanvas = document.createElement("canvas");
         pageCanvas.width = canvas.width;
         pageCanvas.height = sliceH;
@@ -211,7 +240,7 @@
         if (pageIdx > 0) pdf.addPage();
         pdf.addImage(imgData, "JPEG", margin, margin, usableW, drawH, undefined, "FAST");
 
-        yOffset += sliceH;
+        yOffset = cutEnd;
         pageIdx++;
       }
 
